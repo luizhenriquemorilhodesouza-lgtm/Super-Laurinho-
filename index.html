@@ -57,6 +57,22 @@
 <div id="toast"></div>
 <div id="rotate"><div class="card"><div style="font-size:48px">📱 ↻</div><h2>Gire o celular para jogar</h2><p>Este jogo funciona melhor com o celular na horizontal.</p></div></div>
 <div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>A ameaça da Frangolina!</h2><p>Explore a cidade original do Super Laurinho, com campo de futebol, carros circulando, prédios detalhados, iluminação aprimorada, vegetação abundante, moradores animados e novos locais exploráveis: cafeteria, hospital e mercado. Use o analógico para andar e arraste o dedo na área livre da tela para girar a câmera. Você pode ativar poderes enquanto se movimenta. Use TROCAR para alternar entre Laurinho e Lari. Laurinho tem voo, super velocidade e raio; Lari cria escudos. Entre no laboratório para explorar por dentro.</p><p><b>Computador:</b> WASD/setas · Espaço voar/pular · Shift super velocidade · F raio · G escudo · E entrar · T trocar personagem.</p><button id="start">JOGAR AGORA</button></div></div>
+<script>
+function showGameError(message){
+  const intro=document.getElementById('intro');
+  if(intro){
+    intro.style.display='flex';
+    const p=intro.querySelector('.card p');
+    if(p)p.textContent='Falha nos gráficos 3D: '+String(message).slice(0,220)+' — atualize a página e envie esta mensagem.';
+  }
+}
+window.addEventListener('error', function(ev){
+  showGameError((ev.message||'erro JavaScript')+' (linha '+(ev.lineno||'?')+')');
+});
+window.addEventListener('unhandledrejection', function(ev){
+  showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js" onerror="document.getElementById('intro').style.display='flex';document.querySelector('#intro .card p').textContent='Não foi possível carregar os gráficos 3D. Verifique a internet e abra novamente no Chrome.'"></script>
 <script>
 const THREE = window.THREE;
@@ -535,20 +551,5 @@ if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();rendere
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.68:1.35));renderer.setSize(innerWidth,innerHeight)});
 </script>
-<script>
-function showGameError(message){
-  const intro=document.getElementById('intro');
-  if(intro){
-    intro.style.display='flex';
-    const p=intro.querySelector('.card p');
-    if(p)p.textContent='Falha nos gráficos 3D: '+String(message).slice(0,220)+' — atualize a página e envie esta mensagem.';
-  }
-}
-window.addEventListener('error', function(ev){
-  showGameError((ev.message||'erro JavaScript')+' (linha '+(ev.lineno||'?')+')');
-});
-window.addEventListener('unhandledrejection', function(ev){
-  showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
-});
-</script>
+
 </body></html>
