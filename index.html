@@ -453,10 +453,11 @@ for(let x=-6;x<=6;x+=3)addMesh(soccerField,new THREE.BoxGeometry(.12,.22,5),rail
 
 // Quadras baixas ao redor do estádio. Todos os edifícios partem do nível do chão.
 const stadiumBlockColors=[0xd9c8ae,0xb7c9d1,0xe0b6a2,0xc4d2b1,0xd2c5df];
+const stadiumWindowMat=mat(0x8fd2e8,.22);
 function stadiumBuilding(x,z,w,d,h,color){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,h/2,0,w,h,d,mat(color));box(g,0,h+.18,0,w+.35,.36,d+.35,mat(0x45586a));
- for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.2){box(g,xx,Math.min(2.5,h*.42),d/2+.035,1.05,1.2,.07,carGlass);}
+ for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.2){box(g,xx,Math.min(2.5,h*.42),d/2+.035,1.05,1.2,.07,stadiumWindowMat);}
  // calçada baixa encostada à base para deixar clara a ligação com o terreno
  box(g,0,.09,0,w+1,.18,d+1,mat(0xb9b9ae));
 }
