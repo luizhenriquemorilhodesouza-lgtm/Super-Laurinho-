@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Super Laurinho — Cidade 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ed4f5;font-family:system-ui,Arial;touch-action:none}canvas{display:block}
+#hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;z-index:5;color:white;text-shadow:0 2px 5px #14243b;font-weight:900;pointer-events:none}
+#brand{font-size:clamp(14px,2.2vw,21px)}#mission{font-size:11px;margin-top:4px;background:#14283dcc;border-radius:10px;padding:7px 10px;max-width:270px}
+#bossHud{display:none;margin-top:7px;width:min(270px,58vw);padding:7px 9px;border-radius:11px;background:#182235e8;border:1px solid #ffffff77;color:#fff;text-shadow:0 1px 3px #000;font-size:11px;font-weight:900}#bossTrack{height:11px;margin-top:5px;background:#4b2730;border:1px solid #ffffff88;border-radius:20px;overflow:hidden}#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff465c,#ffb347);transition:width .18s}
+#mapToggle{position:fixed;top:84px;right:10px;z-index:8;border:2px solid #ffffffaa;border-radius:12px;background:#173653eF;color:#fff;font-weight:950;font-size:11px;padding:8px 11px;box-shadow:0 3px 10px #10243b66;touch-action:manipulation}
+#mapPanel{display:none;position:fixed;top:122px;right:10px;z-index:9;width:min(246px,48vw);max-height:calc(100dvh - 145px);overflow:auto;padding:9px;border:1px solid #ffffff99;border-radius:15px;background:#102941ee;color:#fff;box-shadow:0 5px 18px #08172688;touch-action:pan-y}
+#mapPanel.open{display:block}#mapHead{display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:6px}
+#mapClose{border:0;border-radius:8px;background:#ffffff22;color:white;font-weight:900;padding:4px 8px}
+#cityMap{display:block;width:100%;height:auto;border-radius:10px;background:#8ebf7d;touch-action:manipulation;border:1px solid #ffffff55;box-shadow:inset 0 0 0 2px #173653}
+#mapHint{font-size:9px;opacity:.82;margin:6px 1px}
+#mapPlaces{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mapPlace{border:1px solid #ffffff55;border-radius:8px;padding:6px 4px;background:#ffffff16;color:#fff;font-size:9px;font-weight:800;text-align:left;touch-action:manipulation}
+.mapPlace:active{background:#2879a9}
+#powers{position:fixed;top:env(safe-area-inset-top,8px);right:10px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:58vw}
+.power{border:2px solid #ffffff99;border-radius:14px;background:#132b48dc;color:white;font-weight:950;font-size:11px;padding:8px 10px;min-width:58px;box-shadow:0 3px 10px #12243b55;touch-action:none;user-select:none;-webkit-user-select:none}
+.power span{display:block;font-size:19px}.power.active{background:#087dbb;border-color:#a8f3ff;box-shadow:0 0 14px #4be5ff}
+#joystick{position:fixed;left:max(13px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom));width:126px;height:126px;border-radius:50%;background:#11284477;border:2px solid #ffffffaa;z-index:6;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:52px;height:52px;border-radius:50%;background:linear-gradient(#fff,#b9e3f8);border:3px solid white;box-shadow:0 3px 12px #10243b88;pointer-events:none}
+#buttons{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:grid;grid-template-columns:repeat(2,76px);gap:7px}
+.act{height:55px;border:2px solid #ffffffcc;border-radius:16px;background:linear-gradient(145deg,#fff,#d9edfa);color:#18314b;font-size:11px;font-weight:950;box-shadow:0 4px 10px #10243b66;touch-action:manipulation}
+.act:active{transform:scale(.94);background:#ffe18b}#enter{grid-column:1/3;height:44px}
+#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:8;background:#122944e8;color:white;border-radius:12px;padding:8px 13px;font-weight:800;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#rotate,#intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:white;background:#10233beF}
+#rotate{display:none}#rotate .card,#intro .card{max-width:480px;background:#ffffff16;border:1px solid #ffffff55;border-radius:23px;padding:24px;backdrop-filter:blur(9px)}
+#intro h1{font-size:clamp(28px,6vw,46px);margin:0;text-shadow:0 4px 18px #40b8ff88}#intro p{line-height:1.45}
+#start{background:#ffd65c;color:#34280b;border:0;border-radius:14px;padding:14px 25px;font-weight:950;font-size:16px}
+@media(orientation:portrait){#rotate{display:flex}#hud,#powers,#joystick,#buttons,#toast,#mapToggle,#mapPanel{display:none}}
+@media(hover:hover) and (pointer:fine){#joystick{display:none}#buttons{opacity:.65}}
+</style>
+</head>
+<body>
+<div id="hud"><div id="brand">🦸 SUPER LAURINHO</div><div id="mission">Explore a cidade e encontre a Frangolina!</div><div id="bossHud"><div>🐔 FRANGOLINA <span id="bossPct">100%</span></div><div id="bossTrack"><div id="bossFill"></div></div></div></div>
+<button id="mapToggle" aria-label="Abrir mapa">🗺️ MAPA</button>
+<div id="mapPanel">
+  <div id="mapHead"><b>MAPA DA CIDADE</b><button id="mapClose">✕</button></div>
+  <canvas id="cityMap" width="240" height="240"></canvas>
+  <div id="mapHint">Toque em um marcador ou local para ir até lá.</div>
+  <div id="mapPlaces"></div>
+</div>
+<div id="powers">
+<button class="power" id="fly"><span>🪽</span>VOAR</button>
+<button class="power" id="speed"><span>💨</span>RÁPIDO</button>
+<button class="power" id="shield"><span>🛡️</span>ESCUDO</button>
+<button class="power" id="switch"><span>🔄</span>TROCAR</button>
+</div>
+<div id="joystick"><div id="knob"></div></div>
+<div id="buttons">
+<button class="act" id="ray">⚡ RAIO</button><button class="act" id="jump">⬆ PULAR</button>
+<button class="act" id="enter">🚪 ENTRAR / SAIR</button><button class="act" id="kick">⚽ CHUTAR A BOLA</button>
+</div>
+<div id="toast"></div>
+<div id="rotate"><div class="card"><div style="font-size:48px">📱 ↻</div><h2>Gire o celular para jogar</h2><p>Este jogo funciona melhor com o celular na horizontal.</p></div></div>
+<div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>A ameaça da Frangolina!</h2><p>Explore a cidade original do Super Laurinho, com campo de futebol, carros circulando, prédios detalhados, iluminação aprimorada, vegetação abundante, moradores animados e novos locais exploráveis: cafeteria, hospital e mercado. Use o analógico para andar e arraste o dedo na área livre da tela para girar a câmera. Você pode ativar poderes enquanto se movimenta. Use TROCAR para alternar entre Laurinho e Lari. Laurinho tem voo, super velocidade e raio; Lari cria escudos. Entre no laboratório para explorar por dentro.</p><p><b>Computador:</b> WASD/setas · Espaço voar/pular · Shift super velocidade · F raio · G escudo · E entrar · T trocar personagem.</p><button id="start">JOGAR AGORA</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js" onerror="document.getElementById('intro').style.display='flex';document.querySelector('#intro .card p').textContent='Não foi possível carregar os gráficos 3D. Verifique a internet e abra novamente no Chrome.'"></script>
+<script>
+const THREE = window.THREE;
+if (!THREE) throw new Error("A biblioteca 3D não carregou");
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf7);scene.fog=new THREE.Fog(0xb6dff0,105,205);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
+const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.68:1.35));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe9f8ff,0x65764f,2.25));let sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-35,60,25);sun.castShadow=false;scene.add(sun);
+const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+// Texturas procedurais leves: madeira, pedra, piso e reboco, criadas localmente.
+function surfaceTexture(base,accent,kind='stone'){let c=document.createElement('canvas');c.width=c.height=256;let q=c.getContext('2d');q.fillStyle=base;q.fillRect(0,0,256,256);if(kind==='tile'||kind==='stone'){q.strokeStyle=accent;q.lineWidth=3;for(let y=0;y<=256;y+=32){q.beginPath();q.moveTo(0,y);q.lineTo(256,y);q.stroke()}for(let x=0;x<=256;x+=32){q.beginPath();q.moveTo(x,0);q.lineTo(x,256);q.stroke()}}else if(kind==='wood'){q.strokeStyle=accent;q.lineWidth=2;for(let y=12;y<256;y+=28){q.beginPath();q.moveTo(0,y);q.bezierCurveTo(70,y-5,150,y+6,256,y-2);q.stroke()}for(let x of [64,180]){q.beginPath();q.moveTo(x,0);q.lineTo(x,256);q.stroke()}}else{q.fillStyle=accent;for(let i=0;i<170;i++){let x=(i*73)%256,y=(i*137)%256;q.globalAlpha=.12;q.fillRect(x,y,2+(i%4),2+(i%3))}q.globalAlpha=1}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;return t}
+const texStucco=surfaceTexture('#d8c5a8','#8d7967','stucco'),texPavement=surfaceTexture('#858b91','#c3c6c7','stone'),texTile=surfaceTexture('#b9d6dc','#7eabb7','tile'),texWood=surfaceTexture('#79553a','#b58a60','wood');
+function textured(c,tex,r=.82){return new THREE.MeshStandardMaterial({color:c,map:tex,roughness:r})}
+function addMesh(parent,geo,m,x=0,y=0,z=0){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o}
+function ball(p,x,y,z,sx,sy,sz,m){let o=addMesh(p,new THREE.SphereGeometry(1,12,10),m,x,y,z);o.scale.set(sx,sy,sz);return o}
+function box(p,x,y,z,w,h,d,m){return addMesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z)}
+function bone(p,a,b,r,m){let d=new THREE.Vector3().subVectors(b,a),o=addMesh(p,new THREE.CylinderGeometry(r*.85,r,d.length(),8),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+const skin=mat(0xffc39e),hair=mat(0x704027),blue=mat(0x2189df),red=mat(0xd9343b),dark=mat(0x202b3b),white=mat(0xf8f4ec),purple=mat(0x7651b8);
+// Cidade original do jogo: ruas em cruz, quadras, prédios coloridos e áreas verdes.
+// O arquivo GLB enviado anteriormente não é carregado nesta versão.
+const colliders=[];
+const ground=addMesh(scene,new THREE.PlaneGeometry(250,250),textured(0xffffff,surfaceTexture("#79bd70","#5d9e59","stucco")),0,-.09,0);ground.rotation.x=-Math.PI/2;
+function addCollider(x,z,w,d,h){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,minY:0,maxY:h});}
+// Limite físico e visual do mapa: cerca contínua nos quatro lados.
+const boundaryMat=mat(0x344d5b,.55),boundaryPostMat=mat(0xd8e2e5,.35);
+for(const z of [-120,120]){box(scene,0,1.25,z,240,2.5,.65,boundaryMat);for(let x=-120;x<=120;x+=24)box(scene,x,1.55,z,.22,3.1,.8,boundaryPostMat)}
+for(const x of [-120,120]){box(scene,x,1.25,0,.65,2.5,240,boundaryMat);for(let z=-120;z<=120;z+=24)box(scene,x,1.55,z,.8,3.1,.22,boundaryPostMat)}
+
+// Avenidas principais e marcações de pista
+box(scene,0,-.035,0,15,.07,190,textured(0xffffff,texPavement));box(scene,0,-.03,0,190,.07,15,textured(0xffffff,texPavement));
+for(let n=-84;n<=84;n+=14){box(scene,n,.008,0,.16,.018,190,mat(0xf6dfa0));box(scene,0,.009,n,190,.018,.16,mat(0xf6dfa0));}
+// Calçadas contínuas
+for(let n=-77;n<=77;n+=14){box(scene,8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,-8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,n,.035,8,12.5,.12,2.1,mat(0xc8c8b9));box(scene,n,.035,-8,12.5,.12,2.1,mat(0xc8c8b9));}
+// Prédios com fachadas, janelas, sacadas e telhados. Mantém as vias livres.
+const facade=[0xf0bd83,0xd9e2e5,0xa8c9d7,0xe0a9a4,0xb8cba5,0xc1b1d9,0xf0d98c];
+function cityBuilding(x,z,w,d,h,color){let g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);scene.add(g);box(g,0,h/2,0,w,h,d,textured(color,texStucco));box(g,0,h+.13,0,w+.45,.26,d+.45,mat(0x526579));box(g,0,.22,d/2+.055,w,.22,.12,mat(0xf7d79b));box(g,0,h*.72,d/2+.06,w,.16,.13,mat(0xffffff));box(g,0,h+.32,0,w*.42,.38,d*.42,mat(0x71899a));
+ let windowMat=mat(0x83d3ed,.26);for(let y=1.8;y<h-1;y+=2.25){for(let xx=-w/2+1;xx<w/2-.55;xx+=1.75){box(g,xx,y,d/2+.035,.95,1.05,.07,windowMat);box(g,xx,y,-d/2-.035,.95,1.05,.07,windowMat);box(g,xx,y-.57,d/2+.11,1.05,.08,.2,mat(0x536b78));box(g,xx,y-.57,-d/2-.11,1.05,.08,.2,mat(0x536b78));box(g,xx,y,d/2+.085,.045,1.12,.035,mat(0xe9e1d2));}}
+ // Faixa de entrada e toldo na fachada voltada para a rua
+ box(g,0,1.05,d/2+.07,Math.min(2.5,w*.55),1.8,.12,mat(0x263e56));box(g,0,1.05,d/2+.145,Math.min(1.15,w*.25),1.62,.035,mat(0x8bd9ec,.25));box(g,-Math.min(1.35,w*.28),1.05,d/2+.17,.12,1.9,.12,mat(0xf6d28a));box(g,Math.min(1.35,w*.28),1.05,d/2+.17,.12,1.9,.12,mat(0xf6d28a));box(g,0,2.05,d/2+.16,Math.min(3,w*.65),.18,.35,mat(0xf6d28a));
+ addCollider(x,z,w+.75,d+.75,h);return g;}
+for(let x=-56;x<=56;x+=16)for(let z=-56;z<=56;z+=16){if((x===-48&&z===-32)||(x===48&&z===32)||(x===-48&&z===32))continue;if(Math.abs(x)<17&&Math.abs(z)<17)continue;if(Math.hypot(x-7,z-7)<18||Math.hypot(x-16,z-16)<12||Math.hypot(x+16,z-16)<12||Math.hypot(x-16,z+16)<12)continue;let w=7+Math.random()*2,d=7+Math.random()*2,h=8+Math.random()*15;cityBuilding(x,z,w,d,h,facade[Math.floor(Math.random()*facade.length)]);}
+// Quadras urbanas próximas ao estádio: prédios posicionados fora da área de jogo e da entrada.
+for(const b of [[48,52,9,9,13],[64,48,8,8,17],[92,48,9,9,14],[108,58,9,9,18],[48,104,9,9,16],[64,110,8,8,12],[92,110,9,9,15],[108,100,9,9,19],[42,78,8,10,11],[114,78,8,10,13]])cityBuilding(b[0],b[1],b[2],b[3],b[4],facade[Math.floor(Math.random()*facade.length)]);
+
+// Árvores arredondadas em pequenos canteiros, longe do asfalto.
+function tree(x,z,scale=1){let trunk=mat(0x795234),leaf=mat(0x399456);bone(scene,new THREE.Vector3(x,.1,z),new THREE.Vector3(x,2*scale,z),.2*scale,trunk);ball(scene,x,2.55*scale,z,1.05*scale,1.2*scale,1.05*scale,leaf);ball(scene,x-.55*scale,2.25*scale,z+.15,.62*scale,.7*scale,.62*scale,mat(0x4ba65c));}
+for(let x=-68;x<=68;x+=14)for(let z=-68;z<=68;z+=14){if(Math.abs(x)<12||Math.abs(z)<12||Math.hypot(x-7,z-7)<16)continue;if(Math.random()>.35)tree(x+(Math.random()-.5)*2,z+(Math.random()-.5)*2,.8+Math.random()*.35);}
+// Mais vegetação: arbustos, canteiros floridos e árvores de copa variada nas calçadas.
+function shrub(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(let i=0;i<4;i++)ball(g,(i-1.5)*.38,.48+(i%2)*.12,Math.sin(i*1.7)*.22,.52*s,.48*s,.5*s,mat(i%2?0x32864b:0x48a85a));}
+function flowerBed(x,z){box(scene,x,.11,z,2.3,.18,1.35,mat(0x76553b));box(scene,x,.22,z,2.05,.12,1.1,mat(0x3f8746));for(let i=0;i<7;i++){let xx=x-0.82+(i%4)*.53,zz=z+(i<4?-.25:.28);bone(scene,new THREE.Vector3(xx,.25,zz),new THREE.Vector3(xx,.62,zz),.025,mat(0x397d3e));ball(scene,xx,.67,zz,.13,.13,.13,mat([0xf4a6c4,0xffd65a,0x9b8af4][i%3]));}}
+for(let x=-72;x<=72;x+=24)for(let z=-72;z<=72;z+=24){if(Math.abs(x)<14||Math.abs(z)<14)continue;if(Math.hypot(x-16,z-16)<14||Math.hypot(x+16,z-16)<14||Math.hypot(x-16,z+16)<14||Math.hypot(x-16,z-16)<14)continue;shrub(x+5,z+4,.75+Math.random()*.35);if(Math.random()>.45)flowerBed(x-4,z-4)}
+// Canteiros lineares, lixeiras e bancos para dar escala e vida às calçadas.
+for(let n=-64;n<=64;n+=32){for(let side of [-1,1]){box(scene,side*9,.13,n,1.1,.26,3.8,mat(0x6b543c));for(let k=0;k<4;k++)ball(scene,side*9,.48,n-1.25+k*.8,.38,.38,.38,mat(k%2?0x32894b:0x4aa75c));let bin=addMesh(scene,new THREE.CylinderGeometry(.28,.34,.8,12),mat(0x486b72),side*6.7,.45,n+5);bin.position.y=.45;}}
+for(let n=-56;n<=56;n+=28){for(let side of [-1,1]){box(scene,side*10,.55,n,1.7,.14,.55,mat(0x805b3c));for(let leg of [-.65,.65])box(scene,side*10+leg,.27,n,.09,.55,.1,mat(0x374653));}}
+// Postes de luz com luminárias quentes para dar vida à cidade.
+for(let axis of [-1,1])for(let n=-70;n<=70;n+=28){let x=axis*10,z=n;bone(scene,new THREE.Vector3(x,.1,z),new THREE.Vector3(x,4.2,z),.11,mat(0x344454));bone(scene,new THREE.Vector3(x,4.1,z),new THREE.Vector3(x-axis*.8,4.55,z),.075,mat(0x344454));ball(scene,x-axis*.8,4.55,z,.25,.18,.25,mat(0xffe6a3,.3));}
+// Nuvens decorativas e sol suave no horizonte.
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
+for(let i=0;i<9;i++){let cl=new THREE.Group();cl.position.set(-75+i*19,24+(i%3)*5,-65+(i%4)*36);scene.add(cl);for(let j=0;j<4;j++)ball(cl,(j-1.5)*1.7,Math.sin(j)*.35,0,1.9,.8,1.05,cloudMat);}
+const sunGlow=ball(scene,-62,38,-92,7,7,7,mat(0xffe5a5,.35));
+// Character rigs with pivoted limbs for visible walk/run cycle
+function makeHero(){let g=new THREE.Group();g.userData.parts={};ball(g,0,2.13,0,.57,.66,.48,skin);
+// Cabelo castanho mais cheio: cobertura arredondada, franja em mechas e costeletas.
+ball(g,0,2.62,-.055,.64,.43,.55,hair);
+let fringe=[[-.39,2.72,.36,.22,.25,.22],[-.19,2.78,.43,.22,.27,.22],[.04,2.77,.45,.22,.25,.22],[.25,2.72,.39,.23,.25,.22],[.43,2.65,.28,.18,.22,.2]];
+for(let [x,y,z,sx,sy,sz] of fringe){let lock=ball(g,x,y,z,sx,sy,sz,hair);lock.rotation.z=-.22+(x*.45);}
+for(let side of [-1,1]){let lock=ball(g,side*.49,2.38,.02,.17,.34,.22,hair);lock.rotation.z=side*.12;}
+ball(g,-.12,2.94,-.02,.19,.14,.2,hair).rotation.z=-.5;
+for(let x of [-.22,.22]){ball(g,x,2.2,.43,.145,.18,.08,white);ball(g,x,2.2,.5,.082,.115,.045,mat(0x57351f));ball(g,x-.025,2.25,.535,.03,.04,.02,white)}
+ball(g,0,1.98,.47,.09,.07,.05,skin);ball(g,0,1.82,.45,.16,.035,.025,mat(0x9d4c4b));
+box(g,0,1.25,0,1,.95,.58,blue);box(g,0,1.28,.31,.54,.49,.05,mat(0xd93636));box(g,0,1.28,.35,.37,.34,.04,mat(0xffd348));box(g,0,1.28,.38,.19,.19,.03,blue);
+let legs=[],arms=[];for(let s of [-1,1]){let pivot=new THREE.Group();pivot.position.set(s*.27,.85,0);g.add(pivot);bone(pivot,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.52,0),.18,dark);bone(pivot,new THREE.Vector3(0,-.52,0),new THREE.Vector3(0,-.78,.02),.14,dark);box(pivot,0,-.83,.16,.42,.18,.58,mat(0x4c5868));legs.push(pivot);
+let arm=new THREE.Group();arm.position.set(s*.53,1.62,0);g.add(arm);bone(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.48,.04),.15,blue);bone(arm,new THREE.Vector3(s*.14,-.48,.04),new THREE.Vector3(s*.2,-.82,.16),.12,skin);ball(arm,s*.2,-.85,.17,.14,.15,.14,skin);arms.push(arm)}
+let cape=addMesh(g,new THREE.PlaneGeometry(1.1,1.8,6,8),new THREE.MeshStandardMaterial({color:0xc92d37,side:THREE.DoubleSide,roughness:.55}),0,1.1,-.39);cape.rotation.x=.08;cape.userData.base= cape.geometry.attributes.position.array.slice();
+let watch=box(g,-.74,.94,.2,.22,.2,.15,mat(0x243342));box(g,-.74,.94,.29,.14,.12,.035,mat(0x62edff,.2));
+g.userData.parts={legs,arms,cape};return g}
+function makeLari(){let g=new THREE.Group();g.userData.parts={legs:[],arms:[]};
+// Rosto, cabelo preso em coque e franja lateral
+ball(g,0,2.12,0,.55,.65,.47,skin);ball(g,0,2.57,-.045,.61,.38,.53,hair);ball(g,0,2.82,-.28,.27,.27,.27,hair);ball(g,.23,2.76,-.31,.22,.22,.22,hair);ball(g,-.28,2.48,.31,.22,.19,.16,hair);
+for(let x of [-.22,.22]){ball(g,x,2.19,.405,.145,.18,.075,white);ball(g,x,2.19,.475,.078,.115,.04,mat(0x55321f));ball(g,x-.025,2.24,.51,.028,.04,.018,white)}
+ball(g,0,1.98,.47,.075,.06,.045,skin);ball(g,0,1.82,.45,.15,.035,.025,mat(0xa94f56));
+// Blusa branca com gola, detalhes roxos e emblema
+box(g,0,1.25,0,.98,.94,.58,white);box(g,0,1.72,.02,.42,.16,.61,mat(0xd9e4eb));box(g,0,1.28,.315,.28,.3,.045,mat(0x7651b8));ball(g,0,1.29,.36,.09,.09,.035,mat(0xffd65c));
+// Saia roxa em camadas e pregas
+let skirt=addMesh(g,new THREE.CylinderGeometry(.43,.67,.56,12),mat(0x7651b8),0,.68,0);skirt.rotation.y=Math.PI/12;for(let a=0;a<8;a++){let ang=a*Math.PI/4;bone(g,new THREE.Vector3(Math.cos(ang)*.43,.87,Math.sin(ang)*.43),new THREE.Vector3(Math.cos(ang)*.62,.43,Math.sin(ang)*.62),.035,mat(0x9a78d2));}
+for(let side of [-1,1]){let arm=new THREE.Group();arm.position.set(side*.52,1.55,0);g.add(arm);bone(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.12,-.43,.05),.14,white);bone(arm,new THREE.Vector3(side*.12,-.43,.05),new THREE.Vector3(side*.18,-.78,.16),.12,skin);ball(arm,side*.18,-.81,.17,.14,.14,.14,skin);g.userData.parts.arms.push(arm);if(side===1){let bracelet=addMesh(arm,new THREE.TorusGeometry(.14,.045,8,18),mat(0xffd34f),side*.18,-.75,.16);bracelet.rotation.x=Math.PI/2}}
+for(let side of [-1,1]){let leg=new THREE.Group();leg.position.set(side*.23,.43,0);g.add(leg);bone(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.28,0),.14,skin);box(leg,0,-.34,.12,.4,.15,.48,mat(0xf1f1f1));g.userData.parts.legs.push(leg)}
+// Pequeno laço no coque
+ball(g,.12,2.83,-.45,.18,.11,.08,mat(0x9a5bc9));ball(g,-.02,2.83,-.45,.11,.1,.08,mat(0xf5a5d7));for(let side of [-1,1]){ball(g,side*.29,2.62,.06,.12,.19,.11,hair);ball(g,side*.23,.12,.15,.23,.12,.34,mat(0xf4f4f4));}return g}
+const hero=makeHero();hero.position.set(0,0,0);scene.add(hero);const lari=makeLari();lari.position.set(-4,0,0);scene.add(lari);lari.visible=false;let activePlayer=hero;let currentCharacter='laurinho';
+// Lab destination is an additional building landmark beside the uploaded city, with an enterable interior.
+const labMarker=new THREE.Group();labMarker.position.set(16,0,16);labMarker.rotation.y=Math.PI;scene.add(labMarker);addCollider(16,16,8.8,7.8,6.2);box(labMarker,0,3,0,8,6,7,mat(0x9bcbd5));box(labMarker,0,6.15,0,8.4,.3,7.4,mat(0x315a7d));box(labMarker,0,1.3,3.55,1.8,2.6,.15,mat(0x553b2b));box(labMarker,0,5,3.65,4,.55,.2,mat(0x16486b));box(labMarker,0,.12,4.25,3.2,.24,1.8,mat(0xc9d5d8));box(labMarker,0,.08,5.45,4,.16,.9,mat(0xd8d5c8));
+const inside=new THREE.Group();scene.add(inside);inside.visible=false;box(inside,0,-.1,0,15,.2,13,textured(0xffffff,texTile));box(inside,0,3.5,-6.4,15,7,.2,mat(0xeaf1ee));box(inside,-7.4,3.5,0,.2,7,13,mat(0xeaf1ee));box(inside,7.4,3.5,0,.2,7,13,mat(0xeaf1ee));box(inside,0,1,-4.9,5.8,.25,1.25,mat(0x607b8c));for(let i=0;i<5;i++){let m=mat([0x64e4d0,0xf6c653,0x9d91ff,0xf58ab3,0x69b4f2][i]);addMesh(inside,new THREE.CylinderGeometry(.16,.16,1.1,18),m,-2+i,1.7,-4.9)}box(inside,-5.6,1.15,-.8,1.25,.25,2.2,mat(0x5d7886));box(inside,5.6,1.15,-.8,1.25,.25,2.2,mat(0x5d7886));
+function bike(x,z,color){let g=new THREE.Group();g.position.set(x,0,z);inside.add(g);let rubber=mat(0x20252a),metal=mat(0xb8c9d0),paint=mat(color);for(let xx of [-.8,.8]){let w=addMesh(g,new THREE.TorusGeometry(.43,.06,10,24),rubber,xx,.46,0);w.rotation.y=Math.PI/2}bone(g,new THREE.Vector3(-.8,.46,0),new THREE.Vector3(-.15,.95,0),.06,paint);bone(g,new THREE.Vector3(-.15,.95,0),new THREE.Vector3(.8,.46,0),.06,paint);bone(g,new THREE.Vector3(.8,.46,0),new THREE.Vector3(.15,.95,0),.06,paint);bone(g,new THREE.Vector3(.15,.95,0),new THREE.Vector3(-.15,.95,0),.06,paint);bone(g,new THREE.Vector3(-.15,.95,0),new THREE.Vector3(-.15,1.22,0),.05,metal);box(g,-.15,1.28,0,.5,.08,.2,mat(0x333333));bone(g,new THREE.Vector3(.8,.46,0),new THREE.Vector3(.8,1.25,0),.05,metal);bone(g,new THREE.Vector3(.55,1.25,0),new THREE.Vector3(1.05,1.25,0),.05,metal)}
+// Detalhes extras do laboratório: iluminação, painéis de controle e armários.
+for(let x of [-5.8,5.8]){box(inside,x,2.6,-5.95,2.2,2.1,.22,mat(0x486778));for(let j=0;j<3;j++)box(inside,x,1.35+j*.62,-5.79,1.55,.38,.06,mat([0x58d8e8,0x8aefb0,0xf2cb65][j]));}
+for(let x of [-4.5,0,4.5]){let lamp=addMesh(inside,new THREE.SphereGeometry(.22,16,12),new THREE.MeshBasicMaterial({color:0x9cf5ff}),x,6.65,0);}
+box(inside,0,.025,0,12,.025,10,mat(0xd5e7e8));
+bike(-2.5,2,0xd92535);bike(2.5,2,0xff72bd);
+// Acabamento adicional do laboratório: armários, placas, luzes de bancada e plantas.
+for(let x of [-6.25,6.25]){box(inside,x,2.1,2.2,.72,3.7,1.05,mat(0x365568));for(let j=0;j<4;j++){box(inside,x,0.65+j*.82,2.76,.76,.07,.06,mat(0x8bd8e8));}}
+for(let x of [-4.8,4.8]){box(inside,x,3.7,5.45,1.5,.9,.12,mat(0x1c3448));box(inside,x,3.7,5.36,1.28,.66,.04,mat(0x56cfe1));}
+for(let x of [-6.2,6.2]){addMesh(inside,new THREE.CylinderGeometry(.32,.42,.55,12),mat(0x9b6746),x,.28,-3.4);for(let j=0;j<4;j++)ball(inside,x+Math.cos(j*1.57)*.3,.75,-3.4+Math.sin(j*1.57)*.3,.22,.4,.13,mat(0x55a66b));}
+
+// Piso quadriculado, bancada técnica e prateleiras com ferramentas do laboratório.
+for(let x=-6;x<=6;x+=1.5){box(inside,x,.018,4.7,.035,.025,1.8,mat(0x8aa8ad));}
+box(inside,0,1.05,4.9,4.8,.22,1.05,textured(0xffffff,texWood));for(let x of [-1.8,-.6,.6,1.8]){box(inside,x,1.42,4.9,.22,.55,.22,mat(0x657b8b));ball(inside,x,1.75,4.9,.18,.08,.18,mat(0x5be3ef,.3));}
+for(let z of [-2.8,-1.6]){box(inside,-6.6,1.2,z,.35,2.2,.5,mat(0x526c7d));for(let j=0;j<3;j++)box(inside,-6.35,0.55+j*.6,z,.12,.08,.42,mat(0xffd45d));}
+
+// Novo espaço explorável: Centro de Treinamento, com missão própria.
+const trainingMarker=new THREE.Group();trainingMarker.position.set(-16,0,16);trainingMarker.rotation.y=Math.PI;scene.add(trainingMarker);addCollider(-16,16,8.8,7.8,5.8);
+box(trainingMarker,0,2.7,0,8,5.4,7,mat(0xd6b58a));box(trainingMarker,0,5.5,0,8.4,.3,7.4,mat(0x344d68));
+box(trainingMarker,0,1.25,3.55,1.8,2.5,.15,mat(0x344d68));box(trainingMarker,0,4.6,3.65,4,.5,.2,mat(0xf2c85b));
+box(trainingMarker,0,.12,4.3,3.2,.24,1.8,mat(0xc9d5d8));
+let trainingInside=new THREE.Group();scene.add(trainingInside);trainingInside.visible=false;
+box(trainingInside,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture("#39475b","#63758b","tile")));
+box(trainingInside,0,3.5,-6.4,15,7,.2,mat(0x566b86));box(trainingInside,-7.4,3.5,0,.2,7,13,mat(0x566b86));box(trainingInside,7.4,3.5,0,.2,7,13,mat(0x566b86));
+for(let i=0;i<5;i++){let target=addMesh(trainingInside,new THREE.CylinderGeometry(.65,.65,.16,24),mat([0xe84d5b,0xf1c84e,0x54c8e5,0x75d28c,0xa98ae8][i]),-5+i*2.5,.25,-3);target.rotation.x=Math.PI/2;}
+for(let i=0;i<3;i++){let pillar=addMesh(trainingInside,new THREE.CylinderGeometry(.22,.22,2.8,16),mat(0x93a9bf),-4+i*4,1.4,2);}
+for(let x of [-5,0,5]){box(trainingInside,x,3.2,-6.22,2.4,1.35,.12,mat(0x1c2b43));box(trainingInside,x,3.2,-6.12,2.05,1.02,.05,mat(0x52cfe8));}for(let x of [-5.5,5.5]){box(trainingInside,x,.45,1.8,1.6,.8,1.2,mat(0x52677f));box(trainingInside,x,.9,1.8,1.35,.12,.95,mat(0xf0c85b));}
+// Equipamentos e acabamento interno do centro de treinamento.
+for(let x of [-6,6]){box(trainingInside,x,1.1,4.2,1.2,2.1,.9,mat(0x263d57));box(trainingInside,x,2.25,4.2,1.25,.16,.95,mat(0xffd45b));}
+for(let x=-5;x<=5;x+=2.5){box(trainingInside,x,.025,5.2,1.5,.025,.08,mat(0x6b7f97));}
+
+// Acabamento do centro: painéis de pontuação, armários, tatame e bancos.
+box(trainingInside,0,.015,0,11,.025,8,mat(0x526b84));
+for(let x of [-6.6,6.6]){box(trainingInside,x,2.1,-2.4,.45,4.1,1.1,mat(0x263d57));for(let j=0;j<4;j++)box(trainingInside,x,0.65+j*.9,-1.82,.5,.08,.08,mat(0xffd45b));}
+for(let x of [-3.6,3.6]){box(trainingInside,x,2.8,-5.95,2.4,1.1,.16,mat(0x182c42));box(trainingInside,x,2.8,-5.84,2.05,.78,.04,mat(0x55d3e8));}
+for(let z of [-1,1.2,3.4]){box(trainingInside,-5.9,.55,z,1.45,.9,.75,mat(0x334b65));box(trainingInside,5.9,.55,z,1.45,.9,.75,mat(0x334b65));}
+for(let x of [-5.8,5.8]){addMesh(trainingInside,new THREE.CylinderGeometry(.32,.38,.55,12),mat(0x9b6746),x,.28,5);for(let j=0;j<4;j++)ball(trainingInside,x+Math.cos(j*1.57)*.3,.75,5+Math.sin(j*1.57)*.3,.2,.36,.12,mat(0x55a66b));}
+spriteLabel('CENTRO DE TREINAMENTO',-16,7.3,16);
+
+// Três novos locais exploráveis: cafeteria, hospital e mercado.
+const venues=[
+ {id:'cafe',name:'Cafeteria da Praça',x:-48,z:-32,color:0xd98b55,sign:'CAFÉ',kind:'cafe'},
+ {id:'hospital',name:'Hospital da Cidade',x:48,z:32,color:0xe7edf2,sign:'HOSPITAL',kind:'hospital'},
+ {id:'market',name:'Mercadinho do Bairro',x:-48,z:32,color:0x79b88b,sign:'MERCADO',kind:'market'}
+];
+const venueRooms={};
+for(const v of venues){
+ const b=new THREE.Group();b.position.set(v.x,0,v.z);b.rotation.y=Math.PI;scene.add(b);
+ box(b,0,3,0,9,6,8,textured(v.color,texStucco));box(b,0,6.12,0,9.4,.28,8.4,mat(0x354b60));
+ box(b,0,1.15,4.08,2.1,2.2,.16,mat(0x23394d));box(b,0,1.15,4.18,1.35,1.95,.05,mat(0x83d8e8,.25));
+ box(b,0,5,4.18,6,.65,.22,mat(0x24394e));
+ let cv=document.createElement('canvas');cv.width=512;cv.height=110;let cx=cv.getContext('2d');cx.fillStyle='#24394e';cx.fillRect(0,0,512,110);cx.fillStyle='#ffe18a';cx.font='bold 55px Arial';cx.textAlign='center';cx.fillText(v.sign,256,72);let signTex=new THREE.CanvasTexture(cv);box(b,0,5,4.31,5.7,.55,.05,new THREE.MeshBasicMaterial({map:signTex}));
+ addCollider(v.x,v.z,9.7,8.7,6.2);
+ let room=new THREE.Group();scene.add(room);room.visible=false;venueRooms[v.id]=room;
+ let floorColor=v.kind==='hospital'?'#dce9ec':v.kind==='cafe'?'#9b7556':'#b7c9a4';
+ box(room,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture(floorColor,'#71828a','tile')));
+ // Paredes, rodapés, janelas e iluminação do interior.
+ box(room,0,3.5,-6.4,15,7,.2,mat(v.color));box(room,-7.4,3.5,0,.2,7,13,mat(v.color));box(room,7.4,3.5,0,.2,7,13,mat(v.color));
+ for(let side of [-1,1]){box(room,side*7.28,3.2,-1.8,.08,2.3,2.4,mat(0x8ed9e8,.22));box(room,side*7.25,.18,0,.12,.28,12.5,mat(0xf4e7d0));}
+ for(let x of [-5,0,5]){box(room,x,6.65,0,1.25,.12,1.25,mat(0xffedc2));addMesh(room,new THREE.SphereGeometry(.22,14,10),new THREE.MeshBasicMaterial({color:0xffe8a6}),x,6.48,0);}
+ // Molduras, painéis decorativos, luminárias e sinalização de cada ambiente.
+ for(let side of [-1,1]){box(room,side*7.12,3.25,0,.1,6.1,11.8,mat(0xffffff));for(let z of [-4.6,0,4.6])box(room,side*7.04,3.15,z,.08,2.1,1.65,mat(v.kind==='hospital'?0x9bd6e4:v.kind==='cafe'?0xb77a4c:0x8ab68a));}
+ for(let x of [-3.3,3.3]){box(room,x,5.55,-6.18,2.1,1.1,.08,mat(0x263d50));box(room,x,5.55,-6.1,1.82,.82,.03,mat(v.kind==='hospital'?0x7bd3df:v.kind==='cafe'?0xffd58b:0x9cda91));}
+ for(let x of [-6,0,6]){addMesh(room,new THREE.CylinderGeometry(.32,.32,.12,16),mat(0xffe7a0),x,6.25,0);addMesh(room,new THREE.SphereGeometry(.18,12,10),new THREE.MeshBasicMaterial({color:0xfff0bd}),x,6.12,0);}
+
+ // Balcão de recepção e tapete de entrada.
+ box(room,0,.16,4.45,5.8,.18,1.5,textured(0xffffff,texWood));box(room,0,1.05,3.85,5.8,1.65,.65,mat(v.kind==='hospital'?0x7eb5c9:0x80543a));box(room,0,1.92,3.85,5.9,.12,.72,mat(0xe8d5ad));
+ box(room,0,.025,5.35,4.6,.035,1.15,mat(v.kind==='hospital'?0x8fcbd8:0xd6a65e));
+ if(v.kind==='cafe'){
+   // Balcão de atendimento, máquina de café, vitrines, mesas e cadeiras.
+   box(room,0,1.25,-3.8,5.8,1.75,1.05,mat(0x75462f));box(room,0,2.18,-3.8,6,.14,1.2,mat(0xe8c58a));
+   box(room,-1.7,2.55,-3.8,.85,.55,.65,mat(0x354b59));box(room,-1.7,2.88,-3.8,.5,.12,.42,mat(0x9ed8e4));box(room,2,2.45,-3.8,1.15,.48,.78,mat(0xf0d8b2));
+   for(let x of [-4.8,4.8])for(let z of [-1.6,1.3]){addMesh(room,new THREE.CylinderGeometry(.68,.68,.16,20),mat(0xb77a4c),x,1,z);box(room,x,.5,z,.12,.95,.12,mat(0x65452f));for(let a=0;a<4;a++){let ang=a*Math.PI/2;box(room,x+Math.cos(ang)*1.0,.48,z+Math.sin(ang)*1.0,.48,.85,.48,mat(0x6c4935));}}
+   for(let i=0;i<5;i++)box(room,-5.8,1.1+i*.55,-1.7,1.1,.09,1.3,mat(0xe6c68d));for(let x of [-2.5,0,2.5])ball(room,x,2.35,-2.6,.22,.25,.22,mat(0x9c5940));
+ }
+ if(v.kind==='hospital'){
+   // Recepção, leitos, monitores e armário médico.
+   for(let x of [-4.5,0,4.5]){box(room,x,.8,-1.65,2.35,.32,3.1,mat(0xf7f7f4));box(room,x,1.12,-1.65,2.25,.18,2.9,mat(0x83cbdc));box(room,x,1.55,-3.05,2.25,.72,.18,mat(0xffffff));box(room,x+.72,1.85,-1.3,.65,.75,.12,mat(0x314b5d));box(room,x+.72,2.25,-1.3,.42,.18,.08,mat(0x67d8a1));}
+   box(room,0,2.65,-5.8,5.4,1.15,.18,mat(0x4e839a));box(room,0,2.65,-5.68,4.8,.72,.04,mat(0xd9f4f5));box(room,-5.7,1.2,1.2,1.3,2.3,1.2,mat(0xe8f0f2));box(room,-5.7,2.45,1.2,1.4,.12,1.25,mat(0x65b8d0));
+ }
+ if(v.kind==='market'){
+   // Gôndolas centrais, prateleiras laterais, caixas e produtos coloridos.
+   for(let x of [-4.7,0,4.7]){box(room,x,1.35,-2.5,1.45,2.7,3.7,mat(0x8b6748));for(let j=0;j<4;j++){box(room,x,.55+j*.58,-.58,1.55,.1,.18,mat(0xf1d28a));for(let k=0;k<3;k++)box(room,x-.42+k*.42,.78+j*.58,-2.15,.28,.35,.28,mat([0xe65b4f,0x76ba67,0xf2c94c,0x67aee8][(j+k)%4]));}}
+   box(room,5.8,1.35,1.4,1.2,2.7,2.4,mat(0x405d65));box(room,5.8,2.78,1.4,1.3,.16,2.5,mat(0xe8d5ad));for(let i=0;i<4;i++)box(room,-5.8,.65+i*.48,2.2,1.2,.08,1.6,mat(0xd9bd87));
+ }
+}
+function nearVenue(){return venues.find(v=>Math.hypot(activePlayer.position.x-v.x,activePlayer.position.z-(v.z-6))<6.5)}
+let activeVenue=null;
+
+ // Mapa interativo da cidade: marcadores clicáveis e atalhos para os locais.
+ const mapLocations=[
+  {id:'lab',name:'Laboratório',x:16,z:16,goX:16,goZ:22.2,color:'#43d8ee',emoji:'🧪'},
+  {id:'training',name:'Centro de Treinamento',x:-16,z:16,goX:-16,goZ:22.2,color:'#ffd45b',emoji:'🥊'},
+  {id:'cinema',name:'Cinema',x:16,z:-16,goX:16,goZ:-10.5,color:'#ff6c91',emoji:'🎬'},
+  {id:'cafe',name:'Cafeteria',x:-48,z:-32,goX:-48,goZ:-38,color:'#dca06c',emoji:'☕'},
+  {id:'hospital',name:'Hospital',x:48,z:32,goX:48,goZ:26,color:'#a9e7f4',emoji:'🏥'},
+  {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:26,color:'#9de29b',emoji:'🛒'},
+  {id:'boss',name:'Frangolina',x:-18,z:-14,goX:-18,goZ:-23,color:'#f4b544',emoji:'🐔'},
+  {id:'soccer',name:'Campo de Futebol',x:65,z:65,goX:78,goZ:78,color:'#62d477',emoji:'⚽'}
+ ];
+ const mapPanel=document.getElementById('mapPanel'),mapCanvas=document.getElementById('cityMap'),mapCtx=mapCanvas.getContext('2d');
+ document.getElementById('mapToggle').onclick=()=>mapPanel.classList.toggle('open');
+ document.getElementById('mapClose').onclick=()=>mapPanel.classList.remove('open');
+ const mapPlaces=document.getElementById('mapPlaces');
+ function goToMapLocation(loc){
+  if(activeVenue){venueRooms[activeVenue.id].visible=false;activeVenue=null;}
+  inCinema=false;cinemaInside.visible=false;inLab=false;inside.visible=false;inTraining=false;trainingInside.visible=false;
+  hero.visible=true;lari.visible=true;vertical=0;verticalV=0;flying=false;fast=false;
+  hero.position.set(loc.goX-.85,0,loc.goZ);lari.position.set(loc.goX+.85,0,loc.goZ);
+  activePlayer=currentCharacter==='lari'?lari:hero;
+  activePlayer.rotation.y=loc.id==='boss'?Math.PI:0;
+  document.getElementById('brand').textContent=currentCharacter==='lari'?'🛡️ LARI':'🦸 SUPER LAURINHO';
+  updatePowerButtons();mapPanel.classList.remove('open');say('Indo para '+loc.name+'!');
+ }
+ for(const loc of mapLocations){let b=document.createElement('button');b.className='mapPlace';b.textContent=loc.emoji+' '+loc.name;b.onclick=()=>goToMapLocation(loc);mapPlaces.appendChild(b);}
+ function mapPoint(x,z){return {x:12+(x+65)/130*216,y:12+(z+65)/130*216};}
+ function drawCityMap(){
+  const c=mapCtx;c.clearRect(0,0,240,240);
+  c.fillStyle='#83b978';c.fillRect(0,0,240,240);
+  // quadras e pequenos parques
+  for(let x=-56;x<=56;x+=14)for(let z=-56;z<=56;z+=14){
+   if(Math.abs(x)<14||Math.abs(z)<14)continue;
+   const p=mapPoint(x,z);c.fillStyle=((x+z)/14)%3===0?'#6fa96b':'#d9c6a5';
+   c.fillRect(p.x-8,p.y-8,16,16);c.fillStyle='#8c9b83';c.fillRect(p.x-6,p.y-6,12,12);
+  }
+  // ruas com bordas, asfalto e faixas
+  c.strokeStyle='#d5d3c7';c.lineWidth=13;
+  for(let n=-56;n<=56;n+=14){let px=mapPoint(n,0).x,pz=mapPoint(0,n).y;c.beginPath();c.moveTo(px,0);c.lineTo(px,240);c.stroke();c.beginPath();c.moveTo(0,pz);c.lineTo(240,pz);c.stroke();}
+  c.strokeStyle='#69747a';c.lineWidth=8;
+  for(let n=-56;n<=56;n+=14){let px=mapPoint(n,0).x,pz=mapPoint(0,n).y;c.beginPath();c.moveTo(px,0);c.lineTo(px,240);c.stroke();c.beginPath();c.moveTo(0,pz);c.lineTo(240,pz);c.stroke();}
+  c.strokeStyle='#f5dfa0';c.lineWidth=1.5;c.setLineDash([4,5]);c.beginPath();c.moveTo(120,0);c.lineTo(120,240);c.moveTo(0,120);c.lineTo(240,120);c.stroke();c.setLineDash([]);
+  // marcos dos prédios e locais especiais
+  for(const loc of mapLocations){let p=mapPoint(loc.x,loc.z);c.fillStyle=loc.color;c.strokeStyle='#20384b';c.lineWidth=2;c.beginPath();c.roundRect(p.x-7,p.y-7,14,14,3);c.fill();c.stroke();c.fillStyle='#fff';c.font='bold 8px sans-serif';c.textAlign='center';c.fillText(loc.emoji,p.x,p.y+2.8);}
+  // campo de futebol na borda norte do mapa
+  const sf=mapPoint(65,65);c.fillStyle='#26964b';c.fillRect(sf.x-12,sf.y-8,24,16);c.strokeStyle='#fff';c.lineWidth=1;c.strokeRect(sf.x-12,sf.y-8,24,16);c.beginPath();c.moveTo(sf.x,sf.y-8);c.lineTo(sf.x,sf.y+8);c.stroke();
+  // moradores como pequenos pontos
+  c.fillStyle='#ffe5a1';for(const n of npcs){let p=mapPoint(n.position.x,n.position.z);c.beginPath();c.arc(p.x,p.y,1.8,0,Math.PI*2);c.fill();}
+  // Frangolina e área de perigo
+  if(bossHealth>0){let b=mapPoint(villain.position.x,villain.position.z);c.fillStyle='rgba(230,55,55,.15)';c.beginPath();c.arc(b.x,b.y,15,0,Math.PI*2);c.fill();c.fillStyle='#e33b43';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(b.x,b.y,5.8,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#fff';c.font='bold 9px sans-serif';c.fillText('!',b.x,b.y+3);}
+  // jogador e companheiro
+  let p=mapPoint(activePlayer.position.x,activePlayer.position.z);c.fillStyle='#fff';c.strokeStyle='#1479e8';c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,6,0,Math.PI*2);c.fill();c.stroke();
+  let partner=currentCharacter==='laurinho'?lari:hero,pp=mapPoint(partner.position.x,partner.position.z);c.fillStyle='#55e5ff';c.beginPath();c.arc(pp.x,pp.y,3.2,0,Math.PI*2);c.fill();
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.strokeRect(1,1,238,238);
+ }
+ mapCanvas.addEventListener('click',e=>{let r=mapCanvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*240,y=(e.clientY-r.top)/r.height*240;let best=null,bd=15;for(const loc of mapLocations){let p=mapPoint(loc.x,loc.z),d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=loc;}}if(best)goToMapLocation(best);});
+
+
+// Villain
+const villain=new THREE.Group();scene.add(villain);villain.position.set(-18,0,-14);const feather=mat(0xfff3dc),orange=mat(0xf1a31b),comb=mat(0xd92e36);ball(villain,0,2.6,0,1.9,2.1,1.55,feather);ball(villain,0,4.25,.1,1.15,1.05,1,feather);for(let i=0;i<3;i++)ball(villain,-.3+i*.3,5.1,0,.2,.35,.2,comb);for(let s of [-1,1]){ball(villain,s*.42,4.35,.94,.22,.28,.12,white);ball(villain,s*.42,4.35,1.05,.1,.14,.05,mat(0x222222));}ball(villain,0,3.85,1.1,.45,.24,.32,orange);for(let s of [-1,1]){ball(villain,s*1.6,2.7,0,.55,1,.42,feather);bone(villain,new THREE.Vector3(s*.6,.6,0),new THREE.Vector3(s*.65,.12,.3),.15,orange);box(villain,s*.65,.08,.42,.7,.16,.5,orange)}
+function spriteLabel(text,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=100;let q=c.getContext('2d');q.font='bold 48px Arial';q.fillStyle='white';q.textAlign='center';q.fillText(text,256,65);let t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));sp.position.set(x,y,z);sp.scale.set(5,1,1);scene.add(sp)}spriteLabel('FRANGOLINA',-18,6.5,-14);
+// Moradores da cidade: personagens leves com ciclos de caminhada, corrida e susto.
+const npcClothes=[0x35a7d8,0xf08b55,0x62ad78,0x986bd0,0xe4bd48,0xe16b91,0x4e789e,0x9b775d];
+const npcs=[];
+function makeNPC(index,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const shirt=mat(npcClothes[index%npcClothes.length]),skinNpc=mat([0xf2bd98,0xd99a70,0xffd0ad,0xb97854][index%4]),hairNpc=mat([0x493328,0x2e2927,0x8a5738,0x302b48][index%4]),pants=mat(index%2?0x35435c:0x46566b);
+ ball(g,0,1.82,0,.38,.43,.34,skinNpc);ball(g,0,2.15,-.035,.4,.25,.37,hairNpc);
+ ball(g,-.13,1.86,.29,.07,.09,.035,white);ball(g,.13,1.86,.29,.07,.09,.035,white);
+ ball(g,-.13,1.86,.32,.035,.055,.02,mat(0x292929));ball(g,.13,1.86,.32,.035,.055,.02,mat(0x292929));
+ box(g,0,1.18,0,.68,.78,.4,shirt);
+ const legs=[],arms=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.18,.82,0);g.add(leg);bone(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.58,0),.115,pants);box(leg,0,-.63,.09,.22,.13,.34,mat(0x303746));legs.push(leg);
+  const arm=new THREE.Group();arm.position.set(side*.38,1.48,0);g.add(arm);bone(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.08,-.38,.02),.105,shirt);bone(arm,new THREE.Vector3(side*.08,-.38,.02),new THREE.Vector3(side*.1,-.67,.08),.08,skinNpc);ball(arm,side*.1,-.69,.08,.09,.1,.09,skinNpc);arms.push(arm);
+ }
+ const shadow=addMesh(g,new THREE.CircleGeometry(.48,16),new THREE.MeshBasicMaterial({color:0x263b35,transparent:true,opacity:.18,depthWrite:false}),0,.025,0);shadow.rotation.x=-Math.PI/2;
+ g.userData={legs,arms,baseX:x,baseZ:z,phase:index*1.7,scaredUntil:0,scared:false,runDir:new THREE.Vector3()};
+ return g;
+}
+const npcSpawns=[[-11,5],[11,-5],[28,12],[-30,8],[8,42],[-42,-10],[40,-38],[-36,42],[30,48],[-8,-42]];
+npcSpawns.forEach((pos,i)=>npcs.push(makeNPC(i,pos[0],pos[1])));
+function updateNPCs(t,dt){
+ const threatX=villain.position.x,threatZ=villain.position.z;
+ for(let i=0;i<npcs.length;i++){
+  const n=npcs[i],u=n.userData,dx=n.position.x-threatX,dz=n.position.z-threatZ,dist=Math.hypot(dx,dz);
+  if(dist<23&&bossHealth>0){u.scared=true;u.scaredUntil=Math.max(u.scaredUntil,t+1.7);u.runDir.set(dx/(dist||1),0,dz/(dist||1));}
+  if(u.scared&&t>u.scaredUntil&&dist>30)u.scared=false;
+  let vx=0,vz=0,speed=0;
+  if(u.scared){vx=u.runDir.x;vz=u.runDir.z;speed=5.1;}
+  else {let a=t*.42+u.phase;vx=Math.cos(a)*.65;vz=Math.sin(a)*.65;speed=.9;}
+  const nx=n.position.x+vx*speed*dt,nz=n.position.z+vz*speed*dt;
+  if(Math.abs(nx)<72)n.position.x=nx;else u.runDir.x*=-1;
+  if(Math.abs(nz)<72)n.position.z=nz;else u.runDir.z*=-1;
+  if(Math.hypot(vx,vz)>.08)n.rotation.y=Math.atan2(vx,vz);
+  const cycle=t*(u.scared?14:7)+u.phase,step=Math.sin(cycle);
+  for(let k=0;k<2;k++)u.legs[k].rotation.x=step*(u.scared?.9:.48)*(k===0?1:-1);
+  for(let k=0;k<2;k++){
+   const arm=u.arms[k];
+   const raised=u.scared?-.95:Math.sin(cycle+Math.PI*k)*.42;
+   arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,raised,9,dt);
+   arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,u.scared?(k===0?-.65:.65):0,9,dt);
+  }
+  n.position.y=Math.abs(step)*(u.scared?.08:.035);
+ }
+}
+
+let bossHealth=100;const bossHud=document.getElementById('bossHud');function updateBossHud(){document.getElementById('bossFill').style.width=bossHealth+'%';document.getElementById('bossPct').textContent=Math.ceil(bossHealth)+'%';bossHud.style.display=bossHealth>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
+// input & controls
+// Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
+const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
+box(cinemaMarker,0,3,0,9,6,8,mat(0x263c59));box(cinemaMarker,0,6.12,0,9.5,.3,8.5,mat(0x111c32));
+box(cinemaMarker,0,2.1,4.06,5.8,2.1,.18,mat(0x111b2d));box(cinemaMarker,0,2.1,4.18,5.2,1.55,.06,mat(0x9b1f38));box(cinemaMarker,0,5,4.15,7,.65,.22,mat(0xf4c64d));
+let cinemaSign=(()=>{let c=document.createElement('canvas');c.width=768;c.height=160;let q=c.getContext('2d');q.fillStyle='#101b32';q.fillRect(0,0,768,160);q.fillStyle='#ffd65c';q.font='bold 82px Arial';q.textAlign='center';q.fillText('CINEMA',384,105);let tx=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:tx})})();box(cinemaMarker,0,5.02,4.28,6.6,.55,.05,cinemaSign);
+addCollider(16,-16,9.7,8.7,6.2);
+const cinemaInside=new THREE.Group();scene.add(cinemaInside);cinemaInside.visible=false;
+box(cinemaInside,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture("#292d42","#535a75","tile")));box(cinemaInside,0,4,-6.4,15,8,.2,mat(0x343c55));box(cinemaInside,-7.4,4,0,.2,8,13,mat(0x343c55));box(cinemaInside,7.4,4,0,.2,8,13,mat(0x343c55));
+box(cinemaInside,0,3.2,-5.95,7,3.7,.12,mat(0x111827));box(cinemaInside,0,3.2,-5.86,6.6,3.3,.04,mat(0x91d9ef));
+function poster(title,x){let c=document.createElement('canvas');c.width=300;c.height=430;let q=c.getContext('2d');let grad=q.createLinearGradient(0,0,0,430);grad.addColorStop(0,['#1769aa','#552b91','#b32946','#173c65'][Math.round(x/2+1.5)]||'#1769aa');grad.addColorStop(1,'#10182c');q.fillStyle=grad;q.fillRect(0,0,300,430);q.fillStyle='#ffd65c';q.font='bold 30px Arial';q.textAlign='center';q.fillText('SUPER',150,65);q.font='bold 46px Arial';q.fillText('LAURINHO',150,120);q.fillStyle='#fff';q.font='bold 27px Arial';q.fillText(title,150,385);q.fillStyle='#65dcff';q.beginPath();q.arc(150,235,76,0,Math.PI*2);q.fill();q.fillStyle='#1e4f92';q.beginPath();q.arc(150,235,58,0,Math.PI*2);q.fill();let tex=new THREE.CanvasTexture(c);let m=new THREE.MeshBasicMaterial({map:tex});let mesh=addMesh(cinemaInside,new THREE.PlaneGeometry(1.8,2.6),m,x,3.1,-6.18);return mesh}
+['1','2','3','4'].forEach((n,i)=>poster('FILME '+n,-5.4+i*3.6));
+for(let row=0;row<3;row++)for(let col=0;col<5;col++){let seat=mat(row===0?0x9e2945:0x394d72);box(cinemaInside,-4+col*2,row*.18+.65,1+row*1.55,.95,1.15,.9,seat);}
+for(let z of [-3.7,-1.1,1.5,4])for(let x of [-6.7,6.7])addMesh(cinemaInside,new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:0xffd36b}),x,.55,z);
+// Interior do cinema: carpete, paredes acústicas, bilheteria e iluminação de corredor.
+box(cinemaInside,0,.012,0,12,.025,11,mat(0x6c2944));
+for(let side of [-1,1]){for(let z of [-4,-1,2,4.5])box(cinemaInside,side*7.22,3.1,z,.12,5.8,.8,mat(0x59617b));}
+box(cinemaInside,0,1.2,5.25,4.8,1.8,.85,mat(0x754b38));box(cinemaInside,0,2.15,5.25,4.9,.16,.9,mat(0xe5c18a));
+for(let x of [-1.5,0,1.5])box(cinemaInside,x,2.55,5.22,.8,.55,.55,mat(0x283c50));
+for(let x of [-5.8,5.8]){box(cinemaInside,x,1.2,4.4,1.15,2.2,.7,mat(0x24364c));box(cinemaInside,x,2.4,4.4,1.2,.12,.75,mat(0xffd36b));}
+
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='f')shoot();if(e.key.toLowerCase()==='g')toggleShield();if(e.key.toLowerCase()==='e')toggleLab();if(e.key.toLowerCase()==='t')switchCharacter()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0},joying=false,stick=document.getElementById('joystick'),knob=document.getElementById('knob');stick.addEventListener('pointerdown',e=>{joying=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joying)joyMove(e)});function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),max=40;if(l>max){x=x/l*max;y=y/l*max}joy.x=Math.abs(x/max)<.08?0:x/max;joy.y=Math.abs(y/max)<.08?0:y/max;knob.style.transform=`translate(${x}px,${y}px)`}function joyEnd(){joying=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(e=>stick.addEventListener(e,joyEnd));
+// Arraste em qualquer área livre da tela para girar a câmera, inclusive enquanto anda.
+let camYaw=0,camPitch=.12,lookPointer=null,lastLookX=0,lastLookY=0;renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick,#buttons,#powers,#intro,#mapPanel,#mapToggle'))return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});let pendingLookX=0,pendingLookY=0;renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;pendingLookX+=e.clientX-lastLookX;pendingLookY+=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY});function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
+let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],lastShot=0;
+function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
+function updatePowerButtons(){document.getElementById('fly').classList.toggle('active',flying);document.getElementById('speed').classList.toggle('active',fast);document.getElementById('shield').classList.toggle('active',shielded)}
+document.getElementById('fly').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('O voo é um poder do Laurinho!');return}flying=!flying;updatePowerButtons();say(flying?'Voo ativado! Toque PULAR para subir.':'Voo desligado.')};
+document.getElementById('speed').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('A super velocidade é do Laurinho!');return}fast=!fast;updatePowerButtons();say(fast?'Super velocidade ativada!':'Velocidade normal.')};
+function toggleShield(){if(currentCharacter!=='lari'){say('Troque para a Lari para criar escudos!');return}shielded=!shielded;if(shieldObj){lari.remove(shieldObj);shieldObj=null}if(shielded){shieldObj=addMesh(lari,new THREE.SphereGeometry(1.45,28,20),new THREE.MeshBasicMaterial({color:0x57e7ff,wireframe:true,transparent:true,opacity:.28}),0,1.35,0);say('Lari criou um escudo protetor!')}else say('Escudo desativado.');updatePowerButtons()}
+document.getElementById('shield').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();toggleShield()};
+function shoot(){let now=performance.now();if(now-lastShot<350)return;lastShot=now;if(currentCharacter!=='laurinho'){say('O raio é um poder do Laurinho!');return}let d=new THREE.Vector3(Math.sin(activePlayer.rotation.y),0,Math.cos(activePlayer.rotation.y));let orb=addMesh(scene,new THREE.SphereGeometry(.19,16,12),new THREE.MeshBasicMaterial({color:0x66efff}),activePlayer.position.x,activePlayer.position.y+1.35,activePlayer.position.z);orb.userData={v:d.multiplyScalar(32),life:1.5};shots.push(orb);say('Raio do relógio!')}
+document.getElementById('ray').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();shoot()};
+document.getElementById('jump').onpointerdown=()=>{if(flying){activePlayer.userData.lift=1}else activePlayer.userData.jump=1};
+let cinemaNear=()=>Math.hypot(activePlayer.position.x-16,activePlayer.position.z+16)<7;let enterNear=()=>Math.hypot(activePlayer.position.x-16,activePlayer.position.z-16)<7;let trainingNear=()=>Math.hypot(activePlayer.position.x+16,activePlayer.position.z-16)<7;let inTraining=false;
+function switchCharacter(){let next=currentCharacter==='laurinho'?'lari':'laurinho';let from=activePlayer,to=next==='lari'?lari:hero;to.position.copy(from.position);to.rotation.copy(from.rotation);from.visible=true;to.visible=true;activePlayer=to;currentCharacter=next;flying=false;fast=false;if(shieldObj){lari.remove(shieldObj);shieldObj=null}shielded=false;updatePowerButtons();document.getElementById('brand').textContent=next==='lari'?'🛡️ LARI':'🦸 SUPER LAURINHO';say(next==='lari'?'Agora você controla a Lari!':'Agora você controla o Laurinho!')}
+document.getElementById('switch').onclick=switchCharacter;
+function toggleLab(){if(activeVenue){let v=activeVenue;venueRooms[v.id].visible=false;activeVenue=null;hero.position.set(v.x-.9,0,v.z-7.2);lari.position.set(v.x+.9,0,v.z-7.2);activePlayer.position.set(v.x+(currentCharacter==='lari'?.9:-.9),0,v.z-7.2);say('Você saiu de '+v.name+'.');return}else if(!inCinema&&!inLab&&!inTraining&&nearVenue()){let v=nearVenue();activeVenue=v;venueRooms[v.id].visible=true;hero.position.set(-1.25,0,3.2);lari.position.set(1.25,0,3.2);hero.rotation.y=Math.PI;lari.rotation.y=Math.PI;hero.visible=true;lari.visible=true;activePlayer.position.set(currentCharacter==='lari'?1.25:-1.25,0,3.2);say('Bem-vindo a '+v.name+'!');return}else if(!inCinema&&cinemaNear()&&!inLab&&!inTraining){inCinema=true;cinemaInside.visible=true;hero.position.set(-1.25,0,4.2);lari.position.set(1.25,0,4.2);hero.visible=true;lari.visible=true;document.getElementById('mission').textContent='Missão do Cinema: encontre os quatro filmes Super Laurinho!';say('Bem-vindo ao Cinema Super Laurinho!')}else if(inCinema){inCinema=false;cinemaInside.visible=false;hero.position.set(15.1,0,-21);lari.position.set(16.9,0,-21);activePlayer.position.set(currentCharacter==='lari'?16.9:15.1,0,-21);document.getElementById('mission').textContent='Você saiu do cinema. Continue explorando!';say('Sessão encerrada!')}else if(!inLab&&!inTraining&&trainingNear()){inTraining=true;trainingInside.visible=true;hero.position.set(-1.25,0,3.2);lari.position.set(1.25,0,3.2);hero.visible=true;lari.visible=true;document.getElementById('mission').textContent='Missão: acerte os cinco alvos do Centro de Treinamento!';say('Missão iniciada: teste seus poderes nos alvos!')}else if(inTraining){inTraining=false;trainingInside.visible=false;hero.position.set(-16.9,0,21);lari.position.set(-15.1,0,21);activePlayer.position.set(currentCharacter==='lari'?-15.1:-16.9,0,21);document.getElementById('mission').textContent='Centro de Treinamento concluído! Volte à cidade.';say('Você saiu do Centro de Treinamento.')}else if(!inLab&&enterNear()){inLab=true;inside.visible=true;hero.visible=true;lari.visible=true;hero.position.set(-1.25,0,3.2);lari.position.set(1.25,0,3.2);hero.rotation.y=Math.PI;lari.rotation.y=Math.PI;vertical=0;verticalV=0;document.getElementById('brand').textContent=currentCharacter==='lari'?'🛡️ LARI':'🦸 SUPER LAURINHO';updatePowerButtons();document.getElementById('mission').textContent='Laboratório: seu parceiro seguirá você!';say(currentCharacter==='lari'?'Você entrou! Laurinho está seguindo a Lari.':'Você entrou! Lari está seguindo o Laurinho.')}else if(inLab){inLab=false;inside.visible=false;lari.visible=false;hero.visible=true;activePlayer=hero;currentCharacter='laurinho';hero.position.set(16,0,21);document.getElementById('brand').textContent='🦸 SUPER LAURINHO';updatePowerButtons();document.getElementById('mission').textContent='Encontre a Frangolina na cidade!';say('Voltando à cidade.')}else say('Chegue perto do prédio do laboratório para entrar.')}
+document.getElementById('enter').onclick=toggleLab;
+document.getElementById('start').onclick=async()=>{document.getElementById('intro').style.display='none';try{await screen.orientation?.lock?.('landscape')}catch(e){}say('A aventura começou!')};
+function collides(x,z){const r=.62;if(activeVenue){if(x<-6.45||x>6.45||z<-5.55||z>5.55)return true;return false}if(inCinema){if(x<-6.45||x>6.45||z<-5.55||z>5.55)return true;return false}if(inLab||inTraining){if(x<-6.45||x>6.45||z<-5.55||z>5.55)return true;const furniture=[{x:0,z:-4.9,w:5.8,d:1.25},{x:-5.6,z:-.8,w:1.25,d:2.2},{x:5.6,z:-.8,w:1.25,d:2.2}];return furniture.some(b=>x+r>b.x-b.w/2&&x-r<b.x+b.w/2&&z+r>b.z-b.d/2&&z-r<b.z+b.d/2)}for(const b of colliders){if(activePlayer.position.y>b.maxY+.1)continue;if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return true}return false}
+
+// Campo de futebol remodelado: gramado texturizado e marcações desenhadas numa única textura.
+const soccerField=new THREE.Group();soccerField.position.set(78,0,78);scene.add(soccerField);
+const fieldCanvas=document.createElement('canvas');fieldCanvas.width=768;fieldCanvas.height=512;const fc=fieldCanvas.getContext('2d');
+fc.fillStyle='#258b43';fc.fillRect(0,0,768,512);for(let i=0;i<8;i++){fc.fillStyle=i%2?'#319d4d':'#278d43';fc.fillRect(i*96,0,96,512)}
+// textura sutil de grama
+for(let i=0;i<2200;i++){fc.fillStyle=i%2?'#ffffff12':'#073d181c';fc.fillRect((i*197)%768,(i*313)%512,2,7)}
+fc.strokeStyle='#f7fff0';fc.lineWidth=6;fc.strokeRect(12,12,744,488);fc.beginPath();fc.moveTo(384,12);fc.lineTo(384,500);fc.stroke();fc.beginPath();fc.arc(384,256,76,0,Math.PI*2);fc.stroke();
+fc.strokeRect(12,142,112,228);fc.strokeRect(644,142,112,228);fc.strokeRect(12,195,48,122);fc.strokeRect(708,195,48,122);
+for(const x of [88,680]){fc.beginPath();fc.arc(x,256,5,0,Math.PI*2);fc.fillStyle='#fff';fc.fill()}
+const fieldTex=new THREE.CanvasTexture(fieldCanvas);fieldTex.colorSpace=THREE.SRGBColorSpace;fieldTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+const turfMat=new THREE.MeshStandardMaterial({map:fieldTex,roughness:1});const turf=addMesh(soccerField,new THREE.PlaneGeometry(28,19),turfMat,0,.06,0);turf.rotation.x=-Math.PI/2;
+// Estádio: plataforma, arquibancadas em quatro lados e entrada monumental.
+const standConcrete=mat(0x87939b),seatBlue=mat(0x245b9a),seatRed=mat(0xd94a4a),seatGold=mat(0xf3c85b),railMat=mat(0xe5edf0,.38);
+addMesh(soccerField,new THREE.BoxGeometry(37,0.42,28),standConcrete,0,-.28,0);
+// Arquibancadas laterais em degraus baixos (malhas simples para manter bom desempenho).
+for(const side of [-1,1]){
+ const stand=new THREE.Group();stand.position.set(side*17.2,.05,0);soccerField.add(stand);
+ for(let row=0;row<5;row++){
+  const tier=addMesh(stand,new THREE.BoxGeometry(4.1,.55,22-row*.35),standConcrete,side*.05,row*.58,0);tier.position.x=side*(row*.63);
+  addMesh(stand,new THREE.BoxGeometry(3.45,.18,21-row*.35),row%2?seatRed:seatBlue,side*(row*.63),row*.58+.36,0);
+ }
+ addMesh(stand,new THREE.BoxGeometry(.12,1.1,22),railMat,side*3.3,2.5,0);
+}
+for(const end of [-1,1]){
+ const stand=new THREE.Group();stand.position.set(0,.05,end*12.2);soccerField.add(stand);
+ for(let row=0;row<4;row++){
+  addMesh(stand,new THREE.BoxGeometry(27-row*.5,.5,3.1),standConcrete,0,row*.55,end*.0+row*.62);
+  addMesh(stand,new THREE.BoxGeometry(26-row*.5,.17,2.65),row%2?seatGold:seatRed,0,row*.55+.34,row*.62);
+ }
+}
+// Cobertura e pórticos das arquibancadas, deixando o campo aberto.
+for(const side of [-1,1]){addMesh(soccerField,new THREE.BoxGeometry(4.8,.35,23),mat(0x263d59),side*20.5,3.7,0);for(const z of [-10,0,10])addMesh(soccerField,new THREE.CylinderGeometry(.18,.22,4.1,8),railMat,side*20.5,1.9,z)}
+// Entrada principal voltada para a avenida ao sul, com letreiro e praça de acesso.
+const gate=new THREE.Group();gate.position.set(0,0,17.4);soccerField.add(gate);
+addMesh(gate,new THREE.BoxGeometry(12,.65,1.1),mat(0x183a60),0,5.4,0);
+for(const x of [-5.3,5.3])addMesh(gate,new THREE.BoxGeometry(.8,5.7,1.1),mat(0x183a60),x,2.85,0);
+addMesh(gate,new THREE.BoxGeometry(9.8,1.25,.22),mat(0x237cb4),0,4.75,.62);
+addMesh(gate,new THREE.BoxGeometry(7.5,.18,.12),seatGold,0,4.75,.78);
+// Pórtico e passagem ampla para entrar no estádio.
+addMesh(gate,new THREE.BoxGeometry(3.8,.28,.4),railMat,0,3.5,0);
+for(const x of [-1.8,1.8])addMesh(gate,new THREE.BoxGeometry(.25,3.5,.4),railMat,x,1.75,0);
+addMesh(soccerField,new THREE.BoxGeometry(17,.12,9),mat(0xb8b9ae),0,.08,23);
+for(let x=-6;x<=6;x+=3)addMesh(soccerField,new THREE.BoxGeometry(.12,.22,5),railMat,x,.2,22);
+// Prédios baixos de comércio e residenciais formam um bairro ao redor do estádio.
+
+// Quadras baixas ao redor do estádio. Todos os edifícios partem do nível do chão.
+const stadiumBlockColors=[0xd9c8ae,0xb7c9d1,0xe0b6a2,0xc4d2b1,0xd2c5df];
+function stadiumBuilding(x,z,w,d,h,color){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,h/2,0,w,h,d,mat(color));box(g,0,h+.18,0,w+.35,.36,d+.35,mat(0x45586a));
+ for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.2){box(g,xx,Math.min(2.5,h*.42),d/2+.035,1.05,1.2,.07,carGlass);}
+ // calçada baixa encostada à base para deixar clara a ligação com o terreno
+ box(g,0,.09,0,w+1,.18,d+1,mat(0xb9b9ae));
+}
+[[47,48,8,9,8],[63,43,7,8,11],[96,47,9,8,9],[111,61,8,9,12],[43,105,9,8,10],[59,115,8,8,7],[103,112,9,8,10],[116,94,7,8,8]].forEach((v,i)=>stadiumBuilding(v[0],v[1],v[2],v[3],v[4],stadiumBlockColors[i%stadiumBlockColors.length]));
+
+// Gols com traves arredondadas e redes discretas em textura quadriculada.
+const goalMat=mat(0xfafafa,.35),netCanvas=document.createElement('canvas');netCanvas.width=128;netCanvas.height=128;const nc=netCanvas.getContext('2d');nc.fillStyle='#dcebf0aa';nc.fillRect(0,0,128,128);nc.strokeStyle='#ffffff';nc.lineWidth=2;for(let i=0;i<=128;i+=12){nc.beginPath();nc.moveTo(i,0);nc.lineTo(i,128);nc.stroke();nc.beginPath();nc.moveTo(0,i);nc.lineTo(128,i);nc.stroke()}const netTex=new THREE.CanvasTexture(netCanvas);const netMat=new THREE.MeshBasicMaterial({map:netTex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+for(const side of [-1,1]){const goal=new THREE.Group();goal.position.set(side*13.55,.08,0);soccerField.add(goal);for(const z of [-3,3]){const post=addMesh(goal,new THREE.CylinderGeometry(.105,.105,2.5,10),goalMat,0,1.25,z);post.castShadow=false}addMesh(goal,new THREE.CylinderGeometry(.105,.105,6.1,10),goalMat,0,2.5,0).rotation.x=Math.PI/2;
+ const net=addMesh(goal,new THREE.PlaneGeometry(1.65,6),netMat,side*.78,1.22,0);net.rotation.y=Math.PI/2;
+}
+const ballMesh=new THREE.Group();ballMesh.position.set(78,0.55,78);scene.add(ballMesh);
+const soccerBall=addMesh(ballMesh,new THREE.SphereGeometry(.55,20,16),mat(0xffffff,.42));
+for(let i=0;i<5;i++){let patch=addMesh(ballMesh,new THREE.SphereGeometry(.18,8,6),mat(0x20252b));patch.position.set(Math.cos(i*Math.PI*2/5)*.37,Math.sin(i*2.4)*.32,Math.sin(i*Math.PI*2/5)*.37);}
+let ballVelocity=new THREE.Vector3(),ballSpin=0;
+function kickSoccerBall(){
+ if(activeVenue||inLab||inTraining||inCinema){say('Saia do prédio para jogar futebol!');return}
+ const dx=ballMesh.position.x-activePlayer.position.x,dz=ballMesh.position.z-activePlayer.position.z;
+ if(Math.hypot(dx,dz)>4.2){say('Chegue mais perto da bola no campo!');return}
+ const forward=new THREE.Vector3(Math.sin(activePlayer.rotation.y),0,Math.cos(activePlayer.rotation.y));
+ const toward=new THREE.Vector3(dx,0,dz).normalize();
+ const dir=forward.multiplyScalar(.72).add(toward.multiplyScalar(.28)).normalize();
+ ballVelocity.add(new THREE.Vector3(dir.x*10,4.2,dir.z*10));ballSpin+=8;say('Chute! ⚽');
+}
+document.getElementById('kick').onclick=kickSoccerBall;
+// Carros leves, com rodas animadas, seguindo as duas avenidas principais.
+const traffic=[];
+const carPaints=[0xe34e4e,0x3285d1,0xf0c34d,0x3d4855].map(c=>mat(c,.34));
+const carGlass=mat(0x8fd2e8,.22),rubber=mat(0x20252b,.88),chrome=mat(0xc7d4d9,.28),lamp=mat(0xfff1bd,.2),tailLamp=mat(0xff3c32,.25);
+const wheelGeo=new THREE.CylinderGeometry(.29,.29,.18,12),hubGeo=new THREE.CylinderGeometry(.13,.13,.19,10);
+function makeCar(color,axis,lane,offset,speed){
+ const g=new THREE.Group();scene.add(g);const paint=carPaints[traffic.length%carPaints.length];
+ // Carroceria baixa com capô, cabine e teto em volumes simples.
+ box(g,0,.68,0,2.65,.62,1.3,paint);box(g,.52,1.02,-.02,1.48,.52,1.13,paint);box(g,-.83,.91,0,.82,.28,1.27,paint);
+ box(g,.52,1.08,0,1.23,.36,1.04,carGlass);box(g,.52,1.29,0,1.28,.09,1.08,paint);
+ box(g,1.31,.55,0,.12,.22,1.18,chrome);box(g,-1.31,.55,0,.12,.22,1.18,chrome);
+ for(const z of [-.43,.43]){box(g,1.39,.78,z,.08,.2,.24,lamp);box(g,-1.39,.78,z,.08,.2,.24,tailLamp)}
+ box(g,1.39,.48,0,.06,.14,.48,rubber);
+ const wheels=[];for(const x of [-.83,.88])for(const z of [-.69,.69]){const w=addMesh(g,wheelGeo,rubber,x,.43,z);w.rotation.z=Math.PI/2;const hub=addMesh(g,hubGeo,chrome,x,.43,z);hub.rotation.z=Math.PI/2;wheels.push(w,hub)}
+ g.userData={axis,lane,speed,offset,wheels};traffic.push(g);return g;
+}
+[[0,-3.4,-70,7],[0,3.4,15,-8],[1,-3.4,-42,6],[1,3.4,55,-7]].forEach((v,i)=>makeCar([0xe34e4e,0x3285d1,0xf0c34d,0x3d4855][i],v[0],v[1],v[2],v[3]));
+function updateTraffic(dt,t){
+ for(const car of traffic){
+  const u=car.userData;
+  if(u.axis===0){car.position.set(THREE.MathUtils.euclideanModulo(u.offset+ t*u.speed+120,240)-120,.02,u.lane);car.rotation.y=u.speed>=0?0:Math.PI}
+  else{car.position.set(u.lane,.02,THREE.MathUtils.euclideanModulo(u.offset+t*u.speed+120,240)-120);car.rotation.y=u.speed>=0?-Math.PI/2:Math.PI/2}
+  for(let wi=0;wi<(u.wheels||[]).length;wi+=2)u.wheels[wi].rotation.x+=dt*u.speed*2.5;
+  if(!activeVenue&&!inLab&&!inTraining&&!inCinema){const dx=activePlayer.position.x-car.position.x,dz=activePlayer.position.z-car.position.z,d=Math.hypot(dx,dz);if(d<1.75&&activePlayer.position.y<1.2){const push= (1.75-d)*5;activePlayer.position.x+=dx/(d||1)*push*dt;activePlayer.position.z+=dz/(d||1)*push*dt;}}
+ }
+}
+function updateSoccer(dt){
+ const p=ballMesh.position;
+ ballVelocity.y-=16*dt;p.addScaledVector(ballVelocity,dt);
+ if(p.y<.55){p.y=.55;if(ballVelocity.y<-.8)ballVelocity.y*=-.48;else ballVelocity.y=0;ballVelocity.x*=Math.pow(.985,dt*60);ballVelocity.z*=Math.pow(.985,dt*60)}
+ // Atrito maior quando a bola quase para.
+ if(Math.hypot(ballVelocity.x,ballVelocity.z)<.12){ballVelocity.x=0;ballVelocity.z=0}
+ // Rebater nas linhas laterais e nas extremidades do campo.
+ if(p.x<64.5||p.x>91.5){p.x=THREE.MathUtils.clamp(p.x,64.5,91.5);ballVelocity.x*=-.62}
+ if(p.z<68.5||p.z>87.5){p.z=THREE.MathUtils.clamp(p.z,68.5,87.5);ballVelocity.z*=-.62}
+ // Toque físico do personagem na bola.
+ const dx=p.x-activePlayer.position.x,dz=p.z-activePlayer.position.z,d=Math.hypot(dx,dz);
+ if(d<1.15&&p.y<1.5){const nx=dx/(d||1),nz=dz/(d||1);ballVelocity.x+=nx*2.2;ballVelocity.z+=nz*2.2}
+ ballMesh.rotation.x+=ballVelocity.z*dt;ballMesh.rotation.z-=ballVelocity.x*dt;
+}
+
+let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0;
+function animate(now=0){requestAnimationFrame(animate);if(isMobile&&now-lastFrame<30)return;lastFrame=now;frameNo++;let dt=Math.min(clock.getDelta(),.033),t=clock.elapsedTime;
+{let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+let moving=len>.08,top=fast?9.8:5.2,accel=moving?top:0;// Correção do eixo lateral: a câmera fica atrás do herói olhando para +Z, então a direita da tela corresponde a -X no mundo.
+// Movimento relativo à câmera: direita da tela corresponde ao vetor +X quando camYaw=0.
+// Eixos corrigidos: cima/baixo seguem a direção para a qual a câmera olha; esquerda/direita seguem a horizontal da tela.
+activePlayer.userData.vx=THREE.MathUtils.damp(activePlayer.userData.vx||0,(-Math.sin(camYaw)*f+Math.cos(camYaw)*s)*accel, moving?5.5:9,dt);activePlayer.userData.vz=THREE.MathUtils.damp(activePlayer.userData.vz||0,(-Math.cos(camYaw)*f-Math.sin(camYaw)*s)*accel,moving?5.5:9,dt);
+let nx=THREE.MathUtils.clamp(activePlayer.position.x+activePlayer.userData.vx*dt,-118,118),nz=THREE.MathUtils.clamp(activePlayer.position.z+activePlayer.userData.vz*dt,-118,118);
+if(!collides(nx,activePlayer.position.z))activePlayer.position.x=nx;else activePlayer.userData.vx=0;if(!collides(activePlayer.position.x,nz))activePlayer.position.z=nz;else activePlayer.userData.vz=0;
+if(flying){let climb=(keys[' ']||activePlayer.userData.lift)?6:0;verticalV=THREE.MathUtils.damp(verticalV,climb,5,dt);activePlayer.userData.lift=0;vertical=THREE.MathUtils.clamp(vertical+verticalV*dt,0,13)}else if(activePlayer.userData.jump){verticalV=7;activePlayer.userData.jump=0}else{verticalV-=22*dt;vertical=Math.max(0,vertical+verticalV*dt);if(vertical===0)verticalV=0}
+activePlayer.position.y=vertical;
+if(moving){activePlayer.rotation.y=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz);let rate=fast?15:9,phase=t*rate;activePlayer.userData.parts.legs[0].rotation.x=Math.sin(phase)*.78;activePlayer.userData.parts.legs[1].rotation.x=-Math.sin(phase)*.78;activePlayer.userData.parts.arms[0].rotation.x=-Math.sin(phase)*.58;activePlayer.userData.parts.arms[1].rotation.x=Math.sin(phase)*.58;activePlayer.userData.parts.arms.forEach((a,i)=>a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.08:.08),8,dt))}else{for(let p of [...activePlayer.userData.parts.legs,...activePlayer.userData.parts.arms]){p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,8,dt)}}
+// Pose de voo do Laurinho e gestos de proteção da Lari, com balanço respiratório.
+if(flying&&currentCharacter==='laurinho'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-1.05,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?-.5:.5,7,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,.45+(i*.12),5,dt));}
+if(shielded&&currentCharacter==='lari'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.9,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?.5:-.5,7,dt)});}
+activePlayer.scale.y=1+Math.sin(t*3.5)*.018;activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:Math.sin(t*2.4)*.008;activePlayer.userData.parts.arms.forEach((a,i)=>{if(!moving&&!flying&&!shielded)a.rotation.z=THREE.MathUtils.damp(a.rotation.z,Math.sin(t*1.8+i)*.035,5,dt)});
+activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:0;let cape=activePlayer.userData.parts.cape;if(cape&&frameNo%4===0){let arr=cape.geometry.attributes.position;for(let i=0;i<arr.count;i++){let x=arr.getX(i),y=arr.getY(i);arr.setZ(i,Math.sin(t*7+y*3+x*2)*(moving?.12:.035)*Math.max(.2,y+1))}arr.needsUpdate=true;}
+{let companion=currentCharacter==='laurinho'?lari:hero;companion.visible=true;let dx=activePlayer.position.x-companion.position.x,dz=activePlayer.position.z-companion.position.z,dd=Math.hypot(dx,dz);if(dd>1.75){let step=Math.min(dd-1.35,(fast?4.8:3.8)*dt);let fx=companion.position.x+dx/dd*step,fz=companion.position.z+dz/dd*step;if(!collides(fx,companion.position.z))companion.position.x=fx;if(!collides(companion.position.x,fz))companion.position.z=fz;companion.rotation.y=Math.atan2(dx,dz);let phase=t*9;for(let j=0;j<companion.userData.parts.legs.length;j++)companion.userData.parts.legs[j].rotation.x=Math.sin(phase+j*Math.PI)*.48;}else{for(let limb of companion.userData.parts.legs)limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,8,dt)}}
+villain.position.x=-18+Math.sin(t*.3)*4;villain.position.z=-14+Math.cos(t*.3)*3;villain.rotation.y=Math.sin(t*.3)*.3;villain.position.y=Math.abs(Math.sin(t*2.1))*.12;if(frameNo%2===0)updateTraffic(dt*2,t);updateSoccer(dt);villain.children.forEach((part,i)=>{if(part.geometry&&part.geometry.type==='SphereGeometry'&&i>8)part.rotation.z=Math.sin(t*4+i)*.16});if(frameNo%3===0)updateNPCs(t,dt*3);
+// Câmera fica alinhada com os controles: cima = avançar na tela, baixo = recuar,
+// esquerda/direita = mover para os lados. Não gira junto com o boneco, evitando inversão.
+if(pendingLookX||pendingLookY){const lx=THREE.MathUtils.clamp(pendingLookX,-90,90),ly=THREE.MathUtils.clamp(pendingLookY,-90,90);camYaw-=lx*.0052;camPitch=THREE.MathUtils.clamp(camPitch+ly*.0026,-.15,.75);pendingLookX=0;pendingLookY=0;}let target=new THREE.Vector3(activePlayer.position.x,activePlayer.position.y+1.25,activePlayer.position.z);let dist=8,cp=Math.cos(camPitch),sp=Math.sin(camPitch);let desired=new THREE.Vector3(activePlayer.position.x+Math.sin(camYaw)*dist*cp,activePlayer.position.y+2.1+sp*dist,activePlayer.position.z+Math.cos(camYaw)*dist*cp);camera.position.lerp(desired,1-Math.exp(-7*dt));camera.lookAt(target);
+if(bossHealth<=0){bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! Frangolina derrotada!';}else if(activeVenue){document.getElementById('mission').textContent=activeVenue.name+': explore o interior!';}else if(inCinema){document.getElementById('mission').textContent='Cinema Super Laurinho: confira os quatro cartazes!';}else if(nearVenue())document.getElementById('mission').textContent=nearVenue().name+' próximo! Toque ENTRAR para explorar.';else if(cinemaNear())document.getElementById('mission').textContent='Cinema próximo! Toque ENTRAR para ver os quatro filmes.';else if(inLab){document.getElementById('mission').textContent=shielded?'Laboratório: escudo da Lari ativo!':'Laboratório da Lari: explore e teste seus equipamentos!';}else if(inTraining){document.getElementById('mission').textContent='Missão: pratique seus poderes e acerte os alvos!';}else if(trainingNear())document.getElementById('mission').textContent='Centro de Treinamento próximo! Toque ENTRAR para iniciar a missão.';else if(enterNear())document.getElementById('mission').textContent='Você está perto do laboratório! Toque ENTRAR.';else if(Math.hypot(activePlayer.position.x-villain.position.x,activePlayer.position.z-villain.position.z)<9)document.getElementById('mission').textContent=shielded?'Escudo da Lari ativo!':'Frangolina por perto! Use os poderes!';else document.getElementById('mission').textContent='Explore a cidade e encontre a Frangolina!';
+}
+for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(bossHealth>0&&p.position.distanceTo(new THREE.Vector3(villain.position.x, villain.position.y+3.1, villain.position.z))<2.25){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){say('Frangolina derrotada! Você salvou a cidade!');villain.visible=false;bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! Frangolina foi derrotada!'}else say('Acertou a Frangolina! Continue disparando!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
+if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
+hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.68:1.35));renderer.setSize(innerWidth,innerHeight)});
+</script>
+<script>
+window.addEventListener('error', function(ev){
+  const intro=document.getElementById('intro');
+  if(intro){intro.style.display='flex';const p=intro.querySelector('.card p');if(p)p.textContent='O jogo encontrou um erro ao iniciar os gráficos 3D. Abra no Google Chrome, com internet ativa e aceleração gráfica habilitada.';}
+});
+window.addEventListener('unhandledrejection', function(){
+  const intro=document.getElementById('intro');
+  if(intro){intro.style.display='flex';const p=intro.querySelector('.card p');if(p)p.textContent='O jogo não conseguiu iniciar. Verifique a conexão e tente abrir no Google Chrome.';}
+});
+</script>
+</body></html>
