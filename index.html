@@ -536,13 +536,19 @@ hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate()
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.68:1.35));renderer.setSize(innerWidth,innerHeight)});
 </script>
 <script>
+function showGameError(message){
+  const intro=document.getElementById('intro');
+  if(intro){
+    intro.style.display='flex';
+    const p=intro.querySelector('.card p');
+    if(p)p.textContent='Falha nos gráficos 3D: '+String(message).slice(0,220)+' — atualize a página e envie esta mensagem.';
+  }
+}
 window.addEventListener('error', function(ev){
-  const intro=document.getElementById('intro');
-  if(intro){intro.style.display='flex';const p=intro.querySelector('.card p');if(p)p.textContent='O jogo encontrou um erro ao iniciar os gráficos 3D. Abra no Google Chrome, com internet ativa e aceleração gráfica habilitada.';}
+  showGameError((ev.message||'erro JavaScript')+' (linha '+(ev.lineno||'?')+')');
 });
-window.addEventListener('unhandledrejection', function(){
-  const intro=document.getElementById('intro');
-  if(intro){intro.style.display='flex';const p=intro.querySelector('.card p');if(p)p.textContent='O jogo não conseguiu iniciar. Verifique a conexão e tente abrir no Google Chrome.';}
+window.addEventListener('unhandledrejection', function(ev){
+  showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
 });
 </script>
 </body></html>
