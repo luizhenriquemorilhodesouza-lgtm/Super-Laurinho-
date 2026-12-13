@@ -79,7 +79,7 @@ const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf7);scene.fog=new THREE.Fog(0xb6dff0,105,205);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
-const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.68:1.35));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
+const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe9f8ff,0x65764f,2.25));let sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-35,60,25);sun.castShadow=false;scene.add(sun);
 const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Texturas procedurais leves: madeira, pedra, piso e reboco, criadas localmente.
@@ -87,9 +87,13 @@ function surfaceTexture(base,accent,kind='stone'){let c=document.createElement('
 const texStucco=surfaceTexture('#d8c5a8','#8d7967','stucco'),texPavement=surfaceTexture('#858b91','#c3c6c7','stone'),texTile=surfaceTexture('#b9d6dc','#7eabb7','tile'),texWood=surfaceTexture('#79553a','#b58a60','wood');
 function textured(c,tex,r=.82){return new THREE.MeshStandardMaterial({color:c,map:tex,roughness:r})}
 function addMesh(parent,geo,m,x=0,y=0,z=0){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o}
-function ball(p,x,y,z,sx,sy,sz,m){let o=addMesh(p,new THREE.SphereGeometry(1,12,10),m,x,y,z);o.scale.set(sx,sy,sz);return o}
-function box(p,x,y,z,w,h,d,m){return addMesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z)}
-function bone(p,a,b,r,m){let d=new THREE.Vector3().subVectors(b,a),o=addMesh(p,new THREE.CylinderGeometry(r*.85,r,d.length(),8),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+// Geometrias compartilhadas: reduz alocacoes e uso de memoria na cidade.
+const sharedSphereGeometry=new THREE.SphereGeometry(1,12,10);
+const sharedBoxGeometries=new Map();
+const sharedBoneGeometries=new Map();
+function ball(p,x,y,z,sx,sy,sz,m){let o=addMesh(p,sharedSphereGeometry,m,x,y,z);o.scale.set(sx,sy,sz);return o}
+function box(p,x,y,z,w,h,d,m){const k=w+'|'+h+'|'+d;let g=sharedBoxGeometries.get(k);if(!g){g=new THREE.BoxGeometry(w,h,d);sharedBoxGeometries.set(k,g)}return addMesh(p,g,m,x,y,z)}
+function bone(p,a,b,r,m){let d=new THREE.Vector3().subVectors(b,a),len=d.length(),k=r+'|'+len,g=sharedBoneGeometries.get(k);if(!g){g=new THREE.CylinderGeometry(r*.85,r,len,8);sharedBoneGeometries.set(k,g)}let o=addMesh(p,g,m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 const skin=mat(0xffc39e),hair=mat(0x704027),blue=mat(0x2189df),red=mat(0xd9343b),dark=mat(0x202b3b),white=mat(0xf8f4ec),purple=mat(0x7651b8);
 // Cidade original do jogo: ruas em cruz, quadras, prédios coloridos e áreas verdes.
 // O arquivo GLB enviado anteriormente não é carregado nesta versão.
@@ -550,7 +554,7 @@ if(bossHealth<=0){bossHud.style.display='none';document.getElementById('mission'
 for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(bossHealth>0&&p.position.distanceTo(new THREE.Vector3(villain.position.x, villain.position.y+3.1, villain.position.z))<2.25){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){say('Frangolina derrotada! Você salvou a cidade!');villain.visible=false;bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! Frangolina foi derrotada!'}else say('Acertou a Frangolina! Continue disparando!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
 if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.68:1.35));renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.setSize(innerWidth,innerHeight)});
 </script>
 
 </body></html>
