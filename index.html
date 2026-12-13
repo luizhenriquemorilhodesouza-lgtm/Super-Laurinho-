@@ -73,8 +73,31 @@ window.addEventListener('unhandledrejection', function(ev){
   showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js" onerror="document.getElementById('intro').style.display='flex';document.querySelector('#intro .card p').textContent='Não foi possível carregar os gráficos 3D. Verifique a internet e abra novamente no Chrome.'"></script>
 <script>
+(function(){
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js',
+  'https://unpkg.com/three@0.159.0/build/three.min.js'
+ ];
+ let index=0;
+ function loadNext(){
+  if(index>=sources.length){
+   const p=document.querySelector('#intro .card p');
+   if(p)p.textContent='Não foi possível carregar os gráficos 3D. Verifique a conexão e tente novamente. Se continuar, avise o responsável pelo jogo.';
+   return;
+  }
+  const script=document.createElement('script');
+  script.src=sources[index++];
+  script.onload=function(){try{bootGame()}catch(e){const p=document.querySelector('#intro .card p');if(p)p.textContent='Erro ao iniciar o jogo: '+e.message}};
+  script.onerror=loadNext;
+  document.head.appendChild(script);
+ }
+ window.addEventListener('load',loadNext,{once:true});
+})();
+</script>
+<script>
+function bootGame(){
 const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf7);scene.fog=new THREE.Fog(0xb6dff0,105,205);
@@ -555,6 +578,7 @@ for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.u
 if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.setSize(innerWidth,innerHeight)});
+}
 </script>
 
 </body></html>
