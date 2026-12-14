@@ -28,7 +28,7 @@
 #toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:8;background:#122944e8;color:white;border-radius:12px;padding:8px 13px;font-weight:800;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
 #rotate,#intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:white;background:#10233beF url('./anti-laurinho-capa.svg') center/cover no-repeat}#intro:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#071426b8,#07142666 48%,#071426a8);pointer-events:none}#intro .card{position:relative;max-height:calc(100dvh - 30px);overflow:auto;background:#081a30d9;border:1px solid #9cecff88;box-shadow:0 16px 55px #0009,0 0 28px #7b39ff55}#intro h1{letter-spacing:2px;color:#ffe17a}#intro h2{color:#b9eaff;font-size:clamp(17px,3vw,24px)}#start{box-shadow:0 0 22px #ffd65c88;cursor:pointer}
 #rotate{display:none}#rotate .card,#intro .card{max-width:480px;background:#ffffff16;border:1px solid #ffffff55;border-radius:23px;padding:24px;backdrop-filter:blur(9px)}
-#intro h1{font-size:clamp(28px,6vw,46px);margin:0;text-shadow:0 4px 18px #40b8ff88}#intro p{line-height:1.45}
+#intro h1{font-size:clamp(28px,6vw,46px);margin:0;text-shadow:0 4px 18px #40b8ff88}#intro p{line-height:1.45}#howto{margin-top:13px;padding:12px 13px;border-radius:14px;background:#07182dcc;border:1px solid #8edcff66;text-align:left;font-size:12px;line-height:1.55}#howto>b{display:block;text-align:center;color:#ffe17a;font-size:14px;margin-bottom:5px}#howto .desktopTip{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff33;color:#d8efff;font-size:11px}
 #start{background:#ffd65c;color:#34280b;border:0;border-radius:14px;padding:14px 25px;font-weight:950;font-size:16px}
 @media(orientation:portrait){#rotate{display:flex}#hud,#powers,#joystick,#buttons,#toast,#mapToggle,#mapPanel{display:none}}
 @media(hover:hover) and (pointer:fine){#joystick{display:none}#buttons{opacity:.65}}
@@ -56,7 +56,7 @@
 </div>
 <div id="toast"></div>
 <div id="rotate"><div class="card"><div style="font-size:48px">📱 ↻</div><h2>Gire o celular para jogar</h2><p>Este jogo funciona melhor com o celular na horizontal.</p></div></div>
-<div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>O DESENHO QUE GANHOU VIDA</h2><p>Uma energia misteriosa dá vida ao desenho que Laurinho fez de si mesmo: nasce o Anti-Laurinho! Descubra pistas no laboratório, treine com Lari, investigue o cinema, enfrente Frangolina e prepare-se para o duelo contra sua cópia sombria. Explore a cidade, use os poderes enquanto se movimenta e alterne entre Laurinho e Lari. O destino da cidade está em suas mãos!</p><p><b>Computador:</b> WASD/setas · Espaço voar/pular · Shift super velocidade · F raio · G escudo · E entrar · T trocar personagem.</p><button id="start">JOGAR AGORA</button></div></div>
+<div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>UMA NOVA AVENTURA 3D</h2><p>Uma energia misteriosa ameaça a cidade! Ajude Laurinho e Lari a investigar os acontecimentos, explorar lugares secretos, treinar seus poderes e enfrentar perigos cada vez maiores. Prepare-se para uma aventura cheia de ação e surpresas!</p><button id="start">JOGAR AGORA</button><div id="howto"><b>💡 DICAS PARA JOGAR</b><div>🕹️ Use o controle no canto esquerdo para caminhar.</div><div>👆 Arraste a tela para girar a câmera.</div><div>⚡ Use os botões de poderes enquanto se movimenta.</div><div>🔄 Toque em TROCAR para alternar entre Laurinho e Lari.</div><div>🚪 Aproxime-se das entradas e toque em ENTRAR / SAIR.</div><div class="desktopTip">⌨️ No computador: WASD/setas para andar · Espaço para pular/voar · Shift para correr · F raio · G escudo · E entrar · T trocar.</div></div></div></div>
 <script>
 function showGameError(message){
   const intro=document.getElementById('intro');
@@ -432,8 +432,8 @@ const campaignSteps=[
  {id:'training',title:'2. Preparação dos heróis',objective:'Visite o Centro de Treinamento e prepare os poderes.'},
  {id:'cinema',title:'3. A pista escondida',objective:'Entre no cinema e investigue os cartazes.'},
  {id:'soccer',title:'4. Treino de precisão',objective:'Vá ao estádio e chute a bola três vezes.',progress:true},
- {id:'boss',title:'5. Frangolina fora de controle',objective:'Enfrente Frangolina e descubra quem está por trás dela.'},
- {id:'antiBoss',title:'6. O desenho ganhou vida!',objective:'Derrote o Anti-Laurinho, a cópia criada pelo próprio Laurinho.'}
+ {id:'boss',title:'5. A batalha decisiva',objective:'Enfrente Frangolina e proteja a cidade!'},
+ {id:'antiBoss',title:'6. O último desafio',objective:'Enfrente a última ameaça e salve a cidade!'}
 ];
 let campaignDone={},campaignKicks=0;
 try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
