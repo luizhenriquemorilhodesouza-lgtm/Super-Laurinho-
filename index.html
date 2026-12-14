@@ -340,7 +340,7 @@ function completeCampaign(id){if(window.campaignDone[id])return;window.campaignD
 function countCampaignKick(){if(window.campaignDone.soccer)return;if(currentCharacter!=='laurinho'){say('Este desafio é exclusivo do Laurinho! Troque de personagem para chutar a bola.');return;}campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
 renderCampaign();
 
-const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=(hp>0&&(antiAwake||villain.visible))?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
+const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=(hp>0&&(antiAwake||villain.visible))?'block':'none';}spriteLabel('LABORATÓRIO DA LARI',16,8,16);
 // input & controls
 // Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
 const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
@@ -406,6 +406,7 @@ function mapPoint(x,z){return {x:12+(x+65)/130*216,y:12+(z+65)/130*216};}
 const villain=new THREE.Group();scene.add(villain);villain.position.set(-18,0,-14);villain.visible=false;villain.scale.setScalar(1.2);const feather=mat(0xd9d6cf),orange=mat(0xf1a31b),comb=mat(0xd92e36);ball(villain,0,2.6,0,1.9,2.1,1.55,feather);ball(villain,0,4.25,.1,1.15,1.05,1,feather);for(let i=0;i<3;i++)ball(villain,-.3+i*.3,5.1,0,.2,.35,.2,comb);for(let s of [-1,1]){ball(villain,s*.42,4.35,.94,.22,.28,.12,white);ball(villain,s*.42,4.35,1.05,.12,.16,.06,mat(0x8c0718));bone(villain,new THREE.Vector3(s*.18,4.7,1.0),new THREE.Vector3(s*.68,4.52,1.02),.13,mat(0x29202a));}ball(villain,0,3.85,1.1,.45,.24,.32,orange);for(let s of [-1,1]){ball(villain,s*1.6,2.7,0,.55,1,.42,feather);bone(villain,new THREE.Vector3(s*.6,.6,0),new THREE.Vector3(s*.65,.12,.3),.15,orange);box(villain,s*.65,.08,.42,.7,.16,.5,orange);for(let k=0;k<3;k++)bone(villain,new THREE.Vector3(s*.65+(k-1)*.18,.12,.55),new THREE.Vector3(s*.65+(k-1)*.18,.02,.88),.07,mat(0x34212a));}const threatAura=new THREE.Mesh(new THREE.SphereGeometry(2.5,20,16),new THREE.MeshBasicMaterial({color:0x8e1022,wireframe:true,transparent:true,opacity:.16}));threatAura.position.y=2.6;villain.add(threatAura);
 /* Anti-Laurinho: o desenho feito pelo herói ganha vida no clímax. */
 /* antiAwake declarado junto do estado da campanha */
+updateBossHud();
 const antiVillain=makeHero();antiVillain.name='Anti-Laurinho';antiVillain.position.set(0,0,-20);antiVillain.visible=antiAwake;villain.visible=!antiAwake;scene.add(antiVillain);
 antiVillain.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiplyScalar(.72);}});
 if(antiVillain.userData.parts?.cape)antiVillain.userData.parts.cape.visible=false;
