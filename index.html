@@ -60,6 +60,8 @@
 <div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>UMA NOVA AVENTURA 3D</h2><p>Uma energia misteriosa ameaça a cidade! Ajude Laurinho e Lari a investigar os acontecimentos, explorar lugares secretos, treinar seus poderes e enfrentar perigos cada vez maiores. Prepare-se para uma aventura cheia de ação e surpresas!</p><button id="start">JOGAR AGORA</button><div id="howto"><b>💡 DICAS PARA JOGAR</b><div>🕹️ Use o controle no canto esquerdo para caminhar.</div><div>👆 Arraste a tela para girar a câmera.</div><div>⚡ Use os botões de poderes enquanto se movimenta.</div><div>🔄 Toque em TROCAR para alternar entre Laurinho e Lari.</div><div>🚪 Aproxime-se das entradas e toque em ENTRAR / SAIR.</div><div class="desktopTip">⌨️ No computador: WASD/setas para andar · Espaço para pular/voar · Shift para correr · F raio · G escudo · E entrar · T trocar.</div></div></div></div>
 <script>
 function showGameError(message){
+  window.gameBootError=String(message||'falha desconhecida');
+  const loading=document.getElementById('loadingScreen');if(loading){loading.style.display='none';loading.style.opacity='1';}
   const intro=document.getElementById('intro');
   if(intro){
     intro.style.display='flex';
@@ -73,12 +75,14 @@ window.addEventListener('error', function(ev){
 window.addEventListener('unhandledrejection', function(ev){
   showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
 });
+window.gameInitialized=false;window.gameBootError='';
 document.getElementById('start')?.addEventListener('click',function(){
   const intro=document.getElementById('intro'),loading=document.getElementById('loadingScreen');
   if(intro)intro.style.display='none';
   if(loading){loading.style.display='flex';loading.style.opacity='1';}
   const sub=document.querySelector('#loadingScreen .loadSub');
   if(sub)sub.textContent='CARREGANDO A CIDADE E OS HERÓIS...';
+  setTimeout(()=>{if(!window.gameInitialized){showGameError(window.gameBootError||'O jogo demorou para iniciar. Verifique a conexão e tente novamente.');}},10000);
 });
 </script>
 <script>
@@ -98,7 +102,7 @@ document.getElementById('start')?.addEventListener('click',function(){
   }
   const script=document.createElement('script');
   script.src=sources[index++];
-  script.onload=function(){try{bootGame()}catch(e){const p=document.querySelector('#intro .card p');if(p)p.textContent='Erro ao iniciar o jogo: '+e.message}};
+  script.onload=function(){try{bootGame()}catch(e){showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
   script.onerror=loadNext;
   document.head.appendChild(script);
  }
@@ -646,7 +650,7 @@ if(bossHealth<=0){bossHud.style.display='none';document.getElementById('mission'
 }
 for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(inTraining&&!window.campaignDone.training){let hit=trainingTargets.find(t=>!t.userData.hit&&p.position.distanceTo(t.position.clone().add(new THREE.Vector3(0,0,0)))<1.25);if(hit){hit.userData.hit=true;hit.material.color.setHex(0x54ffbd);hit.scale.setScalar(1.18);trainingHits++;try{localStorage.setItem('superLaurinhoCampaignV3Extra',JSON.stringify({training:trainingHits,cinema:cinemaClues}));}catch(e){}scene.remove(p);shots.splice(i,1);say('Alvo atingido! '+trainingHits+'/5');if(trainingHits>=5)completeCampaign('training');else renderCampaign();continue;}}if(window.campaignDone.lariShield&&!antiAwake&&bossHealth>0&&villain.visible&&p.position.distanceTo(new THREE.Vector3(villain.position.x,villain.position.y+3.1,villain.position.z))<2.7){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){villain.visible=false;completeCampaign('boss');antiAwake=true;antiVillain.visible=true;antiVillain.position.set(villain.position.x,0,villain.position.z);antiVillain.rotation.y=Math.PI;say('Frangolina caiu! Mas o verdadeiro inimigo apareceu: Anti-Laurinho!');document.getElementById('mission').textContent='Nova ameaça: derrote o Anti-Laurinho!';updateBossHud();}else say('Acertou a Frangolina! Continue disparando!');continue}if(antiAwake&&antiHealth>0&&p.position.distanceTo(new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.9,antiVillain.position.z))<2.15){antiHealth=Math.max(0,antiHealth-10);updateBossHud();scene.remove(p);shots.splice(i,1);if(antiHealth<=0){antiVillain.visible=false;antiAura.visible=false;completeCampaign('antiBoss');bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! O Anti-Laurinho voltou a ser um desenho.';say('Você venceu o Anti-Laurinho e salvou a cidade!');}else say('O raio atingiu o Anti-Laurinho! Continue!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
 if(antiAwake&&antiHealth>0){let dx=activePlayer.position.x-antiVillain.position.x,dz=activePlayer.position.z-antiVillain.position.z,dist=Math.hypot(dx,dz)||1;if(dist>4.2){antiVillain.position.x+=dx/dist*2.25*dt;antiVillain.position.z+=dz/dist*2.25*dt;}antiVillain.rotation.y=Math.atan2(dx,dz);antiAura.rotation.y+=dt*1.8;antiAura.rotation.x=Math.sin(t*2)*.18;}if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
-hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();
+hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();window.gameInitialized=true;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.setSize(innerWidth,innerHeight)});
 }
 </script>
