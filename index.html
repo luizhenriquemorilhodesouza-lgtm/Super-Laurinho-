@@ -321,6 +321,7 @@ const campaignSteps=[
 ];
 let campaignDone={},campaignKicks=0;
 try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
+let bossHealth=campaignDone.boss?0:100,antiHealth=100,antiAwake=!!campaignDone.boss;
 function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
 function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
 function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
@@ -356,7 +357,7 @@ let camYaw=0,camPitch=.12,lookPointer=null,lastLookX=0,lastLookY=0;renderer.domE
 let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],lastShot=0;
 function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
 
-let bossHealth=campaignDone.boss?0:100,antiHealth=100,antiAwake=!!campaignDone.boss;
+
 function mapPoint(x,z){return {x:12+(x+65)/130*216,y:12+(z+65)/130*216};}
  function drawCityMap(){
   const c=mapCtx;c.clearRect(0,0,240,240);
