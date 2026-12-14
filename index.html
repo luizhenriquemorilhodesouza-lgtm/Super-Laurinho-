@@ -350,7 +350,7 @@ if(antiVillain.userData.parts?.cape)antiVillain.userData.parts.cape.visible=fals
 const antiAura=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x8a35ff,wireframe:true,transparent:true,opacity:.22}));antiAura.position.y=1.55;antiVillain.add(antiAura);
 const antiEyes=mat(0xff243f);ball(antiVillain,-.22,2.2,.56,.09,.055,.035,antiEyes);ball(antiVillain,.22,2.2,.56,.09,.055,.035,antiEyes);
 box(antiVillain,0,1.35,.37,1.04,.72,.12,mat(0xb52c38));box(antiVillain,0,.63,.02,.95,.16,.62,mat(0x172e70));
-const antiLabel=spriteLabel('ANTI-LAURINHO',0,6.1,-20);
+const antiLabel=spriteLabel('ANTI-LAURINHO',0,6.1,-20);antiVillain.add(antiLabel);antiLabel.position.set(0,6.1,0);
 function spriteLabel(text,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=100;let q=c.getContext('2d');q.font='bold 48px Arial';q.fillStyle='white';q.textAlign='center';q.fillText(text,256,65);let t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));sp.position.set(x,y,z);sp.scale.set(5,1,1);scene.add(sp);return sp}spriteLabel('FRANGOLINA',-18,6.5,-14);
 // Moradores da cidade: personagens leves com ciclos de caminhada, corrida e susto.
 const npcClothes=[0x35a7d8,0xf08b55,0x62ad78,0x986bd0,0xe4bd48,0xe16b91,0x4e789e,0x9b775d];
@@ -439,7 +439,7 @@ let campaignDone={},campaignKicks=0;
 try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
 function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
 function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
-function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Campanha concluída! A cidade está salva!'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
+function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
 function countCampaignKick(){if(campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
 renderCampaign();
 function updatePowerButtons(){document.getElementById('fly').classList.toggle('active',flying);document.getElementById('speed').classList.toggle('active',fast);document.getElementById('shield').classList.toggle('active',shielded)}
