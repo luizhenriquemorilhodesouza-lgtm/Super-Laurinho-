@@ -73,6 +73,13 @@ window.addEventListener('error', function(ev){
 window.addEventListener('unhandledrejection', function(ev){
   showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
 });
+document.getElementById('start')?.addEventListener('click',function(){
+  const intro=document.getElementById('intro'),loading=document.getElementById('loadingScreen');
+  if(intro)intro.style.display='none';
+  if(loading){loading.style.display='flex';loading.style.opacity='1';}
+  const sub=document.querySelector('#loadingScreen .loadSub');
+  if(sub)sub.textContent='CARREGANDO A CIDADE E OS HERÓIS...';
+});
 </script>
 <script>
 (function(){
