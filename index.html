@@ -344,7 +344,7 @@ let activeVenue=null;
 // Villain
 const villain=new THREE.Group();scene.add(villain);villain.position.set(-18,0,-14);const feather=mat(0xfff3dc),orange=mat(0xf1a31b),comb=mat(0xd92e36);ball(villain,0,2.6,0,1.9,2.1,1.55,feather);ball(villain,0,4.25,.1,1.15,1.05,1,feather);for(let i=0;i<3;i++)ball(villain,-.3+i*.3,5.1,0,.2,.35,.2,comb);for(let s of [-1,1]){ball(villain,s*.42,4.35,.94,.22,.28,.12,white);ball(villain,s*.42,4.35,1.05,.1,.14,.05,mat(0x222222));}ball(villain,0,3.85,1.1,.45,.24,.32,orange);for(let s of [-1,1]){ball(villain,s*1.6,2.7,0,.55,1,.42,feather);bone(villain,new THREE.Vector3(s*.6,.6,0),new THREE.Vector3(s*.65,.12,.3),.15,orange);box(villain,s*.65,.08,.42,.7,.16,.5,orange)}
 /* Anti-Laurinho: o desenho feito pelo herói ganha vida no clímax. */
-const antiVillain=makeHero();antiVillain.name='Anti-Laurinho';antiVillain.position.set(0,0,-20);antiVillain.visible=false;scene.add(antiVillain);
+const antiVillain=makeHero();antiVillain.name='Anti-Laurinho';antiVillain.position.set(0,0,-20);antiVillain.visible=antiAwake;villain.visible=!antiAwake;scene.add(antiVillain);
 antiVillain.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiplyScalar(.72);}});
 if(antiVillain.userData.parts?.cape)antiVillain.userData.parts.cape.visible=false;
 const antiAura=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x8a35ff,wireframe:true,transparent:true,opacity:.22}));antiAura.position.y=1.55;antiVillain.add(antiAura);
@@ -398,7 +398,7 @@ function updateNPCs(t,dt){
  }
 }
 
-let bossHealth=100,antiHealth=100,antiAwake=false;const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
+let bossHealth=campaignDone.boss?0:100,antiHealth=100,antiAwake=!!campaignDone.boss;const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
 // input & controls
 // Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
 const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
