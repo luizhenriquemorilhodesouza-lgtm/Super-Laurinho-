@@ -340,7 +340,7 @@ function completeCampaign(id){if(window.campaignDone[id])return;window.campaignD
 function countCampaignKick(){if(window.campaignDone.soccer)return;if(currentCharacter!=='laurinho'){say('Este desafio é exclusivo do Laurinho! Troque de personagem para chutar a bola.');return;}campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
 renderCampaign();
 
-const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
+const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=(hp>0&&(antiAwake||villain.visible))?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
 // input & controls
 // Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
 const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
