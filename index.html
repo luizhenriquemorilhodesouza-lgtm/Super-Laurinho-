@@ -100,6 +100,7 @@ window.addEventListener('unhandledrejection', function(ev){
 </script>
 <script>
 function bootGame(){
+window.campaignDone=window.campaignDone||{};
 const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf7);scene.fog=new THREE.Fog(0xb6dff0,115,225);
@@ -319,13 +320,13 @@ const campaignSteps=[
  {id:'boss',title:'5. A batalha decisiva',objective:'Enfrente Frangolina e proteja a cidade!'},
  {id:'antiBoss',title:'6. O último desafio',objective:'Enfrente a última ameaça e salve a cidade!'}
 ];
-let campaignDone={},campaignKicks=0;
-try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
-let bossHealth=campaignDone.boss?0:100,antiHealth=100,antiAwake=!!campaignDone.boss;
-function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
-function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
-function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
-function countCampaignKick(){if(campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
+let campaignKicks=0;
+try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){window.campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
+let bossHealth=window.campaignDone.boss?0:100,antiHealth=100,antiAwake=!!window.campaignDone.boss;
+function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:window.campaignDone,kicks:campaignKicks}));}catch(e){}}
+function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!window.campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
+function completeCampaign(id){if(window.campaignDone[id])return;window.campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
+function countCampaignKick(){if(window.campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
 renderCampaign();
 
 const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
