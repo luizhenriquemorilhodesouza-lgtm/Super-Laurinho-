@@ -400,6 +400,23 @@ function updateNPCs(t,dt){
  }
 }
 
+// Campanha principal: progresso salvo neste navegador, sem alterar os controles existentes.
+const campaignSteps=[
+ {id:'lab',title:'1. O desenho misterioso',objective:'Vá ao laboratório e descubra a energia que saiu do desenho.'},
+ {id:'training',title:'2. Preparação dos heróis',objective:'Visite o Centro de Treinamento e prepare os poderes.'},
+ {id:'cinema',title:'3. A pista escondida',objective:'Entre no cinema e investigue os cartazes.'},
+ {id:'soccer',title:'4. Treino de precisão',objective:'Vá ao estádio e chute a bola três vezes.',progress:true},
+ {id:'boss',title:'5. A batalha decisiva',objective:'Enfrente Frangolina e proteja a cidade!'},
+ {id:'antiBoss',title:'6. O último desafio',objective:'Enfrente a última ameaça e salve a cidade!'}
+];
+let campaignDone={},campaignKicks=0;
+try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
+function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
+function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
+function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
+function countCampaignKick(){if(campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
+renderCampaign();
+
 let bossHealth=campaignDone.boss?0:100,antiHealth=100;antiAwake=!!campaignDone.boss;const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
 // input & controls
 // Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
@@ -428,22 +445,6 @@ let joy={x:0,y:0},joying=false,stick=document.getElementById('joystick'),knob=do
 let camYaw=0,camPitch=.12,lookPointer=null,lastLookX=0,lastLookY=0;renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick,#buttons,#powers,#intro,#mapPanel,#mapToggle'))return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});let pendingLookX=0,pendingLookY=0;renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;pendingLookX+=e.clientX-lastLookX;pendingLookY+=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY});function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],lastShot=0;
 function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
-// Campanha principal: progresso salvo neste navegador, sem alterar os controles existentes.
-const campaignSteps=[
- {id:'lab',title:'1. O desenho misterioso',objective:'Vá ao laboratório e descubra a energia que saiu do desenho.'},
- {id:'training',title:'2. Preparação dos heróis',objective:'Visite o Centro de Treinamento e prepare os poderes.'},
- {id:'cinema',title:'3. A pista escondida',objective:'Entre no cinema e investigue os cartazes.'},
- {id:'soccer',title:'4. Treino de precisão',objective:'Vá ao estádio e chute a bola três vezes.',progress:true},
- {id:'boss',title:'5. A batalha decisiva',objective:'Enfrente Frangolina e proteja a cidade!'},
- {id:'antiBoss',title:'6. O último desafio',objective:'Enfrente a última ameaça e salve a cidade!'}
-];
-let campaignDone={},campaignKicks=0;
-try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
-function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
-function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
-function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
-function countCampaignKick(){if(campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
-renderCampaign();
 function updatePowerButtons(){document.getElementById('fly').classList.toggle('active',flying);document.getElementById('speed').classList.toggle('active',fast);document.getElementById('shield').classList.toggle('active',shielded)}
 document.getElementById('fly').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('O voo é um poder do Laurinho!');return}flying=!flying;updatePowerButtons();say(flying?'Voo ativado! Toque PULAR para subir.':'Voo desligado.')};
 document.getElementById('speed').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('A super velocidade é do Laurinho!');return}fast=!fast;updatePowerButtons();say(fast?'Super velocidade ativada!':'Velocidade normal.')};
