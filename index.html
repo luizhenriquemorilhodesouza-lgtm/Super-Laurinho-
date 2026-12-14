@@ -26,7 +26,7 @@
 .act{height:55px;border:2px solid #ffffffcc;border-radius:16px;background:linear-gradient(145deg,#fff,#d9edfa);color:#18314b;font-size:11px;font-weight:950;box-shadow:0 4px 10px #10243b66;touch-action:manipulation}
 .act:active{transform:scale(.94);background:#ffe18b}#enter{grid-column:1/3;height:44px}
 #toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:8;background:#122944e8;color:white;border-radius:12px;padding:8px 13px;font-weight:800;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
-#rotate,#intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:white;background:#10233beF}
+#rotate,#intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:white;background:#10233beF url('./anti-laurinho-capa.svg') center/cover no-repeat}#intro:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#071426b8,#07142666 48%,#071426a8);pointer-events:none}#intro .card{position:relative;max-height:calc(100dvh - 30px);overflow:auto;background:#081a30d9;border:1px solid #9cecff88;box-shadow:0 16px 55px #0009,0 0 28px #7b39ff55}#intro h1{letter-spacing:2px;color:#ffe17a}#intro h2{color:#b9eaff;font-size:clamp(17px,3vw,24px)}#start{box-shadow:0 0 22px #ffd65c88;cursor:pointer}
 #rotate{display:none}#rotate .card,#intro .card{max-width:480px;background:#ffffff16;border:1px solid #ffffff55;border-radius:23px;padding:24px;backdrop-filter:blur(9px)}
 #intro h1{font-size:clamp(28px,6vw,46px);margin:0;text-shadow:0 4px 18px #40b8ff88}#intro p{line-height:1.45}
 #start{background:#ffd65c;color:#34280b;border:0;border-radius:14px;padding:14px 25px;font-weight:950;font-size:16px}
@@ -35,7 +35,7 @@
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand">🦸 SUPER LAURINHO</div><div id="mission">Explore a cidade e encontre a Frangolina!</div><div id="campaignTask" aria-live="polite"></div><div id="bossHud"><div>🐔 FRANGOLINA <span id="bossPct">100%</span></div><div id="bossTrack"><div id="bossFill"></div></div></div></div>
+<div id="hud"><div id="brand">🦸 SUPER LAURINHO</div><div id="mission">Explore a cidade e encontre a Frangolina!</div><div id="campaignTask" aria-live="polite"></div><div id="bossHud"><div><span id="bossName">🐔 FRANGOLINA</span> <span id="bossPct">100%</span></div><div id="bossTrack"><div id="bossFill"></div></div></div></div>
 <button id="mapToggle" aria-label="Abrir mapa">🗺️ MAPA</button>
 <div id="mapPanel">
   <div id="mapHead"><b>MAPA DA CIDADE</b><button id="mapClose">✕</button></div>
@@ -56,7 +56,7 @@
 </div>
 <div id="toast"></div>
 <div id="rotate"><div class="card"><div style="font-size:48px">📱 ↻</div><h2>Gire o celular para jogar</h2><p>Este jogo funciona melhor com o celular na horizontal.</p></div></div>
-<div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>A ameaça da Frangolina!</h2><p>Explore a cidade original do Super Laurinho, com campo de futebol, carros circulando, prédios detalhados, iluminação aprimorada, vegetação abundante, moradores animados e novos locais exploráveis: cafeteria, hospital e mercado. Use o analógico para andar e arraste o dedo na área livre da tela para girar a câmera. Você pode ativar poderes enquanto se movimenta. Use TROCAR para alternar entre Laurinho e Lari. Laurinho tem voo, super velocidade e raio; Lari cria escudos. Entre no laboratório para explorar por dentro.</p><p><b>Computador:</b> WASD/setas · Espaço voar/pular · Shift super velocidade · F raio · G escudo · E entrar · T trocar personagem.</p><button id="start">JOGAR AGORA</button></div></div>
+<div id="intro"><div class="card"><h1>SUPER LAURINHO</h1><h2>O DESENHO QUE GANHOU VIDA</h2><p>Uma energia misteriosa dá vida ao desenho que Laurinho fez de si mesmo: nasce o Anti-Laurinho! Descubra pistas no laboratório, treine com Lari, investigue o cinema, enfrente Frangolina e prepare-se para o duelo contra sua cópia sombria. Explore a cidade, use os poderes enquanto se movimenta e alterne entre Laurinho e Lari. O destino da cidade está em suas mãos!</p><p><b>Computador:</b> WASD/setas · Espaço voar/pular · Shift super velocidade · F raio · G escudo · E entrar · T trocar personagem.</p><button id="start">JOGAR AGORA</button></div></div>
 <script>
 function showGameError(message){
   const intro=document.getElementById('intro');
@@ -103,7 +103,7 @@ const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf7);scene.fog=new THREE.Fog(0xb6dff0,105,205);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
-const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
+const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe9f8ff,0x65764f,2.25));let sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-35,60,25);sun.castShadow=false;scene.add(sun);
 const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Texturas procedurais leves: madeira, pedra, piso e reboco, criadas localmente.
@@ -343,7 +343,15 @@ let activeVenue=null;
 
 // Villain
 const villain=new THREE.Group();scene.add(villain);villain.position.set(-18,0,-14);const feather=mat(0xfff3dc),orange=mat(0xf1a31b),comb=mat(0xd92e36);ball(villain,0,2.6,0,1.9,2.1,1.55,feather);ball(villain,0,4.25,.1,1.15,1.05,1,feather);for(let i=0;i<3;i++)ball(villain,-.3+i*.3,5.1,0,.2,.35,.2,comb);for(let s of [-1,1]){ball(villain,s*.42,4.35,.94,.22,.28,.12,white);ball(villain,s*.42,4.35,1.05,.1,.14,.05,mat(0x222222));}ball(villain,0,3.85,1.1,.45,.24,.32,orange);for(let s of [-1,1]){ball(villain,s*1.6,2.7,0,.55,1,.42,feather);bone(villain,new THREE.Vector3(s*.6,.6,0),new THREE.Vector3(s*.65,.12,.3),.15,orange);box(villain,s*.65,.08,.42,.7,.16,.5,orange)}
-function spriteLabel(text,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=100;let q=c.getContext('2d');q.font='bold 48px Arial';q.fillStyle='white';q.textAlign='center';q.fillText(text,256,65);let t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));sp.position.set(x,y,z);sp.scale.set(5,1,1);scene.add(sp)}spriteLabel('FRANGOLINA',-18,6.5,-14);
+/* Anti-Laurinho: o desenho feito pelo herói ganha vida no clímax. */
+const antiVillain=makeHero();antiVillain.name='Anti-Laurinho';antiVillain.position.set(0,0,-20);antiVillain.visible=false;scene.add(antiVillain);
+antiVillain.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiplyScalar(.72);}});
+if(antiVillain.userData.parts?.cape)antiVillain.userData.parts.cape.visible=false;
+const antiAura=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x8a35ff,wireframe:true,transparent:true,opacity:.22}));antiAura.position.y=1.55;antiVillain.add(antiAura);
+const antiEyes=mat(0xff243f);ball(antiVillain,-.22,2.2,.56,.09,.055,.035,antiEyes);ball(antiVillain,.22,2.2,.56,.09,.055,.035,antiEyes);
+box(antiVillain,0,1.35,.37,1.04,.72,.12,mat(0xb52c38));box(antiVillain,0,.63,.02,.95,.16,.62,mat(0x172e70));
+const antiLabel=spriteLabel('ANTI-LAURINHO',0,6.1,-20);
+function spriteLabel(text,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=100;let q=c.getContext('2d');q.font='bold 48px Arial';q.fillStyle='white';q.textAlign='center';q.fillText(text,256,65);let t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));sp.position.set(x,y,z);sp.scale.set(5,1,1);scene.add(sp);return sp}spriteLabel('FRANGOLINA',-18,6.5,-14);
 // Moradores da cidade: personagens leves com ciclos de caminhada, corrida e susto.
 const npcClothes=[0x35a7d8,0xf08b55,0x62ad78,0x986bd0,0xe4bd48,0xe16b91,0x4e789e,0x9b775d];
 const npcs=[];
@@ -390,7 +398,7 @@ function updateNPCs(t,dt){
  }
 }
 
-let bossHealth=100;const bossHud=document.getElementById('bossHud');function updateBossHud(){document.getElementById('bossFill').style.width=bossHealth+'%';document.getElementById('bossPct').textContent=Math.ceil(bossHealth)+'%';bossHud.style.display=bossHealth>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
+let bossHealth=100,antiHealth=100,antiAwake=false;const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
 // input & controls
 // Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
 const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
@@ -420,11 +428,12 @@ let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=
 function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
 // Campanha principal: progresso salvo neste navegador, sem alterar os controles existentes.
 const campaignSteps=[
- {id:'lab',title:'1. O sinal misterioso',objective:'Entre no Laboratório da Lari para investigar um sinal estranho.'},
+ {id:'lab',title:'1. O desenho misterioso',objective:'Vá ao laboratório e descubra a energia que saiu do desenho.'},
  {id:'training',title:'2. Preparação dos heróis',objective:'Visite o Centro de Treinamento e prepare os poderes.'},
- {id:'cinema',title:'3. Uma pista no cinema',objective:'Entre no Cinema Super Laurinho e investigue os cartazes.'},
+ {id:'cinema',title:'3. A pista escondida',objective:'Entre no cinema e investigue os cartazes.'},
  {id:'soccer',title:'4. Treino de precisão',objective:'Vá ao estádio e chute a bola três vezes.',progress:true},
- {id:'boss',title:'5. A batalha final',objective:'Encontre a Frangolina e derrote-a com o raio do relógio.'}
+ {id:'boss',title:'5. Frangolina fora de controle',objective:'Enfrente Frangolina e descubra quem está por trás dela.'},
+ {id:'antiBoss',title:'6. O desenho ganhou vida!',objective:'Derrote o Anti-Laurinho, a cópia criada pelo próprio Laurinho.'}
 ];
 let campaignDone={},campaignKicks=0;
 try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
@@ -590,8 +599,8 @@ villain.position.x=-18+Math.sin(t*.3)*4;villain.position.z=-14+Math.cos(t*.3)*3;
 if(pendingLookX||pendingLookY){const lx=THREE.MathUtils.clamp(pendingLookX,-90,90),ly=THREE.MathUtils.clamp(pendingLookY,-90,90);camYaw-=lx*.0052;camPitch=THREE.MathUtils.clamp(camPitch+ly*.0026,-.15,.75);pendingLookX=0;pendingLookY=0;}let target=new THREE.Vector3(activePlayer.position.x,activePlayer.position.y+1.25,activePlayer.position.z);let dist=8,cp=Math.cos(camPitch),sp=Math.sin(camPitch);let desired=new THREE.Vector3(activePlayer.position.x+Math.sin(camYaw)*dist*cp,activePlayer.position.y+2.1+sp*dist,activePlayer.position.z+Math.cos(camYaw)*dist*cp);camera.position.lerp(desired,1-Math.exp(-7*dt));camera.lookAt(target);
 if(bossHealth<=0){bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! Frangolina derrotada!';}else if(activeVenue){document.getElementById('mission').textContent=activeVenue.name+': explore o interior!';}else if(inCinema){document.getElementById('mission').textContent='Cinema Super Laurinho: confira os quatro cartazes!';}else if(nearVenue())document.getElementById('mission').textContent=nearVenue().name+' próximo! Toque ENTRAR para explorar.';else if(cinemaNear())document.getElementById('mission').textContent='Cinema próximo! Toque ENTRAR para ver os quatro filmes.';else if(inLab){document.getElementById('mission').textContent=shielded?'Laboratório: escudo da Lari ativo!':'Laboratório da Lari: explore e teste seus equipamentos!';}else if(inTraining){document.getElementById('mission').textContent='Missão: pratique seus poderes e acerte os alvos!';}else if(trainingNear())document.getElementById('mission').textContent='Centro de Treinamento próximo! Toque ENTRAR para iniciar a missão.';else if(enterNear())document.getElementById('mission').textContent='Você está perto do laboratório! Toque ENTRAR.';else if(Math.hypot(activePlayer.position.x-villain.position.x,activePlayer.position.z-villain.position.z)<9)document.getElementById('mission').textContent=shielded?'Escudo da Lari ativo!':'Frangolina por perto! Use os poderes!';else document.getElementById('mission').textContent='Explore a cidade e encontre a Frangolina!';
 }
-for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(bossHealth>0&&p.position.distanceTo(new THREE.Vector3(villain.position.x, villain.position.y+3.1, villain.position.z))<2.25){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){say('Frangolina derrotada! Você salvou a cidade!');completeCampaign('boss');villain.visible=false;bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! Frangolina foi derrotada!'}else say('Acertou a Frangolina! Continue disparando!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
-if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
+for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(!antiAwake&&bossHealth>0&&p.position.distanceTo(new THREE.Vector3(villain.position.x,villain.position.y+3.1,villain.position.z))<2.25){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){villain.visible=false;completeCampaign('boss');antiAwake=true;antiVillain.visible=true;antiVillain.position.set(villain.position.x,0,villain.position.z);antiVillain.rotation.y=Math.PI;say('Frangolina caiu! Mas o verdadeiro inimigo apareceu: Anti-Laurinho!');document.getElementById('mission').textContent='Nova ameaça: derrote o Anti-Laurinho!';updateBossHud();}else say('Acertou a Frangolina! Continue disparando!');continue}if(antiAwake&&antiHealth>0&&p.position.distanceTo(new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.9,antiVillain.position.z))<2.15){antiHealth=Math.max(0,antiHealth-10);updateBossHud();scene.remove(p);shots.splice(i,1);if(antiHealth<=0){antiVillain.visible=false;antiAura.visible=false;completeCampaign('antiBoss');bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! O Anti-Laurinho voltou a ser um desenho.';say('Você venceu o Anti-Laurinho e salvou a cidade!');}else say('O raio atingiu o Anti-Laurinho! Continue!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
+if(antiAwake&&antiHealth>0){let dx=activePlayer.position.x-antiVillain.position.x,dz=activePlayer.position.z-antiVillain.position.z,dist=Math.hypot(dx,dz)||1;if(dist>4.2){antiVillain.position.x+=dx/dist*2.25*dt;antiVillain.position.z+=dz/dist*2.25*dt;}antiVillain.rotation.y=Math.atan2(dx,dz);antiAura.rotation.y+=dt*1.8;antiAura.rotation.x=Math.sin(t*2)*.18;}if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.setSize(innerWidth,innerHeight)});
 }
