@@ -310,7 +310,54 @@ let activeVenue=null;
   updatePowerButtons();mapPanel.classList.remove('open');say('Indo para '+loc.name+'!');
  }
  for(const loc of mapLocations){let b=document.createElement('button');b.className='mapPlace';b.textContent=loc.emoji+' '+loc.name;b.onclick=()=>goToMapLocation(loc);mapPlaces.appendChild(b);}
- function mapPoint(x,z){return {x:12+(x+65)/130*216,y:12+(z+65)/130*216};}
+ // Campanha principal: progresso salvo neste navegador, sem alterar os controles existentes.
+const campaignSteps=[
+ {id:'lab',title:'1. O desenho misterioso',objective:'Vá ao laboratório e descubra a energia que saiu do desenho.'},
+ {id:'training',title:'2. Preparação dos heróis',objective:'Visite o Centro de Treinamento e prepare os poderes.'},
+ {id:'cinema',title:'3. A pista escondida',objective:'Entre no cinema e investigue os cartazes.'},
+ {id:'soccer',title:'4. Treino de precisão',objective:'Vá ao estádio e chute a bola três vezes.',progress:true},
+ {id:'boss',title:'5. A batalha decisiva',objective:'Enfrente Frangolina e proteja a cidade!'},
+ {id:'antiBoss',title:'6. O último desafio',objective:'Enfrente a última ameaça e salve a cidade!'}
+];
+let campaignDone={},campaignKicks=0;
+try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
+function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
+function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
+function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
+function countCampaignKick(){if(campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
+renderCampaign();
+
+const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
+// input & controls
+// Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
+const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
+box(cinemaMarker,0,3,0,9,6,8,mat(0x263c59));box(cinemaMarker,0,6.12,0,9.5,.3,8.5,mat(0x111c32));
+box(cinemaMarker,0,2.1,4.06,5.8,2.1,.18,mat(0x111b2d));box(cinemaMarker,0,2.1,4.18,5.2,1.55,.06,mat(0x9b1f38));box(cinemaMarker,0,5,4.15,7,.65,.22,mat(0xf4c64d));
+let cinemaSign=(()=>{let c=document.createElement('canvas');c.width=768;c.height=160;let q=c.getContext('2d');q.fillStyle='#101b32';q.fillRect(0,0,768,160);q.fillStyle='#ffd65c';q.font='bold 82px Arial';q.textAlign='center';q.fillText('CINEMA',384,105);let tx=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:tx})})();box(cinemaMarker,0,5.02,4.28,6.6,.55,.05,cinemaSign);
+addCollider(16,-16,9.7,8.7,6.2);
+const cinemaInside=new THREE.Group();scene.add(cinemaInside);cinemaInside.visible=false;
+box(cinemaInside,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture("#292d42","#535a75","tile")));box(cinemaInside,0,4,-6.4,15,8,.2,mat(0x343c55));box(cinemaInside,-7.4,4,0,.2,8,13,mat(0x343c55));box(cinemaInside,7.4,4,0,.2,8,13,mat(0x343c55));
+box(cinemaInside,0,3.2,-5.95,7,3.7,.12,mat(0x111827));box(cinemaInside,0,3.2,-5.86,6.6,3.3,.04,mat(0x91d9ef));
+function poster(title,x){let c=document.createElement('canvas');c.width=300;c.height=430;let q=c.getContext('2d');let grad=q.createLinearGradient(0,0,0,430);grad.addColorStop(0,['#1769aa','#552b91','#b32946','#173c65'][Math.round(x/2+1.5)]||'#1769aa');grad.addColorStop(1,'#10182c');q.fillStyle=grad;q.fillRect(0,0,300,430);q.fillStyle='#ffd65c';q.font='bold 30px Arial';q.textAlign='center';q.fillText('SUPER',150,65);q.font='bold 46px Arial';q.fillText('LAURINHO',150,120);q.fillStyle='#fff';q.font='bold 27px Arial';q.fillText(title,150,385);q.fillStyle='#65dcff';q.beginPath();q.arc(150,235,76,0,Math.PI*2);q.fill();q.fillStyle='#1e4f92';q.beginPath();q.arc(150,235,58,0,Math.PI*2);q.fill();let tex=new THREE.CanvasTexture(c);let m=new THREE.MeshBasicMaterial({map:tex});let mesh=addMesh(cinemaInside,new THREE.PlaneGeometry(1.8,2.6),m,x,3.1,-6.18);return mesh}
+['1','2','3','4'].forEach((n,i)=>poster('FILME '+n,-5.4+i*3.6));
+for(let row=0;row<3;row++)for(let col=0;col<5;col++){let seat=mat(row===0?0x9e2945:0x394d72);box(cinemaInside,-4+col*2,row*.18+.65,1+row*1.55,.95,1.15,.9,seat);}
+for(let z of [-3.7,-1.1,1.5,4])for(let x of [-6.7,6.7])addMesh(cinemaInside,new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:0xffd36b}),x,.55,z);
+// Interior do cinema: carpete, paredes acústicas, bilheteria e iluminação de corredor.
+box(cinemaInside,0,.012,0,12,.025,11,mat(0x6c2944));
+for(let side of [-1,1]){for(let z of [-4,-1,2,4.5])box(cinemaInside,side*7.22,3.1,z,.12,5.8,.8,mat(0x59617b));}
+box(cinemaInside,0,1.2,5.25,4.8,1.8,.85,mat(0x754b38));box(cinemaInside,0,2.15,5.25,4.9,.16,.9,mat(0xe5c18a));
+for(let x of [-1.5,0,1.5])box(cinemaInside,x,2.55,5.22,.8,.55,.55,mat(0x283c50));
+for(let x of [-5.8,5.8]){box(cinemaInside,x,1.2,4.4,1.15,2.2,.7,mat(0x24364c));box(cinemaInside,x,2.4,4.4,1.2,.12,.75,mat(0xffd36b));}
+
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='f')shoot();if(e.key.toLowerCase()==='g')toggleShield();if(e.key.toLowerCase()==='e')toggleLab();if(e.key.toLowerCase()==='t')switchCharacter()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0},joying=false,stick=document.getElementById('joystick'),knob=document.getElementById('knob');stick.addEventListener('pointerdown',e=>{joying=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joying)joyMove(e)});function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),max=40;if(l>max){x=x/l*max;y=y/l*max}joy.x=Math.abs(x/max)<.08?0:x/max;joy.y=Math.abs(y/max)<.08?0:y/max;knob.style.transform=`translate(${x}px,${y}px)`}function joyEnd(){joying=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(e=>stick.addEventListener(e,joyEnd));
+// Arraste em qualquer área livre da tela para girar a câmera, inclusive enquanto anda.
+let camYaw=0,camPitch=.12,lookPointer=null,lastLookX=0,lastLookY=0;renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick,#buttons,#powers,#intro,#mapPanel,#mapToggle'))return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});let pendingLookX=0,pendingLookY=0;renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;pendingLookX+=e.clientX-lastLookX;pendingLookY+=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY});function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
+let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],lastShot=0;
+function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
+
+let bossHealth=campaignDone.boss?0:100,antiHealth=100,antiAwake=!!campaignDone.boss;
+function mapPoint(x,z){return {x:12+(x+65)/130*216,y:12+(z+65)/130*216};}
  function drawCityMap(){
   const c=mapCtx;c.clearRect(0,0,240,240);
   c.fillStyle='#83b978';c.fillRect(0,0,240,240);
@@ -345,7 +392,7 @@ let activeVenue=null;
 // Villain
 const villain=new THREE.Group();scene.add(villain);villain.position.set(-18,0,-14);const feather=mat(0xfff3dc),orange=mat(0xf1a31b),comb=mat(0xd92e36);ball(villain,0,2.6,0,1.9,2.1,1.55,feather);ball(villain,0,4.25,.1,1.15,1.05,1,feather);for(let i=0;i<3;i++)ball(villain,-.3+i*.3,5.1,0,.2,.35,.2,comb);for(let s of [-1,1]){ball(villain,s*.42,4.35,.94,.22,.28,.12,white);ball(villain,s*.42,4.35,1.05,.1,.14,.05,mat(0x222222));}ball(villain,0,3.85,1.1,.45,.24,.32,orange);for(let s of [-1,1]){ball(villain,s*1.6,2.7,0,.55,1,.42,feather);bone(villain,new THREE.Vector3(s*.6,.6,0),new THREE.Vector3(s*.65,.12,.3),.15,orange);box(villain,s*.65,.08,.42,.7,.16,.5,orange)}
 /* Anti-Laurinho: o desenho feito pelo herói ganha vida no clímax. */
-let antiAwake=false;
+/* antiAwake declarado junto do estado da campanha */
 const antiVillain=makeHero();antiVillain.name='Anti-Laurinho';antiVillain.position.set(0,0,-20);antiVillain.visible=antiAwake;villain.visible=!antiAwake;scene.add(antiVillain);
 antiVillain.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiplyScalar(.72);}});
 if(antiVillain.userData.parts?.cape)antiVillain.userData.parts.cape.visible=false;
@@ -400,51 +447,6 @@ function updateNPCs(t,dt){
  }
 }
 
-// Campanha principal: progresso salvo neste navegador, sem alterar os controles existentes.
-const campaignSteps=[
- {id:'lab',title:'1. O desenho misterioso',objective:'Vá ao laboratório e descubra a energia que saiu do desenho.'},
- {id:'training',title:'2. Preparação dos heróis',objective:'Visite o Centro de Treinamento e prepare os poderes.'},
- {id:'cinema',title:'3. A pista escondida',objective:'Entre no cinema e investigue os cartazes.'},
- {id:'soccer',title:'4. Treino de precisão',objective:'Vá ao estádio e chute a bola três vezes.',progress:true},
- {id:'boss',title:'5. A batalha decisiva',objective:'Enfrente Frangolina e proteja a cidade!'},
- {id:'antiBoss',title:'6. O último desafio',objective:'Enfrente a última ameaça e salve a cidade!'}
-];
-let campaignDone={},campaignKicks=0;
-try{const saved=JSON.parse(localStorage.getItem('superLaurinhoCampaign')||'{}');if(saved&&typeof saved==='object'){campaignDone=saved.done&&typeof saved.done==='object'?saved.done:{};campaignKicks=Math.max(0,Math.min(3,Number(saved.kicks)||0));}}catch(e){}
-function saveCampaign(){try{localStorage.setItem('superLaurinhoCampaign',JSON.stringify({done:campaignDone,kicks:campaignKicks}));}catch(e){}}
-function renderCampaign(){const el=document.getElementById('campaignTask');if(!el)return;const step=campaignSteps.find(m=>!campaignDone[m.id]);if(!step){el.innerHTML='<b>🏆 CAMPANHA CONCLUÍDA!</b><br>Você salvou a cidade! Parabéns, herói!';return;}el.innerHTML='<b>📖 '+step.title+'</b><br>'+step.objective+(step.progress?'<br><b>Chutes: '+campaignKicks+'/3</b>':'');}
-function completeCampaign(id){if(campaignDone[id])return;campaignDone[id]=true;saveCampaign();renderCampaign();const names={lab:'Sinal investigado!',training:'Preparação concluída!',cinema:'Pista encontrada!',soccer:'Treino de precisão concluído!',boss:'Frangolina derrotada! O verdadeiro vilão apareceu!',antiBoss:'Campanha concluída! O desenho voltou para o papel.'};say('Missão concluída: '+(names[id]||'objetivo cumprido'));}
-function countCampaignKick(){if(campaignDone.soccer)return;campaignKicks=Math.min(3,campaignKicks+1);saveCampaign();renderCampaign();if(campaignKicks>=3)completeCampaign('soccer');}
-renderCampaign();
-
-let bossHealth=campaignDone.boss?0:100,antiHealth=100;antiAwake=!!campaignDone.boss;const bossHud=document.getElementById('bossHud');function updateBossHud(){let hp=antiAwake?antiHealth:bossHealth;document.getElementById('bossFill').style.width=hp+'%';document.getElementById('bossPct').textContent=Math.ceil(hp)+'%';document.getElementById('bossName').textContent=antiAwake?'👿 ANTI-LAURINHO':'🐔 FRANGOLINA';bossHud.style.display=hp>0?'block':'none';}updateBossHud();spriteLabel('LABORATÓRIO DA LARI',16,8,16);
-// input & controls
-// Cinema Super Laurinho: prédio e sala interna com quatro cartazes.
-const cinemaMarker=new THREE.Group();cinemaMarker.position.set(16,0,-16);scene.add(cinemaMarker);
-box(cinemaMarker,0,3,0,9,6,8,mat(0x263c59));box(cinemaMarker,0,6.12,0,9.5,.3,8.5,mat(0x111c32));
-box(cinemaMarker,0,2.1,4.06,5.8,2.1,.18,mat(0x111b2d));box(cinemaMarker,0,2.1,4.18,5.2,1.55,.06,mat(0x9b1f38));box(cinemaMarker,0,5,4.15,7,.65,.22,mat(0xf4c64d));
-let cinemaSign=(()=>{let c=document.createElement('canvas');c.width=768;c.height=160;let q=c.getContext('2d');q.fillStyle='#101b32';q.fillRect(0,0,768,160);q.fillStyle='#ffd65c';q.font='bold 82px Arial';q.textAlign='center';q.fillText('CINEMA',384,105);let tx=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:tx})})();box(cinemaMarker,0,5.02,4.28,6.6,.55,.05,cinemaSign);
-addCollider(16,-16,9.7,8.7,6.2);
-const cinemaInside=new THREE.Group();scene.add(cinemaInside);cinemaInside.visible=false;
-box(cinemaInside,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture("#292d42","#535a75","tile")));box(cinemaInside,0,4,-6.4,15,8,.2,mat(0x343c55));box(cinemaInside,-7.4,4,0,.2,8,13,mat(0x343c55));box(cinemaInside,7.4,4,0,.2,8,13,mat(0x343c55));
-box(cinemaInside,0,3.2,-5.95,7,3.7,.12,mat(0x111827));box(cinemaInside,0,3.2,-5.86,6.6,3.3,.04,mat(0x91d9ef));
-function poster(title,x){let c=document.createElement('canvas');c.width=300;c.height=430;let q=c.getContext('2d');let grad=q.createLinearGradient(0,0,0,430);grad.addColorStop(0,['#1769aa','#552b91','#b32946','#173c65'][Math.round(x/2+1.5)]||'#1769aa');grad.addColorStop(1,'#10182c');q.fillStyle=grad;q.fillRect(0,0,300,430);q.fillStyle='#ffd65c';q.font='bold 30px Arial';q.textAlign='center';q.fillText('SUPER',150,65);q.font='bold 46px Arial';q.fillText('LAURINHO',150,120);q.fillStyle='#fff';q.font='bold 27px Arial';q.fillText(title,150,385);q.fillStyle='#65dcff';q.beginPath();q.arc(150,235,76,0,Math.PI*2);q.fill();q.fillStyle='#1e4f92';q.beginPath();q.arc(150,235,58,0,Math.PI*2);q.fill();let tex=new THREE.CanvasTexture(c);let m=new THREE.MeshBasicMaterial({map:tex});let mesh=addMesh(cinemaInside,new THREE.PlaneGeometry(1.8,2.6),m,x,3.1,-6.18);return mesh}
-['1','2','3','4'].forEach((n,i)=>poster('FILME '+n,-5.4+i*3.6));
-for(let row=0;row<3;row++)for(let col=0;col<5;col++){let seat=mat(row===0?0x9e2945:0x394d72);box(cinemaInside,-4+col*2,row*.18+.65,1+row*1.55,.95,1.15,.9,seat);}
-for(let z of [-3.7,-1.1,1.5,4])for(let x of [-6.7,6.7])addMesh(cinemaInside,new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:0xffd36b}),x,.55,z);
-// Interior do cinema: carpete, paredes acústicas, bilheteria e iluminação de corredor.
-box(cinemaInside,0,.012,0,12,.025,11,mat(0x6c2944));
-for(let side of [-1,1]){for(let z of [-4,-1,2,4.5])box(cinemaInside,side*7.22,3.1,z,.12,5.8,.8,mat(0x59617b));}
-box(cinemaInside,0,1.2,5.25,4.8,1.8,.85,mat(0x754b38));box(cinemaInside,0,2.15,5.25,4.9,.16,.9,mat(0xe5c18a));
-for(let x of [-1.5,0,1.5])box(cinemaInside,x,2.55,5.22,.8,.55,.55,mat(0x283c50));
-for(let x of [-5.8,5.8]){box(cinemaInside,x,1.2,4.4,1.15,2.2,.7,mat(0x24364c));box(cinemaInside,x,2.4,4.4,1.2,.12,.75,mat(0xffd36b));}
-
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='f')shoot();if(e.key.toLowerCase()==='g')toggleShield();if(e.key.toLowerCase()==='e')toggleLab();if(e.key.toLowerCase()==='t')switchCharacter()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let joy={x:0,y:0},joying=false,stick=document.getElementById('joystick'),knob=document.getElementById('knob');stick.addEventListener('pointerdown',e=>{joying=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joying)joyMove(e)});function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),max=40;if(l>max){x=x/l*max;y=y/l*max}joy.x=Math.abs(x/max)<.08?0:x/max;joy.y=Math.abs(y/max)<.08?0:y/max;knob.style.transform=`translate(${x}px,${y}px)`}function joyEnd(){joying=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(e=>stick.addEventListener(e,joyEnd));
-// Arraste em qualquer área livre da tela para girar a câmera, inclusive enquanto anda.
-let camYaw=0,camPitch=.12,lookPointer=null,lastLookX=0,lastLookY=0;renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick,#buttons,#powers,#intro,#mapPanel,#mapToggle'))return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});let pendingLookX=0,pendingLookY=0;renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;pendingLookX+=e.clientX-lastLookX;pendingLookY+=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY});function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
-let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],lastShot=0;
-function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
 function updatePowerButtons(){document.getElementById('fly').classList.toggle('active',flying);document.getElementById('speed').classList.toggle('active',fast);document.getElementById('shield').classList.toggle('active',shielded)}
 document.getElementById('fly').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('O voo é um poder do Laurinho!');return}flying=!flying;updatePowerButtons();say(flying?'Voo ativado! Toque PULAR para subir.':'Voo desligado.')};
 document.getElementById('speed').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('A super velocidade é do Laurinho!');return}fast=!fast;updatePowerButtons();say(fast?'Super velocidade ativada!':'Velocidade normal.')};
