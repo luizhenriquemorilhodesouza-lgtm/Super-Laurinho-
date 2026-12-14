@@ -111,7 +111,9 @@ document.getElementById('start')?.addEventListener('click',function(){
 </script>
 <script>
 function bootGame(){
-window.campaignDone=window.campaignDone||{};
+// Cada nova abertura do jogo inicia uma campanha limpa neste aparelho.
+window.campaignDone={};
+try{localStorage.removeItem('superLaurinhoCampaignV5');localStorage.removeItem('superLaurinhoCampaignV5Extra');}catch(e){}
 const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fcdf1);scene.fog=new THREE.Fog(0xc5e2ef,125,245);
