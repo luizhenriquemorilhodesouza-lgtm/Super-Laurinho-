@@ -529,7 +529,7 @@ for(const v of venues){box(scene,v.x,.07,v.z-6.55,2.8,.14,5.2,mat(0xd8cfb9));box
   {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:26,color:'#9de29b',emoji:'🛒'},
   {id:'clothing',name:'LOJA DE ROUPAS — RAQUEL CONFECÇÕES',x:48,z:-32,goX:48,goZ:-38,color:'#ffd34f',emoji:'👕'},
   {id:'boss',name:'Frangolina',x:-18,z:-14,goX:-18,goZ:-23,color:'#f4b544',emoji:'🐔'},
-  {id:'soccer',name:'Campo de Futebol',x:65,z:65,goX:78,goZ:78,color:'#62d477',emoji:'⚽'}
+  {id:'soccer',name:'Estádio Super Laurinho',x:78,z:78,goX:78,goZ:109,color:'#62d477',emoji:'⚽'}
  ];
  const mapPanel=document.getElementById('mapPanel'),mapCanvas=document.getElementById('cityMap'),mapCtx=mapCanvas.getContext('2d');
  document.getElementById('mapToggle').onclick=()=>mapPanel.classList.toggle('open');
@@ -885,6 +885,35 @@ function stadiumBuilding(x,z,w,d,h,color){
  box(g,0,.09,0,w+1,.18,d+1,mat(0xb9b9ae));box(g,0,.075,d/2+2.1,2.35,.13,4.2,mat(0xd8cfb9));
 }
 [[47,48,8,9,8],[63,43,7,8,11],[96,47,9,8,9],[111,61,8,9,12],[43,105,9,8,10],[59,115,8,8,7],[103,112,9,8,10],[116,94,7,8,8]].forEach((v,i)=>stadiumBuilding(v[0],v[1],v[2],v[3],v[4],stadiumBlockColors[i%stadiumBlockColors.length]));
+
+// Ampliação visual do estádio: segundo anel de arquibancadas, cobertura e painel de placar.
+const upperSeatBlue=mat(0x174b82),upperSeatGold=mat(0xf0c34e),roofDark=mat(0x172f49),stadiumGlow=new THREE.MeshBasicMaterial({color:0xfff0b2});
+for(const side of [-1,1]){
+  const deck=new THREE.Group();deck.position.set(side*16.1,2.75,0);soccerField.add(deck);
+  addMesh(deck,new THREE.BoxGeometry(3.5,.55,23),standConcrete,0,0,0);
+  for(let row=0;row<5;row++)addMesh(deck,new THREE.BoxGeometry(2.85,.2,21-row*.25),row%2?upperSeatGold:upperSeatBlue,side*.12,row*.34+.36,row*.2);
+  addMesh(soccerField,new THREE.BoxGeometry(6.2,.48,26),roofDark,side*17.2,5.15,0);
+  for(const z of [-11.5,0,11.5])addMesh(soccerField,new THREE.CylinderGeometry(.16,.2,5.1,8),railMat,side*20.1,2.55,z);
+}
+// Placar eletrônico grande na cabeceira oposta à entrada.
+const stadiumScoreCanvas=document.createElement('canvas');stadiumScoreCanvas.width=768;stadiumScoreCanvas.height=320;
+const stadiumScoreCtx=stadiumScoreCanvas.getContext('2d');stadiumScoreCtx.fillStyle='#102943';stadiumScoreCtx.fillRect(0,0,768,320);
+stadiumScoreCtx.strokeStyle='#f3c85b';stadiumScoreCtx.lineWidth=12;stadiumScoreCtx.strokeRect(10,10,748,300);
+stadiumScoreCtx.fillStyle='#ffffff';stadiumScoreCtx.textAlign='center';stadiumScoreCtx.font='bold 48px Arial';stadiumScoreCtx.fillText('ESTÁDIO SUPER LAURINHO',384,82);
+stadiumScoreCtx.font='bold 104px Arial';stadiumScoreCtx.fillStyle='#ffd45b';stadiumScoreCtx.fillText('00  ×  00',384,220);
+const stadiumScoreMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(stadiumScoreCanvas)});
+addMesh(soccerField,new THREE.BoxGeometry(10.5,.35,.55),roofDark,0,7.1,-13.7);
+addMesh(soccerField,new THREE.PlaneGeometry(10,4.15),stadiumScoreMat,0,7.15,-13.38);
+// Pórticos iluminados e bandeiras para marcar a entrada vista de longe.
+for(const side of [-1,1]){
+  addMesh(soccerField,new THREE.BoxGeometry(.65,7.2,.75),roofDark,side*7.1,3.6,18.1);
+  addMesh(soccerField,new THREE.BoxGeometry(14.8,.7,.9),seatGold,0,7.15,18.1);
+  const banner=addMesh(soccerField,new THREE.PlaneGeometry(2.1,3.2),mat(side<0?0x2d9ed0:0xe84e59),side*9.2,4.8,18.35);
+  banner.rotation.y=side<0?-.15:.15;
+}
+// Caminho externo largo ligando o portão à rua e à praça do bairro.
+addMesh(soccerField,new THREE.BoxGeometry(8,.16,13),mat(0xd8cfb9),0,.02,37.2);
+addMesh(soccerField,new THREE.BoxGeometry(6.8,.035,12),mat(0xbeb8a8),0,.115,37.2);
 
 // Gols com traves arredondadas e redes discretas em textura quadriculada.
 const goalMat=mat(0xfafafa,.35),netCanvas=document.createElement('canvas');netCanvas.width=128;netCanvas.height=128;const nc=netCanvas.getContext('2d');nc.fillStyle='#dcebf0aa';nc.fillRect(0,0,128,128);nc.strokeStyle='#ffffff';nc.lineWidth=2;for(let i=0;i<=128;i+=12){nc.beginPath();nc.moveTo(i,0);nc.lineTo(i,128);nc.stroke();nc.beginPath();nc.moveTo(0,i);nc.lineTo(128,i);nc.stroke()}const netTex=new THREE.CanvasTexture(netCanvas);const netMat=new THREE.MeshBasicMaterial({map:netTex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
