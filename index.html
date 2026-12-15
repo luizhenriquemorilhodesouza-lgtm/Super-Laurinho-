@@ -205,6 +205,28 @@ for(let x=-62;x<=62;x+=12)for(let z=-62;z<=62;z+=12){
 // Quadras urbanas próximas ao estádio: prédios posicionados fora da área de jogo e da entrada.
 for(const b of [[48,52,9,9,13],[64,48,8,8,17],[92,48,9,9,14],[108,58,9,9,18],[48,104,9,9,16],[64,110,8,8,12],[92,110,9,9,15],[108,100,9,9,19],[42,78,8,10,11],[114,78,8,10,13]])cityBuilding(b[0],b[1],b[2],b[3],b[4],facade[Math.floor(Math.random()*facade.length)]);
 
+// Ruas residenciais mais preenchidas: casas compactas nas quadras que ainda estavam vazias.
+let compactIndex=0;
+for(let x=-68;x<=68;x+=8)for(let z=-68;z<=68;z+=8){
+ if(Math.abs(x)<17||Math.abs(z)<17)continue;
+ if(specialBuildingLots.some(([sx,sz])=>Math.hypot(x-sx,z-sz)<15))continue;
+ if(x>38&&z>38)continue;
+ if(Math.abs(x-16)<9&&Math.abs(z-16)<9)continue;
+ // Mantém distância dos edifícios já criados para não sobrepor volumes ou colisores.
+ if(Math.abs(x%16)<3&&Math.abs(z%16)<3)continue;
+ if(Math.random()<.22)continue;
+ const w=4.8+Math.random()*.8,d=4.8+Math.random()*.8,h=4.2+Math.random()*3.8;
+ addCityHouse(x,z,w,d,h,houseColors[(compactIndex*3)%houseColors.length],compactIndex++);
+}
+// Pequenos espaços públicos entre as casas: bancos, pontos de ônibus e luminárias de praça.
+for(const [x,z] of [[-34,-50],[34,-50],[-34,50],[50,-34],[-50,34],[34,34],[-66,-18],[66,-18]]){
+ const plaza=new THREE.Group();plaza.position.set(x,0,z);scene.add(plaza);
+ box(plaza,0,.06,0,5.4,.12,4.2,mat(0xb6aa91));
+ box(plaza,0,.58,1.25,2.1,.16,.55,mat(0x795b43));
+ for(const dx of [-.82,.82])box(plaza,dx,.32,1.25,.12,.5,.12,mat(0x5a493b));
+ box(plaza,0,1.15,-1.45,1.25,1.65,.12,mat(0x477d91));
+ for(let k=0;k<3;k++)box(plaza,-.38+k*.38,1.15,-1.37,.23,.78,.06,mat(0xa7d8e5));
+}
 // Árvores arredondadas em pequenos canteiros, longe do asfalto.
 function tree(x,z,scale=1){let trunk=mat(0x795234),leaf=mat(0x399456);bone(scene,new THREE.Vector3(x,.1,z),new THREE.Vector3(x,2*scale,z),.2*scale,trunk);ball(scene,x,2.55*scale,z,1.05*scale,1.2*scale,1.05*scale,leaf);ball(scene,x-.55*scale,2.25*scale,z+.15,.62*scale,.7*scale,.62*scale,mat(0x4ba65c));}
 for(let x=-68;x<=68;x+=14)for(let z=-68;z<=68;z+=14){if(Math.abs(x)<12||Math.abs(z)<12||Math.hypot(x-7,z-7)<16)continue;if(Math.random()>.35)tree(x+(Math.random()-.5)*2,z+(Math.random()-.5)*2,.8+Math.random()*.35);}
@@ -345,6 +367,18 @@ for(const v of venues){
    // Gôndolas centrais, prateleiras laterais, caixas e produtos coloridos.
    for(let x of [-4.7,0,4.7]){box(room,x,1.35,-2.5,1.45,2.7,3.7,mat(0x8b6748));for(let j=0;j<4;j++){box(room,x,.55+j*.58,-.58,1.55,.1,.18,mat(0xf1d28a));for(let k=0;k<3;k++)box(room,x-.42+k*.42,.78+j*.58,-2.15,.28,.35,.28,mat([0xe65b4f,0x76ba67,0xf2c94c,0x67aee8][(j+k)%4]));}}
    box(room,5.8,1.35,1.4,1.2,2.7,2.4,mat(0x405d65));box(room,5.8,2.78,1.4,1.3,.16,2.5,mat(0xe8d5ad));for(let i=0;i<4;i++)box(room,-5.8,.65+i*.48,2.2,1.2,.08,1.6,mat(0xd9bd87));
+ }
+ // Mobiliário funcional/decorativo extra: estantes, armários, balcões e tapetes.
+ for(const x of [-5.75,5.75]){
+   box(room,x,1.45,-2.15,1.05,2.85,.72,mat(v.kind==='hospital'?0xe8f1f2:v.kind==='cafe'?0x76513a:v.kind==='clothing'?0x8c6b50:0x806342));
+   for(let shelf=0;shelf<4;shelf++){box(room,x, .55+shelf*.62,-1.76,1.12,.09,.78,mat(0xe5d3ae));for(let item=0;item<3;item++)box(room,x-.34+item*.34,.78+shelf*.62,-1.68,.22,.34,.25,mat([0x58a6a6,0xe0a35b,0x7e91c8,0x7db47b][(shelf+item)%4]));}
+ }
+ box(room,0,.08,0,8.8,.08,3.2,mat(v.kind==='hospital'?0x9bd5df:v.kind==='cafe'?0x9a6548:v.kind==='clothing'?0xd8b4c0:0x8eaa7c));
+ if(v.kind==='cafe'||v.kind==='clothing'){
+   for(const x of [-2.7,2.7]){box(room,x,.95,-.1,1.55,.16,1.1,mat(0x79583f));for(const dx of [-.58,.58])for(const dz of [-.35,.35])box(room,x+dx,.48,-.1+dz,.09,.85,.09,mat(0x5b493d));}
+ }
+ if(v.kind==='hospital'){
+   box(room,0,1.3,-5.45,3.8,2.4,.65,mat(0xe5eff0));for(let j=0;j<4;j++)box(room,-1.35+j*.9,2.1,-5.05,.62,.12,.12,mat(0x6bb8c7));
  }
  // Mobiliário decorativo adicional para dar aparência de ambientes completos e habitados.
  // Plantas em vasos e quadros ficam junto às paredes, sem bloquear as entradas.
@@ -765,13 +799,13 @@ let nx=THREE.MathUtils.clamp(activePlayer.position.x+activePlayer.userData.vx*dt
 if(!collides(nx,activePlayer.position.z))activePlayer.position.x=nx;else activePlayer.userData.vx=0;if(!collides(activePlayer.position.x,nz))activePlayer.position.z=nz;else activePlayer.userData.vz=0;
 if(flying){let climb=(keys[' ']||activePlayer.userData.lift)?6:0;verticalV=THREE.MathUtils.damp(verticalV,climb,5,dt);activePlayer.userData.lift=0;vertical=THREE.MathUtils.clamp(vertical+verticalV*dt,0,13)}else if(activePlayer.userData.jump){verticalV=7;activePlayer.userData.jump=0}else{verticalV-=22*dt;vertical=Math.max(0,vertical+verticalV*dt);if(vertical===0)verticalV=0}
 activePlayer.position.y=vertical;
-if(moving){activePlayer.rotation.y=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz);let rate=fast?15:9,phase=t*rate;activePlayer.userData.parts.legs[0].rotation.x=Math.sin(phase)*.78;activePlayer.userData.parts.legs[1].rotation.x=-Math.sin(phase)*.78;activePlayer.userData.parts.arms[0].rotation.x=-Math.sin(phase)*.58;activePlayer.userData.parts.arms[1].rotation.x=Math.sin(phase)*.58;activePlayer.userData.parts.arms.forEach((a,i)=>a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.08:.08),8,dt))}else{for(let p of [...activePlayer.userData.parts.legs,...activePlayer.userData.parts.arms]){p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,8,dt)}}
+if(moving){activePlayer.rotation.y=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz);let rate=fast?17:10,phase=t*rate,stride=fast?1.02:.82;activePlayer.userData.parts.legs[0].rotation.x=Math.sin(phase)*stride;activePlayer.userData.parts.legs[1].rotation.x=-Math.sin(phase)*stride;activePlayer.userData.parts.arms[0].rotation.x=-Math.sin(phase)*.82;activePlayer.userData.parts.arms[1].rotation.x=Math.sin(phase)*.82;activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.13:.13),9,dt);a.rotation.y=THREE.MathUtils.damp(a.rotation.y,Math.sin(phase+(i*Math.PI))*.12,8,dt)});activePlayer.rotation.z=THREE.MathUtils.damp(activePlayer.rotation.z,Math.sin(phase)*.045,7,dt)}else{for(let p of [...activePlayer.userData.parts.legs,...activePlayer.userData.parts.arms]){p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,8,dt);p.rotation.y=THREE.MathUtils.damp(p.rotation.y,0,8,dt)}activePlayer.rotation.z=THREE.MathUtils.damp(activePlayer.rotation.z,0,7,dt)}
 // Pose de voo do Laurinho e gestos de proteção da Lari, com balanço respiratório.
 if(flying&&currentCharacter==='laurinho'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-1.05,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?-.5:.5,7,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,.45+(i*.12),5,dt));}
 if(shielded&&currentCharacter==='lari'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.9,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?.5:-.5,7,dt)});}
 activePlayer.scale.y=1+Math.sin(t*3.5)*.018;activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:Math.sin(t*2.4)*.008;activePlayer.userData.parts.arms.forEach((a,i)=>{if(!moving&&!flying&&!shielded)a.rotation.z=THREE.MathUtils.damp(a.rotation.z,Math.sin(t*1.8+i)*.035,5,dt)});
 activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:0;let cape=activePlayer.userData.parts.cape;if(cape&&frameNo%4===0){let arr=cape.geometry.attributes.position;for(let i=0;i<arr.count;i++){let x=arr.getX(i),y=arr.getY(i);arr.setZ(i,Math.sin(t*7+y*3+x*2)*(moving?.12:.035)*Math.max(.2,y+1))}arr.needsUpdate=true;}
-{let companion=currentCharacter==='laurinho'?lari:hero;companion.visible=true;let dx=activePlayer.position.x-companion.position.x,dz=activePlayer.position.z-companion.position.z,dd=Math.hypot(dx,dz);if(dd>1.75){let step=Math.min(dd-1.35,(fast?4.8:3.8)*dt);let fx=companion.position.x+dx/dd*step,fz=companion.position.z+dz/dd*step;if(!collides(fx,companion.position.z))companion.position.x=fx;if(!collides(companion.position.x,fz))companion.position.z=fz;companion.rotation.y=Math.atan2(dx,dz);let phase=t*9;for(let j=0;j<companion.userData.parts.legs.length;j++)companion.userData.parts.legs[j].rotation.x=Math.sin(phase+j*Math.PI)*.48;}else{for(let limb of companion.userData.parts.legs)limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,8,dt)}}
+{let companion=currentCharacter==='laurinho'?lari:hero;companion.visible=true;let dx=activePlayer.position.x-companion.position.x,dz=activePlayer.position.z-companion.position.z,dd=Math.hypot(dx,dz);if(dd>1.75){let step=Math.min(dd-1.35,(fast?4.8:3.8)*dt);let fx=companion.position.x+dx/dd*step,fz=companion.position.z+dz/dd*step;if(!collides(fx,companion.position.z))companion.position.x=fx;if(!collides(companion.position.x,fz))companion.position.z=fz;companion.rotation.y=Math.atan2(dx,dz);let phase=t*(fast?15:10);for(let j=0;j<companion.userData.parts.legs.length;j++)companion.userData.parts.legs[j].rotation.x=Math.sin(phase+j*Math.PI)*(fast?.82:.68);for(let j=0;j<companion.userData.parts.arms.length;j++){let arm=companion.userData.parts.arms[j];arm.rotation.x=Math.sin(phase+j*Math.PI+.6)*.62;arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,j===0?-.08:.08,8,dt);}companion.position.y=Math.abs(Math.sin(phase*2))*.045;}else{for(let limb of companion.userData.parts.legs)limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,8,dt)}}
 if(window.gameMode==='explore'){villain.position.x=-7+Math.sin(t*.3)*1.5;villain.position.z=-8+Math.cos(t*.3)*1.5;}else{villain.position.x=-18+Math.sin(t*.3)*4;villain.position.z=-14+Math.cos(t*.3)*3;}villain.rotation.y=Math.sin(t*.3)*.3;villain.position.y=Math.abs(Math.sin(t*2.1))*.12;if(frameNo%2===0)updateTraffic(dt*2,t);updateSoccer(dt);villain.children.forEach((part,i)=>{if(part.geometry&&part.geometry.type==='SphereGeometry'&&i>8)part.rotation.z=Math.sin(t*4+i)*.16});if(frameNo%3===0)updateNPCs(t,dt*3);
 // Câmera fica alinhada com os controles: cima = avançar na tela, baixo = recuar,
 // esquerda/direita = mover para os lados. Não gira junto com o boneco, evitando inversão.
