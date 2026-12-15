@@ -634,6 +634,25 @@ let joy={x:0,y:0},joying=false,stick=document.getElementById('joystick'),knob=do
 let camYaw=0,camPitch=.12,lookPointer=null,lastLookX=0,lastLookY=0;renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick,#buttons,#powers,#intro,#mapPanel,#mapToggle'))return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});let pendingLookX=0,pendingLookY=0;renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;pendingLookX+=e.clientX-lastLookX;pendingLookY+=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY});function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],lastShot=0;
 function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
+function showVictoryCelebrationScene(){
+ const old=document.getElementById('cityVictoryScene');if(old)old.remove();
+ const scene=document.createElement('div');scene.id='cityVictoryScene';scene.style.cssText='position:fixed;inset:0;z-index:1300;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,#76d7ff 0%,#c4efff 48%,#f9d98c 100%);font-family:Arial,sans-serif;color:#fff';
+ const style=document.createElement('style');style.textContent='@keyframes confettiFall{0%{transform:translateY(-12vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:.15}}@keyframes happyBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes sunGlow{0%,100%{box-shadow:0 0 35px #fff8}50%{box-shadow:0 0 65px #fff}}#cityVictoryScene .confetti{position:absolute;top:-18px;width:10px;height:16px;border-radius:3px;animation:confettiFall 5s linear infinite}#cityVictoryScene .crowd span{display:inline-block;font-size:clamp(28px,5vw,54px);margin:0 3px;animation:happyBounce 1s ease-in-out infinite}#cityVictoryScene .crowd span:nth-child(2n){animation-delay:.2s}#cityVictoryScene .crowd span:nth-child(3n){animation-delay:.4s}';
+ scene.appendChild(style);
+ const sun=document.createElement('div');sun.style.cssText='position:absolute;right:9%;top:8%;width:72px;height:72px;border-radius:50%;background:#fff5a6;animation:sunGlow 2.4s infinite';
+ const skyline=document.createElement('div');skyline.style.cssText='position:absolute;inset:auto 0 0;height:43%;background:linear-gradient(180deg,#70bb80,#368b68);clip-path:polygon(0 30%,12% 30%,12% 0,23% 0,23% 24%,34% 24%,34% 8%,45% 8%,45% 30%,58% 30%,58% 0,70% 0,70% 25%,82% 25%,82% 8%,94% 8%,94% 30%,100% 30%,100% 100%,0 100%)';
+ const card=document.createElement('div');card.style.cssText='position:relative;z-index:2;width:min(760px,96vw);text-align:center;padding:clamp(14px,3vw,26px);border:2px solid #fff;border-radius:22px;background:linear-gradient(145deg,#153f69ed,#234e78ed);box-shadow:0 12px 45px #173a5b66';
+ const title=document.createElement('div');title.textContent='🎉 A CIDADE ESTÁ EM FESTA! 🎉';title.style.cssText='font-size:clamp(19px,3.5vw,30px);font-weight:1000;color:#ffe17b;text-shadow:0 2px 5px #172c49;margin-bottom:9px';
+ const desc=document.createElement('div');desc.textContent='Os moradores saíram às ruas para agradecer aos heróis. Laurinho e Lari salvaram a cidade!';desc.style.cssText='font-size:clamp(13px,2vw,18px);line-height:1.4;margin:0 auto 10px;max-width:610px';
+ const heroes=document.createElement('div');heroes.textContent='🦸🏻‍♂️  💜 🦸🏻‍♀️';heroes.style.cssText='font-size:clamp(38px,7vw,66px);margin:3px 0 7px';
+ const crowd=document.createElement('div');crowd.className='crowd';crowd.style.cssText='padding:8px 0 12px;border-top:1px solid #ffffff55;border-bottom:1px solid #ffffff55';crowd.innerHTML='<span>🙌</span><span>🧑🏻‍🤝‍🧑🏼</span><span>👏</span><span>👨🏽‍👩🏽‍👧🏽</span><span>🙋</span><span>🎊</span>';
+ const quote=document.createElement('div');quote.textContent='“OBRIGADO, LAURINHO E LARI! VOCÊS SÃO NOSSOS HERÓIS!”';quote.style.cssText='font-size:clamp(13px,2.1vw,19px);font-weight:900;color:#ffe58a;margin:12px 0';
+ const button=document.createElement('button');button.textContent='VOLTAR PARA A CIDADE';button.style.cssText='border:0;border-radius:12px;padding:13px 22px;background:#ffe17b;color:#17304b;font-size:14px;font-weight:1000;cursor:pointer';
+ button.onclick=()=>{scene.remove();say('A cidade agradece aos seus heróis!');};
+ card.append(title,desc,heroes,crowd,quote,button);scene.append(sun,skyline,card);
+ const colors=['#ffdf5d','#ff6b83','#64e6d2','#ffffff','#b58aff'];for(let i=0;i<34;i++){const bit=document.createElement('i');bit.className='confetti';bit.style.left=(i*2.94)+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=((i%11)*-.43)+'s';bit.style.animationDuration=(4.2+(i%5)*.45)+'s';scene.appendChild(bit);}
+ document.body.appendChild(scene);
+}
 function startVictoryDialogue(){
  victoryCelebration=false;
  const lines=[
@@ -652,7 +671,7 @@ function startVictoryDialogue(){
  const next=document.createElement('button');next.textContent='CONTINUAR ▶';next.style.cssText='margin-top:16px;padding:13px 22px;border:0;border-radius:12px;background:#ffda63;color:#17243d;font-weight:900;font-size:14px';
  card.append(title,who,words,next);panel.append(card);document.body.append(panel);
  function show(){who.textContent=lines[idx][0];words.textContent='“'+lines[idx][1]+'”';next.textContent=idx===lines.length-1?'COMEMORAR COM A CIDADE 🎉':'CONTINUAR ▶';}
- next.onclick=()=>{idx++;if(idx>=lines.length){panel.remove();victoryCelebration=true;say('🎉 Os moradores estão comemorando e agradecendo aos heróis!');document.getElementById('mission').textContent='🏆 Vitória! A cidade inteira está comemorando com Laurinho e Lari!';}else show();};
+ next.onclick=()=>{idx++;if(idx>=lines.length){panel.remove();victoryCelebration=true;say('🎉 Os moradores estão comemorando e agradecendo aos heróis!');document.getElementById('mission').textContent='🏆 Vitória! A cidade inteira está comemorando com Laurinho e Lari!';showVictoryCelebrationScene();}else show();};
  show();
 }
 
