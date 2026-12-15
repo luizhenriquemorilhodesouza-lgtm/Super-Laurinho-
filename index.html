@@ -924,10 +924,10 @@ const arenaPanelMats=[
  new THREE.MeshStandardMaterial({color:0xf1d78b,emissive:0x8a5b17,emissiveIntensity:.32,metalness:.45,roughness:.3})
 ];
 const arenaRoof=new THREE.Mesh(new THREE.RingGeometry(17.2,25.2,96),new THREE.MeshStandardMaterial({color:0x263f58,metalness:.78,roughness:.28,side:THREE.DoubleSide}));
-arenaRoof.rotation.x=-Math.PI/2;arenaRoof.scale.z=.72;arenaRoof.position.y=7.85;soccerField.add(arenaRoof);
+arenaRoof.rotation.x=-Math.PI/2;arenaRoof.scale.y=.72;arenaRoof.position.y=7.85;soccerField.add(arenaRoof);
 for(const [radius,y,tube,color] of [[25.1,7.82,.22,0x8da9b9],[17.25,7.82,.16,0xf0c85c]]){
  const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),mat(color,.32));
- ring.rotation.x=Math.PI/2;ring.scale.z=.72;ring.position.y=y;soccerField.add(ring);
+ ring.rotation.x=Math.PI/2;ring.scale.y=.72;ring.position.y=y;soccerField.add(ring);
 }
 for(let row=0;row<3;row++){
  for(let i=0;i<48;i++){
