@@ -784,17 +784,50 @@ function showGameCutscene(kind,done){
  window.showGameCutscene=showGameCutscene;
  const isAnti=kind==='anti',old=document.getElementById('gameCutscene');if(old)old.remove();
  const panel=document.createElement('div');panel.id='gameCutscene';panel.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:8px;background:linear-gradient(180deg,#07142600 55%,#07142640 100%);font-family:Arial,sans-serif;color:white';
- const card=document.createElement('div');card.style.cssText='width:min(480px,68vw);padding:7px 12px;border:1px solid '+(isAnti?'#bd83ff':'#75d9ff')+';border-radius:13px;background:linear-gradient(135deg,#0b2038a8,#172b49a8);box-shadow:0 0 18px #8a35ff33';
- const title=document.createElement('div');title.style.cssText='font-size:clamp(14px,2vw,18px);font-weight:1000;letter-spacing:.7px;color:'+(isAnti?'#d9b6ff':'#ffe17a');title.textContent=isAnti?'UMA SOMBRA GANHA VIDA':'BEM-VINDO À CIDADE!';
- const desc=document.createElement('div');desc.style.cssText='font-size:10px;line-height:1.25;margin:4px 0 6px';desc.textContent=isAnti?'O desenho que Laurinho criou começa a se mexer… uma energia roxa toma conta da praça. O Anti-Laurinho finalmente apareceu!':'Conheça a cidade do Super Laurinho: suas ruas, a praça, o laboratório da Lari e os lugares onde novas aventuras esperam.';
+ const card=document.createElement('div');card.style.cssText='width:min(360px,48vw);padding:6px 10px;border:1px solid '+(isAnti?'#bd83ff':'#75d9ff')+';border-radius:13px;background:linear-gradient(135deg,#0b2038a8,#172b49a8);box-shadow:0 0 18px #8a35ff33';
+ const title=document.createElement('div');title.style.cssText='font-size:clamp(12px,1.6vw,15px);font-weight:1000;letter-spacing:.5px;color:'+(isAnti?'#d9b6ff':'#ffe17a');title.textContent=isAnti?'UMA SOMBRA GANHA VIDA':'BEM-VINDO À CIDADE!';
+ const desc=document.createElement('div');desc.style.cssText='font-size:9px;line-height:1.2;margin:3px 0 4px';desc.textContent=isAnti?'O desenho que Laurinho criou começa a se mexer… uma energia roxa toma conta da praça. O Anti-Laurinho finalmente apareceu!':'Conheça a cidade do Super Laurinho: suas ruas, a praça, o laboratório da Lari e os lugares onde novas aventuras esperam.';
  const btn=document.createElement('button');btn.textContent='PULAR CENA ▶';btn.style.cssText='padding:8px 14px;border:0;border-radius:9px;background:#ffd45a;color:#1b2435;font-size:11px;font-weight:900';card.append(title,desc,btn);panel.append(card);document.body.append(panel);
  const start=performance.now(),duration=isAnti?8500:12000;window.gameCutscene={start,duration,kind,isAnti};
- let finished=false;function finish(){if(finished)return;finished=true;window.gameCutscene=null;panel.remove();if(done)done();}
+ let finished=false;function finish(){if(finished)return;finished=true;window.gameCutscene=null;panel.remove();if(isAnti){hero.position.y=0;lari.position.y=0;hero.userData.parts.arms.forEach(a=>{a.rotation.x=0;a.rotation.z=0});lari.userData.parts.arms.forEach(a=>{a.rotation.x=0;a.rotation.z=0});}if(done)done();}
  btn.onclick=finish;setTimeout(finish,duration);
 }
 window.showGameCutscene=showGameCutscene;
 
-function startAntiDialogue(){antiFightStarted=false;let lines=[['ANTI-LAURINHO','Finalmente… o desenho saiu do papel. E agora vou provar que sou melhor que você!'],['LAURINHO','Você é só uma cópia minha. Não precisa machucar ninguém!'],['ANTI-LAURINHO','Cópia? Eu tenho os seus poderes… mas não tenho suas fraquezas!'],['LARI','Laurinho, cuidado! Ele está absorvendo a energia do seu relógio!'],['ANTI-LAURINHO','Esta cidade vai conhecer o verdadeiro herói. Prepare-se!'],['LAURINHO','Talvez sejamos parecidos, mas eu não luto sozinho. Vamos, Lari!']];let idx=0;let panel=document.createElement('div');panel.id='antiDialogue';panel.style.cssText='position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:18px;background:linear-gradient(0deg,#050b19dd,#050b1944);font-family:Arial,sans-serif;color:white';let card=document.createElement('div');card.style.cssText='width:min(680px,100%);padding:18px;border:2px solid #a77cff;border-radius:18px;background:linear-gradient(145deg,#17213b,#301b45);box-shadow:0 0 35px #8a35ff88';let who=document.createElement('div');who.style.cssText='font-size:13px;font-weight:900;letter-spacing:2px;color:#ffd76a;margin-bottom:8px';let words=document.createElement('div');words.style.cssText='font-size:17px;line-height:1.5;min-height:76px';let next=document.createElement('button');next.textContent='CONTINUAR ▶';next.style.cssText='margin-top:14px;padding:12px 20px;border:0;border-radius:12px;background:#ffd45a;color:#23172d;font-weight:900;font-size:14px';card.append(who,words,next);panel.append(card);document.body.append(panel);function show(){who.textContent=lines[idx][0];words.textContent='“'+lines[idx][1]+'”';next.textContent=idx===lines.length-1?'COMEÇAR A BATALHA ⚡':'CONTINUAR ▶';}next.onclick=()=>{idx++;if(idx>=lines.length){panel.remove();antiFightStarted=true;updateBossHud();say('BATALHA FINAL! O Anti-Laurinho está mais forte!');document.getElementById('mission').textContent='Derrote o Anti-Laurinho! Desvie dos ataques e acerte-o com o raio.';}else show();};show();}
+function startAntiDialogue(){
+ antiFightStarted=false;
+ const lines=[
+ ['ANTI-LAURINHO','Finalmente… o desenho saiu do papel. E agora vou provar que sou melhor que você!'],
+ ['LAURINHO','Você é só uma cópia minha. Não precisa machucar ninguém!'],
+ ['ANTI-LAURINHO','Cópia? Eu tenho os seus poderes… mas não tenho suas fraquezas!'],
+ ['LARI','Laurinho, cuidado! Eu vou proteger nós dois!'],
+ ['ANTI-LAURINHO','Esta cidade vai conhecer o verdadeiro herói. Prepare-se!'],
+ ['LAURINHO','Talvez sejamos parecidos, mas eu não luto sozinho. Vamos, Lari!']
+ ];
+ let idx=0;
+ const panel=document.createElement('div');panel.id='antiDialogue';
+ panel.style.cssText='position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:8px;background:linear-gradient(0deg,#050b19aa,#050b1910);font-family:Arial,sans-serif;color:white;pointer-events:auto';
+ const card=document.createElement('div');card.style.cssText='width:min(460px,58vw);padding:9px 13px;border:1px solid #a77cff;border-radius:14px;background:linear-gradient(145deg,#17213beF,#301b45eF);box-shadow:0 0 25px #8a35ff66';
+ const who=document.createElement('div');who.style.cssText='font-size:11px;font-weight:900;letter-spacing:1.4px;color:#ffd76a;margin-bottom:4px';
+ const words=document.createElement('div');words.style.cssText='font-size:clamp(11px,1.5vw,14px);line-height:1.3;min-height:36px';
+ const next=document.createElement('button');next.textContent='CONTINUAR ▶';next.style.cssText='margin-top:8px;padding:8px 15px;border:0;border-radius:10px;background:#ffd45a;color:#23172d;font-weight:900;font-size:12px';
+ card.append(who,words,next);panel.append(card);document.body.append(panel);
+ function show(){who.textContent=lines[idx][0];words.textContent='“'+lines[idx][1]+'”';next.textContent=idx===lines.length-1?'COMEÇAR A BATALHA ⚡':'CONTINUAR ▶';}
+ next.onclick=()=>{
+  idx++;
+  if(idx>=lines.length){
+   panel.remove();
+   currentCharacter='laurinho';activePlayer=hero;hero.visible=true;lari.visible=true;
+   document.getElementById('brand').textContent='🦸 SUPER LAURINHO';
+   lariAIActive=true;antiNextAttack=performance.now()+900;
+   hero.userData.vx=hero.userData.vz=0;lari.userData.vx=lari.userData.vz=0;
+   antiFightStarted=true;updateBossHud();
+   say('Lari está sob controle automático! Ela vai proteger vocês dois!');
+   document.getElementById('mission').textContent='Derrote o Anti-Laurinho! Lari vai acompanhar você e ativar os escudos quando ele atacar.';
+  }else show();
+ };
+ show();
+}
 
 
 function mapPoint(x,z){return {x:12+(x+65)/130*216,y:12+(z+65)/130*216};}
@@ -838,6 +871,40 @@ window.applyGameMode=function(mode){if(mode==='explore'){bossHealth=100;antiHeal
 antiVillain.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiplyScalar(.72);}});
 if(antiVillain.userData.parts?.cape)antiVillain.userData.parts.cape.visible=false;
 const antiAura=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x8a35ff,wireframe:true,transparent:true,opacity:.22}));antiAura.position.y=1.55;antiVillain.add(antiAura);
+let lariAIActive=false,antiNextAttack=0,autoShieldUntil=0,autoShieldMeshes=[],antiShots=[];
+function clearAutoShield(){
+ for(const m of autoShieldMeshes){if(m.parent)m.parent.remove(m);if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();}
+ autoShieldMeshes=[];
+}
+function activateTeamShield(now){
+ autoShieldUntil=now+1550;
+ if(!autoShieldMeshes.length){
+  const makeShield=(target)=>{
+   const mesh=addMesh(target,new THREE.SphereGeometry(1.62,24,18),new THREE.MeshBasicMaterial({color:0x69eaff,wireframe:true,transparent:true,opacity:.42,depthWrite:false}),0,1.35,0);
+   autoShieldMeshes.push(mesh);
+   const glow=addMesh(target,new THREE.SphereGeometry(1.48,20,16),new THREE.MeshBasicMaterial({color:0x9af5ff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}),0,1.35,0);
+   autoShieldMeshes.push(glow);
+  };
+  makeShield(hero);makeShield(lari);
+ }
+ if(lari.userData.parts?.arms)lari.userData.parts.arms.forEach((arm,i)=>{arm.rotation.z=i===0?-.85:.85;arm.rotation.x=-.55;});
+}
+function launchAntiVolley(now){
+ if(!antiVillain.visible||antiHealth<=0)return;
+ antiNextAttack=now+2850;
+ activateTeamShield(now);
+ const targets=[hero,lari];
+ targets.forEach((target,i)=>{
+  const start=new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.85,antiVillain.position.z);
+  const end=new THREE.Vector3(target.position.x,target.position.y+1.2,target.position.z);
+  const dir=end.clone().sub(start).normalize();
+  const orb=addMesh(scene,new THREE.SphereGeometry(.34,14,12),new THREE.MeshBasicMaterial({color:0xb44cff,emissive:0x5b168f,transparent:true,opacity:.96}),start.x,start.y,start.z);
+  const ring=addMesh(scene,new THREE.TorusGeometry(.48,.055,6,18),new THREE.MeshBasicMaterial({color:0xd6a0ff,transparent:true,opacity:.9}),start.x,start.y,start.z);
+  antiShots.push({mesh:orb,ring,target,velocity:dir.multiplyScalar(12.5),life:3.2,phase:i});
+ });
+ say('ATAQUE SOMBRIO! Lari ativou o escudo para proteger os dois!');
+}
+
 updateBossHud();
 const antiEyes=mat(0xff243f);ball(antiVillain,-.22,2.2,.56,.09,.055,.035,antiEyes);ball(antiVillain,.22,2.2,.56,.09,.055,.035,antiEyes);
 box(antiVillain,0,1.35,.37,1.04,.72,.12,mat(0xb52c38));box(antiVillain,0,.63,.02,.95,.16,.62,mat(0x172e70));
@@ -1180,14 +1247,43 @@ if(window.gameMode==='explore'){villain.position.x=-7+Math.sin(t*.3)*1.5;villain
 if(pendingLookX||pendingLookY){const lx=THREE.MathUtils.clamp(pendingLookX,-90,90),ly=THREE.MathUtils.clamp(pendingLookY,-90,90);const sens=(window.gameSettings&&window.gameSettings.sensitivity)||1;camYaw-=lx*.0052*sens;camPitch=THREE.MathUtils.clamp(camPitch+ly*.0026*sens,-.15,.75);pendingLookX=0;pendingLookY=0;}let target=new THREE.Vector3(activePlayer.position.x,activePlayer.position.y+1.25,activePlayer.position.z);let dist=8,cp=Math.cos(camPitch),sp=Math.sin(camPitch);let desired=new THREE.Vector3(activePlayer.position.x+Math.sin(camYaw)*dist*cp,activePlayer.position.y+2.1+sp*dist,activePlayer.position.z+Math.cos(camYaw)*dist*cp);camera.position.lerp(desired,1-Math.exp(-7*dt));camera.lookAt(target);
 if(antiAwake&&antiHealth>0){updateBossHud();document.getElementById('mission').textContent=antiFightStarted?'Derrote o Anti-Laurinho! Desvie dos avanços e acerte-o com o raio.':'Converse com o Anti-Laurinho.';}else if(bossHealth<=0){bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! Frangolina derrotada!';}else if(activeVenue){document.getElementById('mission').textContent=activeVenue.name+': explore o interior!';}else if(inCinema){document.getElementById('mission').textContent='Cinema Super Laurinho: confira os quatro cartazes!';}else if(nearVenue())document.getElementById('mission').textContent=nearVenue().name+' próximo! Toque ENTRAR para explorar.';else if(cinemaNear())document.getElementById('mission').textContent='Cinema próximo! Toque ENTRAR para ver os quatro filmes.';else if(inLab){document.getElementById('mission').textContent=shielded?'Laboratório: escudo da Lari ativo!':'Laboratório da Lari: explore e teste seus equipamentos!';}else if(inTraining){document.getElementById('mission').textContent='Missão: pratique seus poderes e acerte os alvos!';}else if(trainingNear())document.getElementById('mission').textContent='Centro de Treinamento próximo! Toque ENTRAR para iniciar a missão.';else if(enterNear())document.getElementById('mission').textContent='Você está perto do laboratório! Toque ENTRAR.';else if(Math.hypot(activePlayer.position.x-villain.position.x,activePlayer.position.z-villain.position.z)<9)document.getElementById('mission').textContent=shielded?'Escudo da Lari ativo!':'Frangolina por perto! Use os poderes!';else document.getElementById('mission').textContent='Explore a cidade e encontre a Frangolina!';
 }
-for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(inTraining&&!window.campaignDone.training){let hit=trainingTargets.find(t=>!t.userData.hit&&p.position.distanceTo(t.position.clone().add(new THREE.Vector3(0,0,0)))<1.25);if(hit){hit.userData.hit=true;hit.material.color.setHex(0x54ffbd);hit.scale.setScalar(1.18);trainingHits++;try{localStorage.setItem('superLaurinhoCampaignV5Extra',JSON.stringify({training:trainingHits,cinema:cinemaClues}));}catch(e){}scene.remove(p);shots.splice(i,1);say('Alvo atingido! '+trainingHits+'/5');if(trainingHits>=5)completeCampaign('training');else renderCampaign();continue;}}if((window.gameMode==='explore'||window.campaignDone.lariShield)&&bossHealth>0&&villain.visible&&p.position.distanceTo(new THREE.Vector3(villain.position.x,villain.position.y+3.1,villain.position.z))<2.7){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){villain.visible=false;updateBossHud();if(window.gameMode==='explore'){say('🐔 Frangolina derrotada!');}else{completeCampaign('boss');antiAwake=true;antiFightStarted=false;antiHealth=180;antiVillain.visible=true;antiVillain.position.set(villain.position.x,0,villain.position.z);antiVillain.rotation.y=Math.PI;say('Frangolina caiu! Mas o verdadeiro inimigo apareceu: Anti-Laurinho!');document.getElementById('mission').textContent='Uma nova ameaça surgiu…';updateBossHud();showGameCutscene('anti',startAntiDialogue);}}else say('Acertou a Frangolina! Continue disparando!');continue}if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible&&p.position.distanceTo(new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.9,antiVillain.position.z))<2.15){antiHealth=Math.max(0,antiHealth-8);updateBossHud();scene.remove(p);shots.splice(i,1);if(antiHealth<=0){antiVillain.visible=false;antiAura.visible=false;updateBossHud();if(window.gameMode==='explore'){say('👿 Anti-Laurinho derrotado! A cidade está livre!');document.getElementById('mission').textContent='Vitória! Você derrotou os dois vilões!';}else{completeCampaign('antiBoss');bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! O Anti-Laurinho voltou a ser um desenho.';startVictoryDialogue();}}else say('O raio atingiu o Anti-Laurinho! Continue!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
-if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible){let dx=activePlayer.position.x-antiVillain.position.x,dz=activePlayer.position.z-antiVillain.position.z,dist=Math.hypot(dx,dz)||1;let rush=(Math.sin(t*2.2)>.72)?6.2:3.7;if(dist>2.65){antiVillain.position.x+=dx/dist*rush*dt;antiVillain.position.z+=dz/dist*rush*dt;}antiVillain.rotation.y=Math.atan2(dx,dz);antiAura.rotation.y+=dt*3.2;antiAura.rotation.x=Math.sin(t*3.5)*.28;}if(shieldObj)shieldObj.rotation.y+=dt*.6;if(window.gameCutscene){
+for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(inTraining&&!window.campaignDone.training){let hit=trainingTargets.find(t=>!t.userData.hit&&p.position.distanceTo(t.position.clone().add(new THREE.Vector3(0,0,0)))<1.25);if(hit){hit.userData.hit=true;hit.material.color.setHex(0x54ffbd);hit.scale.setScalar(1.18);trainingHits++;try{localStorage.setItem('superLaurinhoCampaignV5Extra',JSON.stringify({training:trainingHits,cinema:cinemaClues}));}catch(e){}scene.remove(p);shots.splice(i,1);say('Alvo atingido! '+trainingHits+'/5');if(trainingHits>=5)completeCampaign('training');else renderCampaign();continue;}}if((window.gameMode==='explore'||window.campaignDone.lariShield)&&bossHealth>0&&villain.visible&&p.position.distanceTo(new THREE.Vector3(villain.position.x,villain.position.y+3.1,villain.position.z))<2.7){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){villain.visible=false;updateBossHud();if(window.gameMode==='explore'){say('🐔 Frangolina derrotada!');}else{completeCampaign('boss');antiAwake=true;antiFightStarted=false;antiHealth=180;antiVillain.visible=true;antiVillain.position.set(villain.position.x,0,villain.position.z);antiVillain.rotation.y=Math.PI;
+hero.visible=true;lari.visible=true;
+hero.position.set(antiVillain.position.x-3.1,0,antiVillain.position.z+3.5);
+lari.position.set(antiVillain.position.x+3.1,0,antiVillain.position.z+3.5);
+hero.rotation.y=Math.atan2(antiVillain.position.x-hero.position.x,antiVillain.position.z-hero.position.z);
+lari.rotation.y=Math.atan2(antiVillain.position.x-lari.position.x,antiVillain.position.z-lari.position.z);
+say('Frangolina caiu! Mas o verdadeiro inimigo apareceu: Anti-Laurinho!');document.getElementById('mission').textContent='Uma nova ameaça surgiu…';updateBossHud();showGameCutscene('anti',startAntiDialogue);}}else say('Acertou a Frangolina! Continue disparando!');continue}if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible&&p.position.distanceTo(new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.9,antiVillain.position.z))<2.15){antiHealth=Math.max(0,antiHealth-8);updateBossHud();scene.remove(p);shots.splice(i,1);if(antiHealth<=0){antiVillain.visible=false;antiAura.visible=false;lariAIActive=false;clearAutoShield();antiShots.forEach(q=>{scene.remove(q.mesh);scene.remove(q.ring)});antiShots=[];updateBossHud();if(window.gameMode==='explore'){say('👿 Anti-Laurinho derrotado! A cidade está livre!');document.getElementById('mission').textContent='Vitória! Você derrotou os dois vilões!';}else{completeCampaign('antiBoss');bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! O Anti-Laurinho voltou a ser um desenho.';startVictoryDialogue();}}else say('O raio atingiu o Anti-Laurinho! Continue!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
+if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible){let dx=activePlayer.position.x-antiVillain.position.x,dz=activePlayer.position.z-antiVillain.position.z,dist=Math.hypot(dx,dz)||1;let rush=(Math.sin(t*2.2)>.72)?6.2:3.7;if(dist>2.65){antiVillain.position.x+=dx/dist*rush*dt;antiVillain.position.z+=dz/dist*rush*dt;}antiVillain.rotation.y=Math.atan2(dx,dz);antiAura.rotation.y+=dt*3.2;antiAura.rotation.x=Math.sin(t*3.5)*.28;}if(shieldObj)shieldObj.rotation.y+=dt*.6;// IA temporária da Lari: só funciona durante a batalha final contra o Anti-Laurinho.
+ if(lariAIActive&&antiFightStarted&&antiHealth>0&&antiVillain.visible){
+  const side=hero.position.x<=antiVillain.position.x?1:-1;
+  const tx=hero.position.x+side*1.75,tz=hero.position.z-1.05;
+  const lx=tx-lari.position.x,lz=tz-lari.position.z,ld=Math.hypot(lx,lz);
+  if(ld>.35){lari.position.x+=lx/ld*Math.min(ld,6.8*dt);lari.position.z+=lz/ld*Math.min(ld,6.8*dt);}
+  lari.position.y=0;lari.rotation.y=Math.atan2(antiVillain.position.x-lari.position.x,antiVillain.position.z-lari.position.z);
+  if(now>antiNextAttack)launchAntiVolley(now);
+  if(now>autoShieldUntil&&autoShieldMeshes.length){clearAutoShield();lari.userData.parts.arms.forEach(a=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,0,7,dt);});}
+ }
+ for(let i=antiShots.length-1;i>=0;i--){
+  const shot=antiShots[i];shot.mesh.position.addScaledVector(shot.velocity,dt);shot.ring.position.copy(shot.mesh.position);shot.ring.rotation.x+=dt*5;shot.ring.rotation.y+=dt*4;shot.life-=dt;
+  const target=shot.target;
+  if(shot.mesh.position.distanceTo(new THREE.Vector3(target.position.x,target.position.y+1.25,target.position.z))<1.45){
+   // Os escudos automáticos absorvem o impacto antes de atingir os heróis.
+   if(now<autoShieldUntil){say('Escudo da Lari bloqueou o ataque!');}
+   else {say('O ataque sombrio acertou!');}
+   scene.remove(shot.mesh);scene.remove(shot.ring);antiShots.splice(i,1);continue;
+  }
+  if(shot.life<=0){scene.remove(shot.mesh);scene.remove(shot.ring);antiShots.splice(i,1);}
+ }
+ if(window.gameCutscene){
  const cs=window.gameCutscene,progress=Math.min(1,(now-cs.start)/cs.duration),ease=progress*progress*(3-2*progress);
- const a=cs.isAnti?new THREE.Vector3(24,14,34):new THREE.Vector3(0,25,48);
- const b=cs.isAnti?new THREE.Vector3(7,11,20):new THREE.Vector3(-48,15,-38);
- const c=cs.isAnti?new THREE.Vector3(7,9,15):new THREE.Vector3(48,16,30);
+ const focus=cs.isAnti?antiVillain.position.clone():new THREE.Vector3(0,0,0);
+ const a=cs.isAnti?focus.clone().add(new THREE.Vector3(15,10,19)):new THREE.Vector3(0,25,48);
+ const b=cs.isAnti?focus.clone().add(new THREE.Vector3(10,7,13)):new THREE.Vector3(-48,15,-38);
+ const c=cs.isAnti?focus.clone().add(new THREE.Vector3(-9,6,12)):new THREE.Vector3(48,16,30);
  const pos=progress<.5?a.clone().lerp(b,ease*2):b.clone().lerp(c,(ease-.5)*2);
- camera.position.copy(pos);camera.lookAt(cs.isAnti?new THREE.Vector3(7,2,-8):new THREE.Vector3(0,0,0));
+ camera.position.copy(pos);camera.lookAt(cs.isAnti?focus.clone().add(new THREE.Vector3(0,2.1,1)):new THREE.Vector3(0,0,0));
+ if(cs.isAnti){const pose=Math.sin(now*.006)*.12;[hero,lari].forEach((ch,i)=>{ch.visible=true;ch.position.y=.05+Math.abs(Math.sin(now*.004+i))*.035;ch.userData.parts.arms.forEach((arm,j)=>{arm.rotation.x=-.62+pose;arm.rotation.z=(j===0?-1:1)*(.42+Math.abs(pose));});ch.rotation.y=Math.atan2(antiVillain.position.x-ch.position.x,antiVillain.position.z-ch.position.z);});}
  }
  if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();window.gameInitialized=true;window.gameBooting=false;
