@@ -77,7 +77,7 @@ window.addEventListener('error', function(ev){
 window.addEventListener('unhandledrejection', function(ev){
   showGameError(ev.reason?.message||ev.reason||'falha ao iniciar o jogo');
 });
-window.gameInitialized=false;window.gameBootError='';
+window.gameInitialized=false;window.gameBooting=false;window.gameBootError='';
 document.getElementById('start')?.addEventListener('click',function(){
   const intro=document.getElementById('intro'),loading=document.getElementById('loadingScreen');
   if(intro)intro.style.display='none';
@@ -101,21 +101,26 @@ document.getElementById('modeExplore')?.addEventListener('click',()=>window.choo
  let index=0;
  function loadNext(){
   if(index>=sources.length){
-   const p=document.querySelector('#intro .card p');
-   if(p)p.textContent='Não foi possível carregar os gráficos 3D. Verifique a conexão e tente novamente. Se continuar, avise o responsável pelo jogo.';
+   showGameError('Não foi possível baixar a biblioteca 3D. Confira a internet e toque em JOGAR AGORA para tentar novamente.');
    return;
   }
   const script=document.createElement('script');
+  let settled=false;
+  const fallback=()=>{if(settled)return;settled=true;script.remove();loadNext();};
   script.src=sources[index++];
-  script.onload=function(){try{bootGame()}catch(e){showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
-  script.onerror=loadNext;
+  script.onload=function(){if(settled)return;settled=true;try{bootGame()}catch(e){window.gameBooting=false;showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
+  script.onerror=fallback;
+  script.onloadend=undefined;
   document.head.appendChild(script);
+  setTimeout(()=>{if(!settled)fallback();},9000);
  }
  window.addEventListener('load',loadNext,{once:true});
 })();
 </script>
 <script>
 function bootGame(){
+if(window.gameInitialized||window.gameBooting)return;
+window.gameBooting=true;
 // Cada nova abertura do jogo inicia uma campanha limpa neste aparelho.
 window.campaignDone={};
 try{localStorage.removeItem('superLaurinhoCampaignV5');localStorage.removeItem('superLaurinhoCampaignV5Extra');}catch(e){}
@@ -323,7 +328,7 @@ let shopOutfitIndex={laurinho:0,lari:0};
   {id:'cafe',name:'Cafeteria',x:-48,z:-32,goX:-48,goZ:-38,color:'#dca06c',emoji:'☕'},
   {id:'hospital',name:'Hospital',x:48,z:32,goX:48,goZ:26,color:'#a9e7f4',emoji:'🏥'},
   {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:26,color:'#9de29b',emoji:'🛒'},
-  {id:'clothing',name:'Raquel Confecções',x:48,z:-32,goX:48,goZ:-38,color:'#43d69a',emoji:'👕'},
+  {id:'clothing',name:'Raquel Confecções — loja de roupas (nos dois modos)',x:48,z:-32,goX:48,goZ:-38,color:'#43d69a',emoji:'👕'},
   {id:'boss',name:'Frangolina',x:-18,z:-14,goX:-18,goZ:-23,color:'#f4b544',emoji:'🐔'},
   {id:'soccer',name:'Campo de Futebol',x:65,z:65,goX:78,goZ:78,color:'#62d477',emoji:'⚽'}
  ];
@@ -555,7 +560,7 @@ function interactWithObject(){
  say('Não há objeto de missão por perto. Explore os prédios e use ENTRAR / SAIR.');
 }
 document.getElementById('interact').onclick=interactWithObject;
-document.getElementById('start').onclick=async()=>{const intro=document.getElementById('intro'),loading=document.getElementById('loadingScreen');intro.style.display='none';loading.style.display='flex';try{await screen.orientation?.lock?.('landscape')}catch(e){}say('A aventura começou!');setTimeout(()=>{loading.style.opacity='0';loading.style.transition='opacity .35s';setTimeout(()=>{loading.style.display='none';loading.style.opacity='1';const chooser=document.getElementById('modeChoice');if(chooser)chooser.style.display='flex';},380)},1550)};
+document.getElementById('start').onclick=async()=>{const intro=document.getElementById('intro'),loading=document.getElementById('loadingScreen');if(!window.gameInitialized){showGameError(window.gameBootError||'A cidade ainda não terminou de carregar. Confira a conexão e tente novamente.');return;}intro.style.display='none';loading.style.display='flex';try{await screen.orientation?.lock?.('landscape')}catch(e){}say('A aventura começou!');setTimeout(()=>{loading.style.opacity='0';loading.style.transition='opacity .35s';setTimeout(()=>{loading.style.display='none';loading.style.opacity='1';const chooser=document.getElementById('modeChoice');if(chooser)chooser.style.display='flex';},380)},650)};
 function collides(x,z){const r=.62;if(activeVenue){if(x<-6.45||x>6.45||z<-5.55||z>5.55)return true;return false}if(inCinema){if(x<-6.45||x>6.45||z<-5.55||z>5.55)return true;return false}if(inLab||inTraining){if(x<-6.45||x>6.45||z<-5.55||z>5.55)return true;const furniture=[{x:0,z:-4.9,w:5.8,d:1.25},{x:-5.6,z:-.8,w:1.25,d:2.2},{x:5.6,z:-.8,w:1.25,d:2.2}];return furniture.some(b=>x+r>b.x-b.w/2&&x-r<b.x+b.w/2&&z+r>b.z-b.d/2&&z-r<b.z+b.d/2)}for(const b of colliders){if(activePlayer.position.y>b.maxY+.1)continue;if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return true}return false}
 
 // Campo de futebol remodelado: gramado texturizado e marcações desenhadas numa única textura.
@@ -701,7 +706,7 @@ if(antiAwake&&antiHealth>0){updateBossHud();document.getElementById('mission').t
 }
 for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(inTraining&&!window.campaignDone.training){let hit=trainingTargets.find(t=>!t.userData.hit&&p.position.distanceTo(t.position.clone().add(new THREE.Vector3(0,0,0)))<1.25);if(hit){hit.userData.hit=true;hit.material.color.setHex(0x54ffbd);hit.scale.setScalar(1.18);trainingHits++;try{localStorage.setItem('superLaurinhoCampaignV5Extra',JSON.stringify({training:trainingHits,cinema:cinemaClues}));}catch(e){}scene.remove(p);shots.splice(i,1);say('Alvo atingido! '+trainingHits+'/5');if(trainingHits>=5)completeCampaign('training');else renderCampaign();continue;}}if((window.gameMode==='explore'||window.campaignDone.lariShield)&&bossHealth>0&&villain.visible&&p.position.distanceTo(new THREE.Vector3(villain.position.x,villain.position.y+3.1,villain.position.z))<2.7){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){villain.visible=false;updateBossHud();if(window.gameMode==='explore'){say('🐔 Frangolina derrotada!');}else{completeCampaign('boss');antiAwake=true;antiFightStarted=false;antiHealth=180;antiVillain.visible=true;antiVillain.position.set(villain.position.x,0,villain.position.z);antiVillain.rotation.y=Math.PI;say('Frangolina caiu! Mas o verdadeiro inimigo apareceu: Anti-Laurinho!');document.getElementById('mission').textContent='Uma nova ameaça surgiu…';updateBossHud();startAntiDialogue();}}else say('Acertou a Frangolina! Continue disparando!');continue}if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible&&p.position.distanceTo(new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.9,antiVillain.position.z))<2.15){antiHealth=Math.max(0,antiHealth-8);updateBossHud();scene.remove(p);shots.splice(i,1);if(antiHealth<=0){antiVillain.visible=false;antiAura.visible=false;updateBossHud();if(window.gameMode==='explore'){say('👿 Anti-Laurinho derrotado! A cidade está livre!');document.getElementById('mission').textContent='Vitória! Você derrotou os dois vilões!';}else{completeCampaign('antiBoss');bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! O Anti-Laurinho voltou a ser um desenho.';startVictoryDialogue();}}else say('O raio atingiu o Anti-Laurinho! Continue!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
 if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible){let dx=activePlayer.position.x-antiVillain.position.x,dz=activePlayer.position.z-antiVillain.position.z,dist=Math.hypot(dx,dz)||1;let rush=(Math.sin(t*2.2)>.72)?6.2:3.7;if(dist>2.65){antiVillain.position.x+=dx/dist*rush*dt;antiVillain.position.z+=dz/dist*rush*dt;}antiVillain.rotation.y=Math.atan2(dx,dz);antiAura.rotation.y+=dt*3.2;antiAura.rotation.x=Math.sin(t*3.5)*.28;}if(shieldObj)shieldObj.rotation.y+=dt*.6;if(frameNo%16===0)drawCityMap();renderer.render(scene,camera)}
-hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();window.gameInitialized=true;
+hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();window.gameInitialized=true;window.gameBooting=false;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.75:1.35));renderer.setSize(innerWidth,innerHeight)});
 }
 </script>
