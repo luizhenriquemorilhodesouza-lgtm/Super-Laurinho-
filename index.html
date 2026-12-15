@@ -436,10 +436,10 @@ let shopOutfitIndex={laurinho:0,lari:0};
   {id:'lab',name:'Laboratório',x:16,z:16,goX:16,goZ:22.2,color:'#43d8ee',emoji:'🧪'},
   {id:'training',name:'Centro de Treinamento',x:-16,z:16,goX:-16,goZ:22.2,color:'#ffd45b',emoji:'🥊'},
   {id:'cinema',name:'Cinema',x:16,z:-16,goX:16,goZ:-10.5,color:'#ff6c91',emoji:'🎬'},
-  {id:'cafe',name:'Cafeteria',x:-48,z:-32,goX:-48,goZ:-38,color:'#dca06c',emoji:'☕'},
-  {id:'hospital',name:'Hospital',x:48,z:32,goX:48,goZ:26,color:'#a9e7f4',emoji:'🏥'},
-  {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:26,color:'#9de29b',emoji:'🛒'},
-  {id:'clothing',name:'LOJA DE ROUPAS — RAQUEL CONFECÇÕES',x:48,z:-32,goX:48,goZ:-38,color:'#ffd34f',emoji:'👕'},
+  {id:'cafe',name:'Cafeteria',x:-48,z:-32,goX:-48,goZ:-43.5,color:'#dca06c',emoji:'☕'},
+  {id:'hospital',name:'Hospital',x:48,z:32,goX:48,goZ:20.5,color:'#a9e7f4',emoji:'🏥'},
+  {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:20.5,color:'#9de29b',emoji:'🛒'},
+  {id:'clothing',name:'LOJA DE ROUPAS — RAQUEL CONFECÇÕES',x:48,z:-32,goX:48,goZ:-43.5,color:'#ffd34f',emoji:'👕'},
   {id:'boss',name:'Frangolina',x:-18,z:-14,goX:-18,goZ:-23,color:'#f4b544',emoji:'🐔'},
   {id:'soccer',name:'Campo de Futebol',x:65,z:65,goX:78,goZ:78,color:'#62d477',emoji:'⚽'}
  ];
@@ -452,8 +452,9 @@ let shopOutfitIndex={laurinho:0,lari:0};
   inCinema=false;cinemaInside.visible=false;inLab=false;inside.visible=false;inTraining=false;trainingInside.visible=false;
   hero.visible=true;lari.visible=true;vertical=0;verticalV=0;flying=false;fast=false;
   hero.position.set(loc.goX-.85,0,loc.goZ);lari.position.set(loc.goX+.85,0,loc.goZ);
-  activePlayer=currentCharacter==='lari'?lari:hero;
-  activePlayer.rotation.y=loc.id==='boss'?Math.PI:0;
+  hero.userData.vx=0;hero.userData.vz=0;lari.userData.vx=0;lari.userData.vz=0;
+  activePlayer=currentCharacter==='lari'?lari:hero;activePlayer.userData.vx=0;activePlayer.userData.vz=0;
+  activePlayer.rotation.y=loc.id==='boss'?Math.PI:0;camYaw=0;camPitch=.12;pendingLookX=0;pendingLookY=0;lookPointer=null;camera.position.set(activePlayer.position.x,3,activePlayer.position.z+8);camera.lookAt(activePlayer.position.x,1.25,activePlayer.position.z);
   document.getElementById('brand').textContent=currentCharacter==='lari'?'🛡️ LARI':'🦸 SUPER LAURINHO';
   updatePowerButtons();mapPanel.classList.remove('open');say('Indo para '+loc.name+'!');
  }
