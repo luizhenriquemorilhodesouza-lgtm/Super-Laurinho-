@@ -159,6 +159,22 @@ box(scene,0,-.035,0,15,.07,190,textured(0xffffff,texPavement));box(scene,0,-.03,
 for(let n=-84;n<=84;n+=14){box(scene,n,.008,0,.16,.018,190,mat(0xf6dfa0));box(scene,0,.009,n,190,.018,.16,mat(0xf6dfa0));}
 // Calçadas contínuas
 for(let n=-77;n<=77;n+=14){box(scene,8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,-8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,n,.035,8,12.5,.12,2.1,mat(0xc8c8b9));box(scene,n,.035,-8,12.5,.12,2.1,mat(0xc8c8b9));}
+// Faixas de pedestres e detalhes de pavimentação nas entradas das avenidas.
+const crosswalkMat=mat(0xf3f1df,.82);
+for(const offset of [-12,12]){
+ for(let k=-5;k<=5;k++){
+  box(scene,k*1.15,.018,offset, .62,.025,2.8,crosswalkMat);
+  box(scene,offset,.019,k*1.15,2.8,.025,.62,crosswalkMat);
+ }
+}
+// Guias de calçada em pedra clara, destacando a separação entre passeio e asfalto.
+const curbMat=mat(0xb8b9ae,.9);
+for(let n=-70;n<=70;n+=14){
+ for(const side of [-1,1]){
+  box(scene,side*6.98,.13,n,.16,.22,12.4,curbMat);
+  box(scene,n,.13,side*6.98,12.4,.22,.16,curbMat);
+ }
+}
 // Prédios com fachadas, janelas, sacadas e telhados. Mantém as vias livres.
 const facade=[0xf0bd83,0xd9e2e5,0xa8c9d7,0xe0a9a4,0xb8cba5,0xc1b1d9,0xf0d98c];
 function cityBuilding(x,z,w,d,h,color){let g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);scene.add(g);box(g,0,h/2,0,w,h,d,textured(color,texStucco));box(g,0,h+.13,0,w+.45,.26,d+.45,mat(0x526579));box(g,0,.22,d/2+.055,w,.22,.12,mat(0xf7d79b));box(g,0,h*.72,d/2+.06,w,.16,.13,mat(0xffffff));box(g,0,h+.32,0,w*.42,.38,d*.42,mat(0x71899a));
@@ -177,6 +193,16 @@ for(const b of [[48,52,9,9,13],[64,48,8,8,17],[92,48,9,9,14],[108,58,9,9,18],[48
 // Árvores arredondadas em pequenos canteiros, longe do asfalto.
 function tree(x,z,scale=1){let trunk=mat(0x795234),leaf=mat(0x399456);bone(scene,new THREE.Vector3(x,.1,z),new THREE.Vector3(x,2*scale,z),.2*scale,trunk);ball(scene,x,2.55*scale,z,1.05*scale,1.2*scale,1.05*scale,leaf);ball(scene,x-.55*scale,2.25*scale,z+.15,.62*scale,.7*scale,.62*scale,mat(0x4ba65c));}
 for(let x=-68;x<=68;x+=14)for(let z=-68;z<=68;z+=14){if(Math.abs(x)<12||Math.abs(z)<12||Math.hypot(x-7,z-7)<16)continue;if(Math.random()>.35)tree(x+(Math.random()-.5)*2,z+(Math.random()-.5)*2,.8+Math.random()*.35);}
+// Copas em camadas, troncos com textura visual e pequenos canteiros junto às praças.
+function detailedTree(x,z,scale=1){
+ const bark=mat(0x765039),leafA=mat(0x287d43),leafB=mat(0x43a65a),leafC=mat(0x65b968);
+ bone(scene,new THREE.Vector3(x,.08,z),new THREE.Vector3(x,2.2*scale,z),.22*scale,bark);
+ for(const [dx,dy,dz,r,c] of [[0,2.5,0,1.05,leafA],[-.58,2.18,.12,.72,leafB],[.52,2.2,-.08,.72,leafC],[0,3.05,0,.72,leafB]]){
+  ball(scene,x+dx*scale,dy*scale,z+dz*scale,r*scale,r*scale,r*scale,c);
+ }
+ box(scene,x,.10,z,2.55*scale,.18,2.1*scale,mat(0x8a765a));
+}
+for(const [tx,tz] of [[-74,-20],[-74,20],[74,-20],[74,20],[-30,-74],[30,-74],[-30,74],[30,74]])detailedTree(tx,tz,.9);
 // Mais vegetação: arbustos, canteiros floridos e árvores de copa variada nas calçadas.
 function shrub(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(let i=0;i<4;i++)ball(g,(i-1.5)*.38,.48+(i%2)*.12,Math.sin(i*1.7)*.22,.52*s,.48*s,.5*s,mat(i%2?0x32864b:0x48a85a));}
 function flowerBed(x,z){box(scene,x,.11,z,2.3,.18,1.35,mat(0x76553b));box(scene,x,.22,z,2.05,.12,1.1,mat(0x3f8746));for(let i=0;i<7;i++){let xx=x-0.82+(i%4)*.53,zz=z+(i<4?-.25:.28);bone(scene,new THREE.Vector3(xx,.25,zz),new THREE.Vector3(xx,.62,zz),.025,mat(0x397d3e));ball(scene,xx,.67,zz,.13,.13,.13,mat([0xf4a6c4,0xffd65a,0x9b8af4][i%3]));}}
@@ -285,10 +311,16 @@ for(const v of venues){
  let cv=document.createElement('canvas');cv.width=512;cv.height=110;let cx=cv.getContext('2d');cx.fillStyle='#24394e';cx.fillRect(0,0,512,110);cx.fillStyle='#ffe18a';cx.font='bold 55px Arial';cx.textAlign='center';cx.fillText(v.kind==='clothing'?'RAQUEL':v.sign,256,72);if(v.kind==='clothing'){cx.font='bold 20px Arial';cx.fillText('CONFECÇÕES E CALÇADOS',256,98);}let signTex=new THREE.CanvasTexture(cv);box(b,0,5,4.31,5.7,.55,.05,new THREE.MeshBasicMaterial({map:signTex}));
  // Fachada especial da Raquel: vitrine verde, molduras, toldo e expositores visíveis da rua.
  if(v.kind==='clothing'){
-  const green=mat(0x08784f),deep=mat(0x07583f),cream=mat(0xfff1d5),glass= new THREE.MeshStandardMaterial({color:0x9de4e8,roughness:.18,metalness:.12,transparent:true,opacity:.48});
-  for(const px of [-4.28,4.28])box(b,px,2.95,4.18,.24,3.35,.22,green);
-  box(b,0,4.58,4.18,8.55,.24,.22,green);
-  box(b,0,4.18,4.19,7.35,.22,.16,cream);
+  const green=mat(0x08784f),deep=mat(0x07583f),cream=mat(0xfff1d5),glass=new THREE.MeshStandardMaterial({color:0x9de4e8,roughness:.16,metalness:.08,transparent:true,opacity:.42,side:THREE.DoubleSide});
+  // Painel frontal contínuo em verde: garante que a nova identidade fique visível sobre a parede antiga.
+  box(b,0,2.95,4.12,8.92,3.55,.22,green);
+  for(const px of [-4.28,4.28])box(b,px,2.95,4.27,.24,3.35,.12,cream);
+  box(b,0,4.72,4.27,8.55,.22,.12,cream);
+  box(b,0,1.16,4.28,2.35,2.25,.10,deep);
+  box(b,0,1.16,4.36,2.12,2.02,.035,glass);
+  box(b,0,1.16,4.39,.07,2.08,.04,cream);
+  box(b,0,2.22,4.39,2.18,.07,.04,cream);
+  box(b,-.82,1.15,4.42,.045,.45,.045,mat(0xffd45f));
   box(b,0,3.86,4.2,7.65,.18,.2,deep);
   // Vitrines laterais amplas; a porta central permanece livre.
   for(const x of [-2.55,2.55]){
@@ -318,9 +350,18 @@ for(const v of venues){
    ball(b,x,.98,4.55,.48,.62,.48,mat(0x319451));
    ball(b,x-.22,1.12,4.72,.28,.34,.28,mat(0x4caf68));
   }
-  // Placa dourada com ícone de cabide acima do letreiro principal.
-  box(b,0,5.72,4.29,.62,.42,.12,mat(0xffd45f));
-  box(b,0,5.78,4.37,.28,.06,.035,deep);
+  // Letreiro grande e iluminado, sobrepondo a placa genérica antiga.
+  box(b,0,5.12,4.48,8.15,.92,.28,deep);
+  box(b,0,5.12,4.64,7.86,.68,.06,green);
+  let shopCanvas=document.createElement('canvas');shopCanvas.width=1024;shopCanvas.height=180;
+  let shopCtx=shopCanvas.getContext('2d');shopCtx.fillStyle='#08784f';shopCtx.fillRect(0,0,1024,180);
+  shopCtx.strokeStyle='#ffe5a0';shopCtx.lineWidth=9;shopCtx.strokeRect(12,12,1000,156);
+  shopCtx.fillStyle='#fff5dc';shopCtx.font='bold 76px Arial';shopCtx.textAlign='center';shopCtx.fillText('RAQUEL',512,91);
+  shopCtx.font='bold 34px Arial';shopCtx.fillText('CONFECÇÕES  •  CALÇADOS',512,139);
+  const shopSign=new THREE.CanvasTexture(shopCanvas);
+  box(b,0,5.12,4.69,7.72,.62,.035,new THREE.MeshBasicMaterial({map:shopSign}));
+  box(b,0,5.72,4.46,.62,.42,.13,mat(0xffd45f));
+  box(b,0,5.78,4.55,.28,.06,.035,deep);
  }
  addCollider(v.x,v.z,9.7,8.7,6.2);
  let room=new THREE.Group();scene.add(room);room.visible=false;venueRooms[v.id]=room;
