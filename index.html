@@ -636,22 +636,51 @@ let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=
 function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
 function showVictoryCelebrationScene(){
  const old=document.getElementById('cityVictoryScene');if(old)old.remove();
- const scene=document.createElement('div');scene.id='cityVictoryScene';scene.style.cssText='position:fixed;inset:0;z-index:1300;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,#76d7ff 0%,#c4efff 48%,#f9d98c 100%);font-family:Arial,sans-serif;color:#fff';
- const style=document.createElement('style');style.textContent='@keyframes confettiFall{0%{transform:translateY(-12vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:.15}}@keyframes happyBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes sunGlow{0%,100%{box-shadow:0 0 35px #fff8}50%{box-shadow:0 0 65px #fff}}#cityVictoryScene .confetti{position:absolute;top:-18px;width:10px;height:16px;border-radius:3px;animation:confettiFall 5s linear infinite}#cityVictoryScene .crowd span{display:inline-block;font-size:clamp(28px,5vw,54px);margin:0 3px;animation:happyBounce 1s ease-in-out infinite}#cityVictoryScene .crowd span:nth-child(2n){animation-delay:.2s}#cityVictoryScene .crowd span:nth-child(3n){animation-delay:.4s}';
+ const scene=document.createElement('div');scene.id='cityVictoryScene';scene.style.cssText='position:fixed;inset:0;z-index:1300;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,22px);background:linear-gradient(180deg,#68c9f4 0%,#c4eaff 48%,#ffd58c 100%);font-family:Arial,sans-serif;color:#fff';
+ const style=document.createElement('style');style.textContent=`
+ @keyframes cityConfetti{0%{transform:translateY(-12vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(680deg);opacity:.1}}
+ @keyframes cityWave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(28deg)}}
+ @keyframes cityFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+ #cityVictoryScene .city-building{position:absolute;bottom:24%;border:3px solid #ffffff55;border-bottom:0;box-shadow:inset -12px 0 #00000012}
+ #cityVictoryScene .city-window{position:absolute;width:13%;height:12%;background:#fff3a9;border:2px solid #ffffff88;border-radius:2px;box-shadow:0 0 9px #fff7}
+ #cityVictoryScene .resident{position:relative;display:inline-block;width:clamp(15px,2.5vw,25px);height:clamp(36px,7vw,60px);margin:0 2px;vertical-align:bottom;animation:cityFloat 1.5s ease-in-out infinite}
+ #cityVictoryScene .resident:before{content:"";position:absolute;top:0;left:25%;width:50%;aspect-ratio:1;border-radius:50%;background:var(--skin,#e8b58b);box-shadow:inset -2px -2px #0002}
+ #cityVictoryScene .resident:after{content:"";position:absolute;top:42%;left:8%;width:84%;height:53%;border-radius:8px 8px 3px 3px;background:var(--shirt,#e94d62);box-shadow:-5px 13px 0 -2px #273b59,5px 13px 0 -2px #273b59}
+ #cityVictoryScene .resident i{position:absolute;z-index:2;top:27%;left:50%;width:3px;height:25%;background:#e8b58b;transform-origin:top;transform:rotate(-65deg);box-shadow:8px -2px 0 #e8b58b}
+ #cityVictoryScene .hero{position:relative;display:inline-block;width:clamp(48px,8vw,78px);height:clamp(110px,21vw,170px);margin:0 9px;animation:cityFloat 1.8s ease-in-out infinite}
+ #cityVictoryScene .hero .head{position:absolute;top:0;left:28%;width:44%;aspect-ratio:1;border-radius:50%;background:#e9b58e;border:3px solid #653d32}
+ #cityVictoryScene .hero .hair{position:absolute;top:-4%;left:25%;width:48%;height:25%;border-radius:60% 55% 15% 15%;background:#38251e;z-index:2}
+ #cityVictoryScene .hero .body{position:absolute;top:30%;left:13%;width:74%;height:43%;border-radius:16px 16px 8px 8px;background:var(--suit);border:3px solid #ffffffaa}
+ #cityVictoryScene .hero .cape{position:absolute;top:32%;left:0;width:100%;height:49%;background:var(--cape);clip-path:polygon(18% 0,82% 0,100% 100%,50% 78%,0 100%);z-index:-1}
+ #cityVictoryScene .hero .arm{position:absolute;top:34%;left:0;width:17%;height:33%;border-radius:12px;background:var(--suit);transform:rotate(35deg);transform-origin:top}
+ #cityVictoryScene .hero .arm.right{left:83%;transform:rotate(-55deg);animation:cityWave .65s ease-in-out infinite}
+ #cityVictoryScene .hero .legs{position:absolute;top:70%;left:27%;width:18%;height:29%;background:#263b59;box-shadow:19px 0 #263b59}
+ #cityVictoryScene .scene-title{font-size:clamp(19px,3.5vw,32px);font-weight:1000;color:#ffe57c;text-shadow:0 3px 5px #17304b;margin-bottom:5px}
+ #cityVictoryScene .crowd{position:absolute;bottom:17%;left:0;right:0;height:22%;display:flex;align-items:flex-end;justify-content:space-around;padding:0 2%;z-index:4}
+ #cityVictoryScene .confetti{position:absolute;top:-15px;width:9px;height:15px;border-radius:2px;animation:cityConfetti 5s linear infinite}
+ @media(max-width:600px){#cityVictoryScene .city-building{bottom:28%;height:30%!important}#cityVictoryScene .crowd{bottom:18%;height:18%}#cityVictoryScene .hero{margin:0 3px}}
+ `;
  scene.appendChild(style);
- const sun=document.createElement('div');sun.style.cssText='position:absolute;right:9%;top:8%;width:72px;height:72px;border-radius:50%;background:#fff5a6;animation:sunGlow 2.4s infinite';
- const skyline=document.createElement('div');skyline.style.cssText='position:absolute;inset:auto 0 0;height:43%;background:linear-gradient(180deg,#70bb80,#368b68);clip-path:polygon(0 30%,12% 30%,12% 0,23% 0,23% 24%,34% 24%,34% 8%,45% 8%,45% 30%,58% 30%,58% 0,70% 0,70% 25%,82% 25%,82% 8%,94% 8%,94% 30%,100% 30%,100% 100%,0 100%)';
- const card=document.createElement('div');card.style.cssText='position:relative;z-index:2;width:min(760px,96vw);text-align:center;padding:clamp(14px,3vw,26px);border:2px solid #fff;border-radius:22px;background:linear-gradient(145deg,#153f69ed,#234e78ed);box-shadow:0 12px 45px #173a5b66';
- const title=document.createElement('div');title.textContent='🎉 A CIDADE ESTÁ EM FESTA! 🎉';title.style.cssText='font-size:clamp(19px,3.5vw,30px);font-weight:1000;color:#ffe17b;text-shadow:0 2px 5px #172c49;margin-bottom:9px';
- const desc=document.createElement('div');desc.textContent='Os moradores saíram às ruas para agradecer aos heróis. Laurinho e Lari salvaram a cidade!';desc.style.cssText='font-size:clamp(13px,2vw,18px);line-height:1.4;margin:0 auto 10px;max-width:610px';
- const heroes=document.createElement('div');heroes.textContent='🦸🏻‍♂️  💜 🦸🏻‍♀️';heroes.style.cssText='font-size:clamp(38px,7vw,66px);margin:3px 0 7px';
- const crowd=document.createElement('div');crowd.className='crowd';crowd.style.cssText='padding:8px 0 12px;border-top:1px solid #ffffff55;border-bottom:1px solid #ffffff55';crowd.innerHTML='<span>🙌</span><span>🧑🏻‍🤝‍🧑🏼</span><span>👏</span><span>👨🏽‍👩🏽‍👧🏽</span><span>🙋</span><span>🎊</span>';
- const quote=document.createElement('div');quote.textContent='“OBRIGADO, LAURINHO E LARI! VOCÊS SÃO NOSSOS HERÓIS!”';quote.style.cssText='font-size:clamp(13px,2.1vw,19px);font-weight:900;color:#ffe58a;margin:12px 0';
- const button=document.createElement('button');button.textContent='VOLTAR PARA A CIDADE';button.style.cssText='border:0;border-radius:12px;padding:13px 22px;background:#ffe17b;color:#17304b;font-size:14px;font-weight:1000;cursor:pointer';
- button.onclick=()=>{scene.remove();say('A cidade agradece aos seus heróis!');};
- card.append(title,desc,heroes,crowd,quote,button);scene.append(sun,skyline,card);
- const colors=['#ffdf5d','#ff6b83','#64e6d2','#ffffff','#b58aff'];for(let i=0;i<34;i++){const bit=document.createElement('i');bit.className='confetti';bit.style.left=(i*2.94)+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=((i%11)*-.43)+'s';bit.style.animationDuration=(4.2+(i%5)*.45)+'s';scene.appendChild(bit);}
- document.body.appendChild(scene);
+ const sun=document.createElement('div');sun.style.cssText='position:absolute;right:9%;top:7%;width:clamp(42px,8vw,82px);aspect-ratio:1;border-radius:50%;background:#fff3a3;box-shadow:0 0 55px #fff9';
+ const clouds=document.createElement('div');clouds.style.cssText='position:absolute;top:13%;left:8%;width:25%;height:8%;border-radius:50%;background:#ffffffaa;filter:blur(5px);box-shadow:90px 10px 0 5px #ffffff88,220px -4px 0 1px #ffffff77';
+ const skyline=document.createElement('div');skyline.style.cssText='position:absolute;inset:0;pointer-events:none';
+ const buildings=[{x:0,w:16,h:45,c:'#f4a56e'},{x:15,w:15,h:58,c:'#e9c36f'},{x:31,w:14,h:40,c:'#7eb8b5'},{x:47,w:17,h:54,c:'#e58b83'},{x:65,w:15,h:43,c:'#8caed0'},{x:81,w:19,h:57,c:'#e5ad70'}];
+ buildings.forEach((v,j)=>{const d=document.createElement('div');d.className='city-building';d.style.cssText='left:'+v.x+'%;width:'+v.w+'%;height:'+v.h+'%;background:'+v.c;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const win=document.createElement('i');win.className='city-window';win.style.left=(10+c*29)+'%';win.style.top=(12+r*25)+'%';d.appendChild(win)}const roof=document.createElement('div');roof.style.cssText='position:absolute;left:-4%;top:-9%;width:108%;height:10%;background:#ffffff55;border-radius:5px';d.appendChild(roof);skyline.appendChild(d)});
+ const street=document.createElement('div');street.style.cssText='position:absolute;bottom:0;left:0;right:0;height:26%;background:linear-gradient(#6c9b73 0 18%,#687b83 18% 100%)';
+ const sidewalk=document.createElement('div');sidewalk.style.cssText='position:absolute;bottom:22%;left:0;right:0;height:4%;background:#e9d1a4;border-top:3px solid #fff8;border-bottom:2px solid #ffffff66';
+ const roadLine=document.createElement('div');roadLine.style.cssText='position:absolute;bottom:8%;left:0;right:0;border-top:4px dashed #fff2';
+ const card=document.createElement('div');card.style.cssText='position:relative;z-index:5;width:min(780px,96vw);max-height:95vh;overflow:auto;text-align:center;padding:clamp(10px,2vw,20px);border:2px solid #fff;border-radius:22px;background:linear-gradient(145deg,#173f65eF,#1c4d70eF);box-shadow:0 12px 45px #173a5b66';
+ const title=document.createElement('div');title.className='scene-title';title.textContent='A CIDADE ESTÁ EM FESTA!';
+ const desc=document.createElement('div');desc.textContent='Toda a cidade saiu às ruas para comemorar. Laurinho e Lari salvaram seus amigos!';desc.style.cssText='font-size:clamp(12px,2vw,17px);line-height:1.35;margin:0 auto 5px;max-width:620px';
+ const heroes=document.createElement('div');heroes.style.cssText='height:clamp(118px,23vw,180px);display:flex;align-items:flex-end;justify-content:center;padding-top:5px';
+ function makeHero(suit,cape){const h=document.createElement('div');h.className='hero';h.style.setProperty('--suit',suit);h.style.setProperty('--cape',cape);h.innerHTML='<div class="cape"></div><div class="hair"></div><div class="head"></div><div class="body"></div><div class="arm"></div><div class="arm right"></div><div class="legs"></div>';return h}
+ heroes.append(makeHero('#e52f3d','#b91e34'),makeHero('#813fc1','#572c91'));
+ const thanks=document.createElement('div');thanks.textContent='OBRIGADO, LAURINHO E LARI! VOCÊS SÃO NOSSOS HERÓIS!';thanks.style.cssText='font-size:clamp(12px,2vw,18px);font-weight:1000;color:#ffe58a;margin:6px 0 2px';
+ const button=document.createElement('button');button.textContent='VOLTAR PARA A CIDADE';button.style.cssText='border:0;border-radius:12px;padding:12px 22px;margin-top:8px;background:#ffe17b;color:#17304b;font-size:14px;font-weight:1000;cursor:pointer';button.onclick=()=>{scene.remove();say('A cidade agradece aos seus heróis!');};
+ card.append(title,desc,heroes,thanks,button);
+ const crowd=document.createElement('div');crowd.className='crowd';const shirts=['#e94d62','#328fc0','#e5a53d','#7d61bd','#45a77d','#df729f'];for(let i=0;i<22;i++){const person=document.createElement('span');person.className='resident';person.style.setProperty('--shirt',shirts[i%shirts.length]);person.style.setProperty('--skin',['#f0c39c','#b97850','#e3a477'][i%3]);person.style.animationDelay=(i%5)*-.18+'s';const arm=document.createElement('i');person.appendChild(arm);crowd.appendChild(person)}
+ const colors=['#ffdf5d','#ff6b83','#64e6d2','#ffffff','#b58aff'];for(let i=0;i<42;i++){const bit=document.createElement('i');bit.className='confetti';bit.style.left=(i*2.4)+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=((i%11)*-.43)+'s';bit.style.animationDuration=(4.2+(i%5)*.45)+'s';scene.appendChild(bit)}
+ scene.append(sun,clouds,skyline,street,sidewalk,roadLine,crowd,card);document.body.appendChild(scene);
 }
 function startVictoryDialogue(){
  victoryCelebration=false;
