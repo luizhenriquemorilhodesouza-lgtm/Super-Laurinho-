@@ -219,13 +219,17 @@ box(scene,0,.015,-40,44,.08,34,parkGrass);
 // Caminhos de pedra em volta da praça.
 for(const z of [-56,-24])box(scene,0,.075,z,39,.12,1.7,parkPath);
 for(const x of [-21,21])box(scene,x,.075,-40,1.7,.12,30,parkPath);
-// Riacho largo e raso com margens de pedra; a faixa central permite nadar.
-for(const x of [-12,0,12]){const seg=box(scene,x,.12,-40,12.5,.18,5.2,waterMat);seg.rotation.y=(x===0?0:(x<0?-.035:.035));}
-for(const x of [-18,18]){box(scene,x,.22,-40,1.15,.38,7.2,mat(0x9caa91));for(const z of [-44,-36])ball(scene,x,.38,z,.7,.22,.48,mat(0x687e68));}
+// Riacho mais fundo: leito rebaixado, água elevada e margens altas de pedra.
+box(scene,0,.02,-40,38,.12,6.8,mat(0x526d65));
+for(const x of [-12,0,12]){const seg=box(scene,x,.43,-40,12.5,.12,5.2,waterMat);seg.rotation.y=(x===0?0:(x<0?-.035:.035));}
+for(const x of [-18,18]){box(scene,x,.48,-40,1.35,.92,7.6,mat(0x87958a));for(const z of [-44,-36])ball(scene,x,.82,z,.78,.42,.58,mat(0x687e68));}
 // Pedras e vegetação nas margens.
 for(let x=-16;x<=16;x+=4){for(const side of [-1,1]){ball(scene,x,.18,-40+side*3.1,.48,.22,.36,mat(0x8c9b8b));if(x%8===0)shrub(x,-40+side*5,.62);}}
 // Árvores altas na praça, com troncos afastados da água.
-for(const [x,z,sc] of [[-17,-52,1.05],[-7,-54,.95],[8,-54,1.05],[18,-50,.9],[-18,-28,.95],[-7,-26,1.05],[8,-26,.95],[18,-29,1.05]]){detailedTree(x,z,sc);addCollider(x,z,.8,.8,3.4);}
+for(const [x,z,sc] of [[-18,-53,1.05],[-12,-55,.9],[-5,-54,.95],[3,-55,1.08],[11,-54,.95],[18,-51,.9],[-19,-29,.95],[-13,-26,1.05],[-5,-25,.9],[4,-25,1.05],[12,-26,.95],[19,-30,1.05],[-21,-40,.85],[21,-40,.85]]){detailedTree(x,z,sc);addCollider(x,z,.8,.8,3.4);}
+// Canteiros floridos e arbustos densos completam a praça sem bloquear caminhos.
+for(const [x,z] of [[-18,-47],[-15,-30],[-9,-50],[-3,-29],[4,-50],[10,-30],[16,-47],[19,-34],[-19,-34],[15,-53]]){shrub(x,z,.8);ball(scene,x,.32,z,.42,.22,.42,mat(0xe8b6c6));ball(scene,x+.35,.28,z+.18,.3,.18,.3,mat(0xf4d36e));}
+for(const [x,z] of [[-16,-45],[-10,-28],[-2,-52],[6,-28],[14,-48],[18,-36],[-18,-36],[10,-52]]){for(let j=0;j<3;j++)ball(scene,x+(j-1)*.22,.25,z,.14,.3,.14,mat(j===1?0x65ad54:0x39864b));}
 // Bancos de madeira com encosto, posicionados em piso firme.
 function makeParkBench(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const wood=mat(0x93613d),metal=mat(0x374c59);box(g,0,.58,0,2.5,.18,.72,wood);box(g,0,1.12,-.28,2.5,1.05,.16,wood);for(const xx of [-.92,.92]){box(g,xx,.29,0,.16,.58,.18,metal);box(g,xx,.83,-.28,.13,.58,.14,metal);}parkBenches.push({x,z,rot,group:g});}
 makeParkBench(-12,-51,0);makeParkBench(12,-29,Math.PI);
@@ -327,7 +331,7 @@ const venues=[
  {id:'cafe',name:'Cafeteria da Praça',x:-48,z:-32,color:0xd98b55,sign:'CAFÉ',kind:'cafe'},
  {id:'hospital',name:'Hospital da Cidade',x:48,z:32,color:0xe7edf2,sign:'HOSPITAL',kind:'hospital'},
  {id:'market',name:'Mercadinho do Bairro',x:-48,z:32,color:0x79b88b,sign:'MERCADO',kind:'market'},
- {id:'clothing',name:'Raquel Confecções e Calçados',x:48,z:-32,color:0x16845d,sign:'RAQUEL CONFECÇÕES',kind:'clothing'}
+ {id:'clothing',name:'Raquel Confecções e Calçados',x:28,z:-32,color:0x16845d,sign:'RAQUEL CONFECÇÕES',kind:'clothing'}
 ];
 const venueRooms={};
 for(const v of venues){
@@ -336,6 +340,28 @@ for(const v of venues){
  box(b,0,1.15,4.08,2.1,2.2,.16,mat(0x23394d));box(b,0,1.15,4.18,1.35,1.95,.05,mat(0x83d8e8,.25));
  box(b,0,5,4.18,6,.65,.22,mat(0x24394e));
  let cv=document.createElement('canvas');cv.width=512;cv.height=110;let cx=cv.getContext('2d');cx.fillStyle='#24394e';cx.fillRect(0,0,512,110);cx.fillStyle='#ffe18a';cx.font='bold 55px Arial';cx.textAlign='center';cx.fillText(v.kind==='clothing'?'RAQUEL':v.sign,256,72);if(v.kind==='clothing'){cx.font='bold 20px Arial';cx.fillText('CONFECÇÕES E CALÇADOS',256,98);}let signTex=new THREE.CanvasTexture(cv);box(b,0,5,4.31,5.7,.55,.05,new THREE.MeshBasicMaterial({map:signTex}));
+ // Fachadas comerciais e públicas com identidade própria, vitrines e entradas destacadas.
+ if(v.kind!=='clothing'){
+  const trim=mat(0xffedcf),frame=mat(0x344b5b),glassFront=new THREE.MeshStandardMaterial({color:0x9edfea,roughness:.18,metalness:.06,transparent:true,opacity:.48,side:THREE.DoubleSide});
+  const palette=v.kind==='cafe'?{main:0x9a542f,light:0xf4c27b,accent:0x6d3829}:{main:v.kind==='hospital'?0x267f91:0x267b4a,light:v.kind==='hospital'?0xd8f3f4:0xf2d77e,accent:v.kind==='hospital'?0x174f66:0x175b39};
+  box(b,0,2.95,4.13,8.92,3.45,.2,mat(palette.main));
+  box(b,0,4.75,4.27,8.75,.22,.16,trim);
+  box(b,0,1.16,4.29,2.35,2.25,.12,frame);
+  box(b,0,1.16,4.37,2.12,2.02,.04,glassFront);
+  for(const x of [-2.65,2.65]){
+   box(b,x,2.03,4.29,2.2,2.48,.14,frame);
+   box(b,x,2.03,4.38,1.98,2.25,.04,glassFront);
+   box(b,x,2.03,4.41,.07,2.34,.05,trim);
+   box(b,x,2.03,4.41,2.12,.07,.05,trim);
+  }
+  box(b,0,3.62,4.62,8.7,.2,1.05,mat(palette.accent));
+  for(let j=0;j<9;j++)box(b,-3.82+j*.955,3.51,4.65,.47,.24,1.08,mat(j%2?palette.light:palette.main));
+  box(b,0,5.12,4.48,8.15,.92,.28,mat(palette.accent));
+  const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=180;
+  const sc=signCanvas.getContext('2d');sc.fillStyle='#'+palette.accent.toString(16).padStart(6,'0');sc.fillRect(0,0,1024,180);sc.strokeStyle='#fff0cf';sc.lineWidth=9;sc.strokeRect(12,12,1000,156);sc.fillStyle='#fff8e7';sc.font='bold 66px Arial';sc.textAlign='center';sc.fillText(v.sign,512,112);
+  box(b,0,5.12,4.69,7.72,.62,.035,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));
+  for(const x of [-3.95,3.95]){box(b,x,.42,4.55,.72,.75,.72,mat(0xb8754d));ball(b,x,.98,4.55,.48,.62,.48,mat(0x319451));}
+ }
  // Fachada especial da Raquel: vitrine verde, molduras, toldo e expositores visíveis da rua.
  if(v.kind==='clothing'){
   const green=mat(0x08784f),deep=mat(0x07583f),cream=mat(0xfff1d5),glass=new THREE.MeshStandardMaterial({color:0x9de4e8,roughness:.16,metalness:.08,transparent:true,opacity:.42,side:THREE.DoubleSide});
@@ -437,7 +463,7 @@ let shopOutfitIndex={laurinho:0,lari:0};
   {id:'cafe',name:'Cafeteria',x:-48,z:-32,goX:-48,goZ:-38,color:'#dca06c',emoji:'☕'},
   {id:'hospital',name:'Hospital',x:48,z:32,goX:48,goZ:26,color:'#a9e7f4',emoji:'🏥'},
   {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:26,color:'#9de29b',emoji:'🛒'},
-  {id:'clothing',name:'LOJA DE ROUPAS — RAQUEL CONFECÇÕES',x:48,z:-32,goX:48,goZ:-38,color:'#ffd34f',emoji:'👕'},
+  {id:'clothing',name:'LOJA DE ROUPAS — RAQUEL CONFECÇÕES',x:28,z:-32,goX:28,goZ:-38,color:'#ffd34f',emoji:'👕'},
   {id:'boss',name:'Frangolina',x:-18,z:-14,goX:-18,goZ:-23,color:'#f4b544',emoji:'🐔'},
   {id:'soccer',name:'Campo de Futebol',x:65,z:65,goX:78,goZ:78,color:'#62d477',emoji:'⚽'}
  ];
@@ -802,7 +828,7 @@ activePlayer.userData.vx=THREE.MathUtils.damp(activePlayer.userData.vx||0,(-Math
 let nx=THREE.MathUtils.clamp(activePlayer.position.x+activePlayer.userData.vx*dt,-118,118),nz=THREE.MathUtils.clamp(activePlayer.position.z+activePlayer.userData.vz*dt,-118,118);
 if(!collides(nx,activePlayer.position.z))activePlayer.position.x=nx;else activePlayer.userData.vx=0;if(!collides(activePlayer.position.x,nz))activePlayer.position.z=nz;else activePlayer.userData.vz=0;
 if(flying){let climb=(keys[' ']||activePlayer.userData.lift)?6:0;verticalV=THREE.MathUtils.damp(verticalV,climb,5,dt);activePlayer.userData.lift=0;vertical=THREE.MathUtils.clamp(vertical+verticalV*dt,0,13)}else if(activePlayer.userData.jump){verticalV=7;activePlayer.userData.jump=0}else{verticalV-=22*dt;vertical=Math.max(0,vertical+verticalV*dt);if(vertical===0)verticalV=0}
-activePlayer.position.y=vertical;if(inStream&&!flying&&!isSitting){activePlayer.position.y=.12+Math.sin(t*4.5)*.055;vertical=activePlayer.position.y;verticalV=0;}
+activePlayer.position.y=vertical;if(inStream&&!flying&&!isSitting){activePlayer.position.y=.36+Math.sin(t*4.5)*.045;vertical=activePlayer.position.y;verticalV=0;}
 if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].rotation.x=-1.12;activePlayer.userData.parts.legs[1].rotation.x=-1.12;activePlayer.userData.parts.arms[0].rotation.x=-.22;activePlayer.userData.parts.arms[1].rotation.x=-.22;}
 if(moving){activePlayer.rotation.y=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz);let rate=fast?15:9,phase=t*rate;activePlayer.userData.parts.legs[0].rotation.x=Math.sin(phase)*.78;activePlayer.userData.parts.legs[1].rotation.x=-Math.sin(phase)*.78;activePlayer.userData.parts.arms[0].rotation.x=-Math.sin(phase)*.58;activePlayer.userData.parts.arms[1].rotation.x=Math.sin(phase)*.58;activePlayer.userData.parts.arms.forEach((a,i)=>a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.08:.08),8,dt))}else{for(let p of [...activePlayer.userData.parts.legs,...activePlayer.userData.parts.arms]){p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,8,dt)}}
 // Pose de voo do Laurinho e gestos de proteção da Lari, com balanço respiratório.
