@@ -330,7 +330,7 @@ const venues=[
 const venueRooms={};
 for(const v of venues){
  const b=new THREE.Group();b.position.set(v.x,0,v.z);b.rotation.y=Math.PI;scene.add(b);
- box(b,0,3,0,9,6,8,textured(v.color,texStucco));box(b,0,6.12,0,9.4,.28,8.4,mat(0x354b60));
+ box(b,0,3,-3.92,9,6,.16,textured(v.color,texStucco));box(b,-4.42,3,0,.16,6,8,textured(v.color,texStucco));box(b,4.42,3,0,.16,6,8,textured(v.color,texStucco));box(b,-2.85,3,3.92,3.3,6,.16,textured(v.color,texStucco));box(b,2.85,3,3.92,3.3,6,.16,textured(v.color,texStucco));box(b,0,5.55,3.92,2.4,.9,.16,textured(v.color,texStucco));box(b,0,6.12,0,9.4,.28,8.4,mat(0x354b60));
  box(b,0,1.15,4.08,2.1,2.2,.16,mat(0x23394d));box(b,0,1.15,4.18,1.35,1.95,.05,mat(0x83d8e8,.25));
  box(b,0,5,4.18,6,.65,.22,mat(0x24394e));
  let cv=document.createElement('canvas');cv.width=512;cv.height=110;let cx=cv.getContext('2d');cx.fillStyle='#24394e';cx.fillRect(0,0,512,110);cx.fillStyle='#ffe18a';cx.font='bold 55px Arial';cx.textAlign='center';cx.fillText(v.kind==='clothing'?'RAQUEL':v.sign,256,72);if(v.kind==='clothing'){cx.font='bold 20px Arial';cx.fillText('CONFECÇÕES E CALÇADOS',256,98);}let signTex=new THREE.CanvasTexture(cv);box(b,0,5,4.31,5.7,.55,.05,new THREE.MeshBasicMaterial({map:signTex}));
