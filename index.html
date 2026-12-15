@@ -284,7 +284,7 @@ for(const v of venues){
  addCollider(v.x,v.z,9.7,8.7,6.2);
  let room=new THREE.Group();scene.add(room);room.visible=false;venueRooms[v.id]=room;
  let floorColor=v.kind==='hospital'?'#dce9ec':v.kind==='cafe'?'#9b7556':v.kind==='clothing'?'#e8e4dc':'#b7c9a4';
- box(room,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture(floorColor,'#71828a','tile')));box(room,0,.025,4.9,5.2,.07,2.1,mat(v.kind==='clothing'?0xd5b46c:v.kind==='hospital'?0x79c9d8:v.kind==='cafe'?0x8b563b:0x77a66f));for(let side of [-1,1]){box(room,side*7.12,.24,0,.18,.22,12.5,mat(0xe8dfcf));for(let z of [-4.8,-1.6,1.6,4.8])box(room,side*7.02,3.4,z,.08,2.7,.08,mat(0xe8d6ad));}for(let x of [-4.8,0,4.8]){box(room,x,6.92,0,1.65,.08,1.65,mat(0x425c70));addMesh(room,new THREE.PointLight(0xffe6b2,.28,12),x,6.45,0);}
+ box(room,0,-.1,0,15,.2,13,textured(0xffffff,surfaceTexture(floorColor,'#71828a','tile')));box(room,0,.025,4.9,5.2,.07,2.1,mat(v.kind==='clothing'?0xd5b46c:v.kind==='hospital'?0x79c9d8:v.kind==='cafe'?0x8b563b:0x77a66f));for(let side of [-1,1]){box(room,side*7.12,.24,0,.18,.22,12.5,mat(0xe8dfcf));for(let z of [-4.8,-1.6,1.6,4.8])box(room,side*7.02,3.4,z,.08,2.7,.08,mat(0xe8d6ad));}for(let x of [-4.8,0,4.8]){box(room,x,6.92,0,1.65,.08,1.65,mat(0x425c70));room.add(new THREE.PointLight(0xffe6b2,.28,12)).position.set(x,6.45,0);}
  // Paredes, rodapés, janelas e iluminação do interior.
  box(room,0,3.5,-6.4,15,7,.2,mat(v.color));box(room,-7.4,3.5,0,.2,7,13,mat(v.color));box(room,7.4,3.5,0,.2,7,13,mat(v.color));
  for(let side of [-1,1]){box(room,side*7.28,3.2,-1.8,.08,2.3,2.4,mat(0x8ed9e8,.22));box(room,side*7.25,.18,0,.12,.28,12.5,mat(0xf4e7d0));}
