@@ -915,6 +915,61 @@ for(const side of [-1,1]){
 addMesh(soccerField,new THREE.BoxGeometry(8,.16,13),mat(0xd8cfb9),0,.02,-37.2);
 addMesh(soccerField,new THREE.BoxGeometry(6.8,.035,12),mat(0xbeb8a8),0,.115,-37.2);
 
+
+ // Fachada inspirada na Allianz Arena: anel oval, painéis luminosos e cobertura suspensa.
+const arenaShellDark=new THREE.MeshStandardMaterial({color:0x17334d,metalness:.72,roughness:.3});
+const arenaPanelMats=[
+ new THREE.MeshStandardMaterial({color:0x8bdcf3,emissive:0x167ca8,emissiveIntensity:.65,metalness:.35,roughness:.28}),
+ new THREE.MeshStandardMaterial({color:0x65bfe8,emissive:0x125c9a,emissiveIntensity:.72,metalness:.4,roughness:.25}),
+ new THREE.MeshStandardMaterial({color:0xf1d78b,emissive:0x8a5b17,emissiveIntensity:.32,metalness:.45,roughness:.3})
+];
+const arenaRoof=new THREE.Mesh(new THREE.RingGeometry(17.2,25.2,96),new THREE.MeshStandardMaterial({color:0x263f58,metalness:.78,roughness:.28,side:THREE.DoubleSide}));
+arenaRoof.rotation.x=-Math.PI/2;arenaRoof.scale.z=.72;arenaRoof.position.y=7.85;soccerField.add(arenaRoof);
+for(const [radius,y,tube,color] of [[25.1,7.82,.22,0x8da9b9],[17.25,7.82,.16,0xf0c85c]]){
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),mat(color,.32));
+ ring.rotation.x=Math.PI/2;ring.scale.z=.72;ring.position.y=y;soccerField.add(ring);
+}
+for(let row=0;row<3;row++){
+ for(let i=0;i<48;i++){
+  const a=i/48*Math.PI*2;
+  const frontGap=Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)));
+  if(frontGap<.34)continue;
+  const x=23.15*Math.cos(a),z=16.65*Math.sin(a);
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.38,.98),arenaPanelMats[(i+row*3)%arenaPanelMats.length]);
+  panel.geometry.rotateZ(Math.PI/4);panel.position.set(x,2.9+row*1.58,z);
+  panel.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));soccerField.add(panel);
+ }
+}
+for(let i=0;i<16;i++){
+ const a=i/16*Math.PI*2,x=20.5*Math.cos(a),z=14.8*Math.sin(a);
+ const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,6.9,8),arenaShellDark);
+ pillar.position.set(x,3.45,z);pillar.rotation.z=Math.cos(a)*-.055;pillar.rotation.x=Math.sin(a)*.055;soccerField.add(pillar);
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(.16,5.4,.16),mat(0x91aaba,.32));
+ beam.position.set(x*.97,5.25,z*.97);beam.rotation.z=Math.cos(a)*.12;beam.rotation.x=Math.sin(a)*.12;soccerField.add(beam);
+}
+const arenaEntrance=new THREE.Group();arenaEntrance.position.set(0,0,-18.05);soccerField.add(arenaEntrance);
+const portalBlue=new THREE.MeshStandardMaterial({color:0x126b9d,emissive:0x063b66,emissiveIntensity:.75,metalness:.45,roughness:.25});
+for(const x of [-7.6,7.6]){
+ const p=new THREE.Mesh(new THREE.BoxGeometry(.48,7.4,.7),portalBlue);p.position.set(x,3.7,0);arenaEntrance.add(p);
+ const lightStrip=new THREE.Mesh(new THREE.BoxGeometry(.12,6.7,.12),new THREE.MeshBasicMaterial({color:0x7ceaff}));lightStrip.position.set(x+(x<0?.28:-.28),3.7,.38);arenaEntrance.add(lightStrip);
+}
+const portalTop=new THREE.Mesh(new THREE.BoxGeometry(15.6,.55,.85),mat(0xe8bd51,.28));portalTop.position.set(0,7.15,0);arenaEntrance.add(portalTop);
+const portalSignCanvas=document.createElement('canvas');portalSignCanvas.width=768;portalSignCanvas.height=160;
+const portalSignCtx=portalSignCanvas.getContext('2d');portalSignCtx.fillStyle='#082846';portalSignCtx.fillRect(0,0,768,160);
+portalSignCtx.strokeStyle='#f3c85b';portalSignCtx.lineWidth=9;portalSignCtx.strokeRect(8,8,752,144);
+portalSignCtx.fillStyle='#ffffff';portalSignCtx.font='bold 64px Arial';portalSignCtx.textAlign='center';portalSignCtx.fillText('ESTÁDIO SUPER LAURINHO',384,103);
+const portalSign=new THREE.Mesh(new THREE.PlaneGeometry(13.8,2.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(portalSignCanvas)}));
+portalSign.position.set(0,5.15,.48);arenaEntrance.add(portalSign);
+for(const x of [-13,-9,9,13]){
+ const planter=new THREE.Mesh(new THREE.BoxGeometry(3.1,.42,2.4),mat(0x667c64));planter.position.set(x,.24,-29);soccerField.add(planter);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,2.2,7),mat(0x76513a));trunk.position.set(x,1.45,-29);soccerField.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,9,7),mat(0x398b50));crown.position.set(x,2.9,-29);soccerField.add(crown);
+}
+for(const x of [-17,17]){
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.1,.16,5.8,8),mat(0x43586b));post.position.set(x,2.9,-28);soccerField.add(post);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),new THREE.MeshBasicMaterial({color:0xffedb0}));lamp.position.set(x,5.85,-28);soccerField.add(lamp);
+}
+
 // Gols com traves arredondadas e redes discretas em textura quadriculada.
 const goalMat=mat(0xfafafa,.35),netCanvas=document.createElement('canvas');netCanvas.width=128;netCanvas.height=128;const nc=netCanvas.getContext('2d');nc.fillStyle='#dcebf0aa';nc.fillRect(0,0,128,128);nc.strokeStyle='#ffffff';nc.lineWidth=2;for(let i=0;i<=128;i+=12){nc.beginPath();nc.moveTo(i,0);nc.lineTo(i,128);nc.stroke();nc.beginPath();nc.moveTo(0,i);nc.lineTo(128,i);nc.stroke()}const netTex=new THREE.CanvasTexture(netCanvas);const netMat=new THREE.MeshBasicMaterial({map:netTex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
 for(const side of [-1,1]){const goal=new THREE.Group();goal.position.set(side*13.55,.08,0);soccerField.add(goal);for(const z of [-3,3]){const post=addMesh(goal,new THREE.CylinderGeometry(.105,.105,2.5,10),goalMat,0,1.25,z);post.castShadow=false}addMesh(goal,new THREE.CylinderGeometry(.105,.105,6.1,10),goalMat,0,2.5,0).rotation.x=Math.PI/2;
