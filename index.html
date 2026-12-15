@@ -529,7 +529,7 @@ for(const v of venues){box(scene,v.x,.07,v.z-6.55,2.8,.14,5.2,mat(0xd8cfb9));box
   {id:'market',name:'Mercadinho',x:-48,z:32,goX:-48,goZ:26,color:'#9de29b',emoji:'🛒'},
   {id:'clothing',name:'LOJA DE ROUPAS — RAQUEL CONFECÇÕES',x:48,z:-32,goX:48,goZ:-38,color:'#ffd34f',emoji:'👕'},
   {id:'boss',name:'Frangolina',x:-18,z:-14,goX:-18,goZ:-23,color:'#f4b544',emoji:'🐔'},
-  {id:'soccer',name:'Estádio Super Laurinho',x:78,z:78,goX:78,goZ:109,color:'#62d477',emoji:'⚽'}
+  {id:'soccer',name:'Estádio Super Laurinho',x:78,z:78,goX:78,goZ:39,color:'#62d477',emoji:'⚽'}
  ];
  const mapPanel=document.getElementById('mapPanel'),mapCanvas=document.getElementById('cityMap'),mapCtx=mapCanvas.getContext('2d');
  document.getElementById('mapToggle').onclick=()=>mapPanel.classList.toggle('open');
@@ -658,12 +658,12 @@ function startVictoryDialogue(){
 function showGameCutscene(kind,done){
  window.showGameCutscene=showGameCutscene;
  const isAnti=kind==='anti',old=document.getElementById('gameCutscene');if(old)old.remove();
- const panel=document.createElement('div');panel.id='gameCutscene';panel.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:linear-gradient(180deg,#07142608 45%,#07142666 100%);font-family:Arial,sans-serif;color:white';
- const card=document.createElement('div');card.style.cssText='width:min(560px,82vw);padding:10px 16px;border:1px solid '+(isAnti?'#bd83ff':'#75d9ff')+';border-radius:15px;background:linear-gradient(135deg,#0b2038c9,#172b49c9);box-shadow:0 0 24px #8a35ff44';
- const title=document.createElement('div');title.style.cssText='font-size:clamp(18px,3vw,24px);font-weight:1000;letter-spacing:1px;color:'+(isAnti?'#d9b6ff':'#ffe17a');title.textContent=isAnti?'UMA SOMBRA GANHA VIDA':'BEM-VINDO À CIDADE!';
- const desc=document.createElement('div');desc.style.cssText='font-size:12px;line-height:1.35;margin:6px 0 8px';desc.textContent=isAnti?'O desenho que Laurinho criou começa a se mexer… uma energia roxa toma conta da praça. O Anti-Laurinho finalmente apareceu!':'Conheça a cidade do Super Laurinho: suas ruas, a praça, o laboratório da Lari e os lugares onde novas aventuras esperam.';
- const btn=document.createElement('button');btn.textContent='PULAR CENA ▶';btn.style.cssText='padding:12px 20px;border:0;border-radius:11px;background:#ffd45a;color:#1b2435;font-weight:900';card.append(title,desc,btn);panel.append(card);document.body.append(panel);
- const start=performance.now(),duration=isAnti?6200:12000;window.gameCutscene={start,duration,kind,isAnti};
+ const panel=document.createElement('div');panel.id='gameCutscene';panel.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:8px;background:linear-gradient(180deg,#07142600 55%,#07142640 100%);font-family:Arial,sans-serif;color:white';
+ const card=document.createElement('div');card.style.cssText='width:min(480px,68vw);padding:7px 12px;border:1px solid '+(isAnti?'#bd83ff':'#75d9ff')+';border-radius:13px;background:linear-gradient(135deg,#0b2038a8,#172b49a8);box-shadow:0 0 18px #8a35ff33';
+ const title=document.createElement('div');title.style.cssText='font-size:clamp(14px,2vw,18px);font-weight:1000;letter-spacing:.7px;color:'+(isAnti?'#d9b6ff':'#ffe17a');title.textContent=isAnti?'UMA SOMBRA GANHA VIDA':'BEM-VINDO À CIDADE!';
+ const desc=document.createElement('div');desc.style.cssText='font-size:10px;line-height:1.25;margin:4px 0 6px';desc.textContent=isAnti?'O desenho que Laurinho criou começa a se mexer… uma energia roxa toma conta da praça. O Anti-Laurinho finalmente apareceu!':'Conheça a cidade do Super Laurinho: suas ruas, a praça, o laboratório da Lari e os lugares onde novas aventuras esperam.';
+ const btn=document.createElement('button');btn.textContent='PULAR CENA ▶';btn.style.cssText='padding:8px 14px;border:0;border-radius:9px;background:#ffd45a;color:#1b2435;font-size:11px;font-weight:900';card.append(title,desc,btn);panel.append(card);document.body.append(panel);
+ const start=performance.now(),duration=isAnti?8500:12000;window.gameCutscene={start,duration,kind,isAnti};
  let finished=false;function finish(){if(finished)return;finished=true;window.gameCutscene=null;panel.remove();if(done)done();}
  btn.onclick=finish;setTimeout(finish,duration);
 }
@@ -851,7 +851,7 @@ for(const end of [-1,1]){
 // Cobertura e pórticos das arquibancadas, deixando o campo aberto.
 for(const side of [-1,1]){addMesh(soccerField,new THREE.BoxGeometry(4.8,.35,23),mat(0x263d59),side*20.5,3.7,0);for(const z of [-10,0,10])addMesh(soccerField,new THREE.CylinderGeometry(.18,.22,4.1,8),railMat,side*20.5,1.9,z)}
 // Entrada principal voltada para a avenida ao sul, com letreiro e praça de acesso.
-const gate=new THREE.Group();gate.position.set(0,0,17.4);soccerField.add(gate);
+const gate=new THREE.Group();gate.position.set(0,0,-17.4);gate.rotation.y=Math.PI;soccerField.add(gate);
 addMesh(gate,new THREE.BoxGeometry(12,.65,1.1),mat(0x183a60),0,5.4,0);
 for(const x of [-5.3,5.3])addMesh(gate,new THREE.BoxGeometry(.8,5.7,1.1),mat(0x183a60),x,2.85,0);
 addMesh(gate,new THREE.BoxGeometry(9.8,1.25,.22),mat(0x237cb4),0,4.75,.62);
@@ -859,18 +859,18 @@ addMesh(gate,new THREE.BoxGeometry(7.5,.18,.12),seatGold,0,4.75,.78);
 // Pórtico e passagem ampla para entrar no estádio.
 addMesh(gate,new THREE.BoxGeometry(3.8,.28,.4),railMat,0,3.5,0);
 for(const x of [-1.8,1.8])addMesh(gate,new THREE.BoxGeometry(.25,3.5,.4),railMat,x,1.75,0);
-addMesh(soccerField,new THREE.BoxGeometry(17,.12,9),mat(0xb8b9ae),0,.08,23);
-for(let x=-6;x<=6;x+=3)addMesh(soccerField,new THREE.BoxGeometry(.12,.22,5),railMat,x,.2,22);
+addMesh(soccerField,new THREE.BoxGeometry(17,.12,9),mat(0xb8b9ae),0,.08,-23);
+for(let x=-6;x<=6;x+=3)addMesh(soccerField,new THREE.BoxGeometry(.12,.22,5),railMat,x,.2,-22);
 // Praça de chegada, letreiro digital, bancos de reservas e bandeirinhas.
-addMesh(soccerField,new THREE.BoxGeometry(13,.16,7),mat(0xc9c5b8),0,.06,27.5);
-addMesh(soccerField,new THREE.BoxGeometry(10,.12,3.8),mat(0x687d8c),0,.16,27.5);
-const scoreCanvas=document.createElement('canvas');scoreCanvas.width=512;scoreCanvas.height=128;const sc=scoreCanvas.getContext('2d');sc.fillStyle='#102b4b';sc.fillRect(0,0,512,128);sc.strokeStyle='#f3c85b';sc.lineWidth=8;sc.strokeRect(8,8,496,112);sc.fillStyle='#fff';sc.font='bold 48px Arial';sc.textAlign='center';sc.fillText('ESTÁDIO SUPER LAURINHO',256,82);const scoreMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(scoreCanvas)});addMesh(soccerField,new THREE.BoxGeometry(10,.06,.05),mat(0x173b5c),0,7.4,17.8);const scoreBoard=addMesh(soccerField,new THREE.PlaneGeometry(9.6,2.2),scoreMat,0,7.4,17.72);
+addMesh(soccerField,new THREE.BoxGeometry(13,.16,7),mat(0xc9c5b8),0,.06,-27.5);
+addMesh(soccerField,new THREE.BoxGeometry(10,.12,3.8),mat(0x687d8c),0,.16,-27.5);
+const scoreCanvas=document.createElement('canvas');scoreCanvas.width=512;scoreCanvas.height=128;const sc=scoreCanvas.getContext('2d');sc.fillStyle='#102b4b';sc.fillRect(0,0,512,128);sc.strokeStyle='#f3c85b';sc.lineWidth=8;sc.strokeRect(8,8,496,112);sc.fillStyle='#fff';sc.font='bold 48px Arial';sc.textAlign='center';sc.fillText('ESTÁDIO SUPER LAURINHO',256,82);const scoreMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(scoreCanvas)});addMesh(soccerField,new THREE.BoxGeometry(10,.06,.05),mat(0x173b5c),0,7.4,-17.8);const scoreBoard=addMesh(soccerField,new THREE.PlaneGeometry(9.6,2.2),scoreMat,0,7.4,-17.72);scoreBoard.rotation.y=Math.PI;
 for(const z of [-8.2,8.2]){const bench=addMesh(soccerField,new THREE.BoxGeometry(5.8,.18,.8),seatBlue,0,.65,z);for(const x of [-2.3,-.8,.8,2.3])addMesh(soccerField,new THREE.BoxGeometry(.65,.65,.65),seatRed,x,1.05,z);}
 for(const x of [-14.5,14.5])for(const z of [-9.5,9.5]){addMesh(soccerField,new THREE.CylinderGeometry(.045,.045,1.8,8),railMat,x,.9,z);const flag=addMesh(soccerField,new THREE.PlaneGeometry(.75,.42),mat(0xffd34f),x+(x>0?-.36:.36),1.55,z);flag.rotation.y=x>0?-.4:.4;}
 // Torres de iluminação com refletores voltados para o gramado.
 for(const x of [-22,22])for(const z of [-15,15]){addMesh(soccerField,new THREE.CylinderGeometry(.16,.24,7.8,8),mat(0x43586b),x,3.9,z);const lampPanel=addMesh(soccerField,new THREE.BoxGeometry(1.8,.48,.28),mat(0xffedb0,.25),x,7.75,z);for(let k=0;k<5;k++)addMesh(soccerField,new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xfff1bd}),x-0.7+k*.35,7.75,z-.18);}
 // Caminho de pedra até o portão principal do estádio.
-addMesh(soccerField,new THREE.BoxGeometry(5,.14,8),mat(0xd8cfb9),0,.08,31);
+addMesh(soccerField,new THREE.BoxGeometry(5,.14,8),mat(0xd8cfb9),0,.08,-31);
 // Prédios baixos de comércio e residenciais formam um bairro ao redor do estádio.
 
 // Quadras baixas ao redor do estádio. Todos os edifícios partem do nível do chão.
@@ -903,17 +903,17 @@ stadiumScoreCtx.fillStyle='#ffffff';stadiumScoreCtx.textAlign='center';stadiumSc
 stadiumScoreCtx.font='bold 104px Arial';stadiumScoreCtx.fillStyle='#ffd45b';stadiumScoreCtx.fillText('00  ×  00',384,220);
 const stadiumScoreMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(stadiumScoreCanvas)});
 addMesh(soccerField,new THREE.BoxGeometry(10.5,.35,.55),roofDark,0,7.1,-13.7);
-addMesh(soccerField,new THREE.PlaneGeometry(10,4.15),stadiumScoreMat,0,7.15,-13.38);
+const stadiumScoreBoard=addMesh(soccerField,new THREE.PlaneGeometry(10,4.15),stadiumScoreMat,0,7.15,-13.38);stadiumScoreBoard.rotation.y=Math.PI;
 // Pórticos iluminados e bandeiras para marcar a entrada vista de longe.
 for(const side of [-1,1]){
-  addMesh(soccerField,new THREE.BoxGeometry(.65,7.2,.75),roofDark,side*7.1,3.6,18.1);
-  addMesh(soccerField,new THREE.BoxGeometry(14.8,.7,.9),seatGold,0,7.15,18.1);
-  const banner=addMesh(soccerField,new THREE.PlaneGeometry(2.1,3.2),mat(side<0?0x2d9ed0:0xe84e59),side*9.2,4.8,18.35);
+  addMesh(soccerField,new THREE.BoxGeometry(.65,7.2,.75),roofDark,side*7.1,3.6,-18.1);
+  addMesh(soccerField,new THREE.BoxGeometry(14.8,.7,.9),seatGold,0,7.15,-18.1);
+  const banner=addMesh(soccerField,new THREE.PlaneGeometry(2.1,3.2),mat(side<0?0x2d9ed0:0xe84e59),side*9.2,4.8,-18.35);banner.rotation.y=Math.PI;
   banner.rotation.y=side<0?-.15:.15;
 }
 // Caminho externo largo ligando o portão à rua e à praça do bairro.
-addMesh(soccerField,new THREE.BoxGeometry(8,.16,13),mat(0xd8cfb9),0,.02,37.2);
-addMesh(soccerField,new THREE.BoxGeometry(6.8,.035,12),mat(0xbeb8a8),0,.115,37.2);
+addMesh(soccerField,new THREE.BoxGeometry(8,.16,13),mat(0xd8cfb9),0,.02,-37.2);
+addMesh(soccerField,new THREE.BoxGeometry(6.8,.035,12),mat(0xbeb8a8),0,.115,-37.2);
 
 // Gols com traves arredondadas e redes discretas em textura quadriculada.
 const goalMat=mat(0xfafafa,.35),netCanvas=document.createElement('canvas');netCanvas.width=128;netCanvas.height=128;const nc=netCanvas.getContext('2d');nc.fillStyle='#dcebf0aa';nc.fillRect(0,0,128,128);nc.strokeStyle='#ffffff';nc.lineWidth=2;for(let i=0;i<=128;i+=12){nc.beginPath();nc.moveTo(i,0);nc.lineTo(i,128);nc.stroke();nc.beginPath();nc.moveTo(0,i);nc.lineTo(128,i);nc.stroke()}const netTex=new THREE.CanvasTexture(netCanvas);const netMat=new THREE.MeshBasicMaterial({map:netTex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
@@ -989,7 +989,7 @@ activePlayer.position.y=vertical;if(inStream&&!flying&&!isSitting){activePlayer.
 if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].rotation.x=-1.12;activePlayer.userData.parts.legs[1].rotation.x=-1.12;activePlayer.userData.parts.arms[0].rotation.x=-.22;activePlayer.userData.parts.arms[1].rotation.x=-.22;}
 if(moving){activePlayer.rotation.y=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz);let rate=fast?15:9,phase=t*rate;activePlayer.userData.parts.legs[0].rotation.x=Math.sin(phase)*.78;activePlayer.userData.parts.legs[1].rotation.x=-Math.sin(phase)*.78;activePlayer.userData.parts.arms[0].rotation.x=-Math.sin(phase)*.58;activePlayer.userData.parts.arms[1].rotation.x=Math.sin(phase)*.58;activePlayer.userData.parts.arms.forEach((a,i)=>a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.08:.08),8,dt))}else{for(let p of [...activePlayer.userData.parts.legs,...activePlayer.userData.parts.arms]){p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,8,dt)}}
 // Pose de voo do Laurinho e gestos de proteção da Lari, com balanço respiratório.
-if(flying&&currentCharacter==='laurinho'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-1.05,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?-.5:.5,7,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,.45+(i*.12),5,dt));}
+if(flying&&currentCharacter==='laurinho'){activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.12,5,dt);activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.28,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?-.92:.92,7,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,.38+(i*.12),5,dt));}else{activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,0,7,dt);if(vertical>.08&&!isSitting){const jumpBlend=Math.min(1,vertical/1.15);activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.95*jumpBlend,10,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.38:.38)*jumpBlend,10,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>{l.rotation.x=THREE.MathUtils.damp(l.rotation.x,(i===0?-.42:.62)*jumpBlend,10,dt)});}}
 if(shielded&&currentCharacter==='lari'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.9,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?.5:-.5,7,dt)});}
 activePlayer.scale.y=1+Math.sin(t*3.5)*.018;activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:Math.sin(t*2.4)*.008;activePlayer.userData.parts.arms.forEach((a,i)=>{if(!moving&&!flying&&!shielded)a.rotation.z=THREE.MathUtils.damp(a.rotation.z,Math.sin(t*1.8+i)*.035,5,dt)});
 activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:0;let cape=activePlayer.userData.parts.cape;if(cape&&frameNo%4===0){let arr=cape.geometry.attributes.position;for(let i=0;i<arr.count;i++){let x=arr.getX(i),y=arr.getY(i);arr.setZ(i,Math.sin(t*7+y*3+x*2)*(moving?.12:.035)*Math.max(.2,y+1))}arr.needsUpdate=true;}
@@ -1003,9 +1003,9 @@ if(antiAwake&&antiHealth>0){updateBossHud();document.getElementById('mission').t
 for(let i=shots.length-1;i>=0;i--){let p=shots[i];p.position.addScaledVector(p.userData.v,dt);p.userData.life-=dt;if(inTraining&&!window.campaignDone.training){let hit=trainingTargets.find(t=>!t.userData.hit&&p.position.distanceTo(t.position.clone().add(new THREE.Vector3(0,0,0)))<1.25);if(hit){hit.userData.hit=true;hit.material.color.setHex(0x54ffbd);hit.scale.setScalar(1.18);trainingHits++;try{localStorage.setItem('superLaurinhoCampaignV5Extra',JSON.stringify({training:trainingHits,cinema:cinemaClues}));}catch(e){}scene.remove(p);shots.splice(i,1);say('Alvo atingido! '+trainingHits+'/5');if(trainingHits>=5)completeCampaign('training');else renderCampaign();continue;}}if((window.gameMode==='explore'||window.campaignDone.lariShield)&&bossHealth>0&&villain.visible&&p.position.distanceTo(new THREE.Vector3(villain.position.x,villain.position.y+3.1,villain.position.z))<2.7){bossHealth=Math.max(0,bossHealth-12.5);updateBossHud();scene.remove(p);shots.splice(i,1);if(bossHealth<=0){villain.visible=false;updateBossHud();if(window.gameMode==='explore'){say('🐔 Frangolina derrotada!');}else{completeCampaign('boss');antiAwake=true;antiFightStarted=false;antiHealth=180;antiVillain.visible=true;antiVillain.position.set(villain.position.x,0,villain.position.z);antiVillain.rotation.y=Math.PI;say('Frangolina caiu! Mas o verdadeiro inimigo apareceu: Anti-Laurinho!');document.getElementById('mission').textContent='Uma nova ameaça surgiu…';updateBossHud();showGameCutscene('anti',startAntiDialogue);}}else say('Acertou a Frangolina! Continue disparando!');continue}if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible&&p.position.distanceTo(new THREE.Vector3(antiVillain.position.x,antiVillain.position.y+1.9,antiVillain.position.z))<2.15){antiHealth=Math.max(0,antiHealth-8);updateBossHud();scene.remove(p);shots.splice(i,1);if(antiHealth<=0){antiVillain.visible=false;antiAura.visible=false;updateBossHud();if(window.gameMode==='explore'){say('👿 Anti-Laurinho derrotado! A cidade está livre!');document.getElementById('mission').textContent='Vitória! Você derrotou os dois vilões!';}else{completeCampaign('antiBoss');bossHud.style.display='none';document.getElementById('mission').textContent='Vitória! O Anti-Laurinho voltou a ser um desenho.';startVictoryDialogue();}}else say('O raio atingiu o Anti-Laurinho! Continue!');continue}if(p.userData.life<=0){scene.remove(p);shots.splice(i,1)}}
 if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible){let dx=activePlayer.position.x-antiVillain.position.x,dz=activePlayer.position.z-antiVillain.position.z,dist=Math.hypot(dx,dz)||1;let rush=(Math.sin(t*2.2)>.72)?6.2:3.7;if(dist>2.65){antiVillain.position.x+=dx/dist*rush*dt;antiVillain.position.z+=dz/dist*rush*dt;}antiVillain.rotation.y=Math.atan2(dx,dz);antiAura.rotation.y+=dt*3.2;antiAura.rotation.x=Math.sin(t*3.5)*.28;}if(shieldObj)shieldObj.rotation.y+=dt*.6;if(window.gameCutscene){
  const cs=window.gameCutscene,progress=Math.min(1,(now-cs.start)/cs.duration),ease=progress*progress*(3-2*progress);
- const a=cs.isAnti?new THREE.Vector3(18,10,24):new THREE.Vector3(0,25,48);
- const b=cs.isAnti?new THREE.Vector3(7,5,5):new THREE.Vector3(-48,15,-38);
- const c=cs.isAnti?new THREE.Vector3(7,4,1):new THREE.Vector3(48,16,30);
+ const a=cs.isAnti?new THREE.Vector3(24,14,34):new THREE.Vector3(0,25,48);
+ const b=cs.isAnti?new THREE.Vector3(7,11,20):new THREE.Vector3(-48,15,-38);
+ const c=cs.isAnti?new THREE.Vector3(7,9,15):new THREE.Vector3(48,16,30);
  const pos=progress<.5?a.clone().lerp(b,ease*2):b.clone().lerp(c,(ease-.5)*2);
  camera.position.copy(pos);camera.lookAt(cs.isAnti?new THREE.Vector3(7,2,-8):new THREE.Vector3(0,0,0));
  }
