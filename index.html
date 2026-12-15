@@ -508,6 +508,38 @@ for(let side of [-1,1]){let arm=new THREE.Group();arm.position.set(side*.52,1.55
 for(let side of [-1,1]){let leg=new THREE.Group();leg.position.set(side*.23,.43,0);g.add(leg);bone(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.28,0),.14,skin);box(leg,0,-.34,.12,.4,.15,.48,mat(0xf1f1f1));g.userData.parts.legs.push(leg)}
 // Pequeno laço no coque
 ball(g,.12,2.83,-.45,.18,.11,.08,mat(0x9a5bc9));ball(g,-.02,2.83,-.45,.11,.1,.08,mat(0xf5a5d7));for(let side of [-1,1]){ball(g,side*.29,2.62,.06,.12,.19,.11,hair);ball(g,side*.23,.12,.15,.23,.12,.34,mat(0xf4f4f4));}return g}
+
+/* REMODELAGEM 3D — detalhes de personagens e arquitetura mantendo os visuais originais */
+function addHeroFinish(){
+ // Laurinho: mantém cabelo castanho, uniforme azul/vermelho/amarelo, capa e relógio.
+ const gold=mat(0xffd65b),navy=mat(0x17345d),cyan=mat(0x5ceaff),redTrim=mat(0xc92f3d);
+ for(const side of [-1,1]){
+  let shoulder=addMesh(hero,new THREE.SphereGeometry(.25,14,10),mat(0x1673c5),side*.49,1.58,0);shoulder.scale.set(1.18,.72,1.08);
+  let cuff=addMesh(hero,new THREE.TorusGeometry(.145,.045,8,16),gold,side*.2,.79,.17);cuff.rotation.x=Math.PI/2;
+  box(hero,side*.27,.13,.12,.48,.13,.61,navy);
+  box(hero,side*.27,.16,.43,.32,.045,.055,cyan);
+ }
+ box(hero,0,.78,.3,.78,.12,.08,gold);
+ box(hero,0,1.72,.31,.42,.09,.07,gold);
+ const crest=addMesh(hero,new THREE.OctahedronGeometry(.12,0),gold,0,1.28,.42);crest.rotation.z=Math.PI/4;
+ // Costuras e acabamento da capa sem alterar seu formato.
+ const capeEdge=addMesh(hero,new THREE.PlaneGeometry(.055,1.65),redTrim,-.52,1.08,-.375);capeEdge.rotation.x=.08;
+ const capeEdge2=addMesh(hero,new THREE.PlaneGeometry(.055,1.65),redTrim,.52,1.08,-.375);capeEdge2.rotation.x=.08;
+ // Lari: preserva coque, laço, blusa branca e saia roxa.
+ const purpleTrim=mat(0xb68be9),pink=mat(0xf39bd0),silver=mat(0xe9f4fa);
+ box(lari,0,1.73,.305,.58,.075,.055,purpleTrim);
+ box(lari,0,.96,.34,.68,.09,.06,mat(0xffd45c));
+ for(const side of [-1,1]){
+  let cuff=addMesh(lari,new THREE.TorusGeometry(.13,.035,8,16),pink,side*.18,.75,.17);cuff.rotation.x=Math.PI/2;
+  box(lari,side*.23,.17,.15,.39,.12,.48,silver);
+  box(lari,side*.23,.19,.39,.28,.045,.05,purpleTrim);
+  let pleat=box(lari,side*.48,.63,.015,.045,.36,.46,purpleTrim);pleat.rotation.z=side*.18;
+ }
+ const belt=addMesh(lari,new THREE.TorusGeometry(.38,.045,8,24),gold,0,.93,0);belt.rotation.x=Math.PI/2;
+ const bowGem=addMesh(lari,new THREE.OctahedronGeometry(.1,0),pink,.12,2.83,-.48);bowGem.rotation.z=.4;
+}
+
+addHeroFinish();
 const hero=makeHero();hero.position.set(0,0,0);scene.add(hero);const lari=makeLari();lari.position.set(-4,0,0);scene.add(lari);lari.visible=false;let activePlayer=hero;let currentCharacter='laurinho';
 const outfitPalettes=[{name:'Clássico',color:0x176be0,accent:0xe83d45},{name:'Verde Herói',color:0x20a66b,accent:0xffd34f},{name:'Roxo Estelar',color:0x8054c7,accent:0x5de4f2},{name:'Vermelho Turbo',color:0xd83c43,accent:0xffd34f},{name:'Azul Noturno',color:0x243d68,accent:0x65dfff},{name:'Rosa Brilhante',color:0xe65c9a,accent:0xffd34f}];
 function addWardrobeLayers(character,isLari){const top=box(character,0,1.25,.012,isLari?1.015:1.035,1.0,.605,mat(outfitPalettes[0].color));const accent=box(character,0,1.28,.326,.32,.34,.055,mat(outfitPalettes[0].accent));let lower=null;if(isLari)lower=addMesh(character,new THREE.CylinderGeometry(.46,.7,.59,12),mat(outfitPalettes[0].color),0,.68,0);return {top,accent,lower};}
@@ -516,7 +548,8 @@ const wardrobeLayers={laurinho:addWardrobeLayers(hero,false),lari:addWardrobeLay
 wardrobeLayers.lari.top.visible=false;wardrobeLayers.lari.accent.visible=false;wardrobeLayers.lari.lower.visible=false;
 function applyOutfit(who,index){const p=outfitPalettes[index%outfitPalettes.length],layer=wardrobeLayers[who];layer.top.material.color.setHex(p.color);layer.accent.material.color.setHex(p.accent);if(layer.lower)layer.lower.material.color.setHex(p.color);layer.top.visible=true;layer.accent.visible=true;if(layer.lower)layer.lower.visible=true;shopOutfitIndex[who]=index;}
 // Lab destination is an additional building landmark beside the uploaded city, with an enterable interior.
-const labMarker=new THREE.Group();labMarker.position.set(16,0,16);labMarker.rotation.y=Math.PI;scene.add(labMarker);addCollider(16,16,8.8,7.8,6.2);box(labMarker,0,3,0,8,6,7,mat(0x9bcbd5));box(labMarker,0,6.15,0,8.4,.3,7.4,mat(0x315a7d));box(labMarker,0,1.3,3.55,1.8,2.6,.15,mat(0x553b2b));box(labMarker,0,5,3.65,4,.55,.2,mat(0x16486b));box(labMarker,0,.12,4.25,3.2,.24,1.8,mat(0xc9d5d8));box(labMarker,0,.08,5.45,4,.16,.9,mat(0xd8d5c8));
+const premiumArchitecture=[];
+const labMarker=new THREE.Group();labMarker.position.set(16,0,16);labMarker.rotation.y=Math.PI;scene.add(labMarker);premiumArchitecture.push({g:labMarker,w:8,d:7,accent:0x65dff0});addCollider(16,16,8.8,7.8,6.2);box(labMarker,0,3,0,8,6,7,mat(0x9bcbd5));box(labMarker,0,6.15,0,8.4,.3,7.4,mat(0x315a7d));box(labMarker,0,1.3,3.55,1.8,2.6,.15,mat(0x553b2b));box(labMarker,0,5,3.65,4,.55,.2,mat(0x16486b));box(labMarker,0,.12,4.25,3.2,.24,1.8,mat(0xc9d5d8));box(labMarker,0,.08,5.45,4,.16,.9,mat(0xd8d5c8));
 const inside=new THREE.Group();scene.add(inside);inside.visible=false;box(inside,0,-.1,0,15,.2,13,textured(0xffffff,texTile));box(inside,0,3.5,-6.4,15,7,.2,mat(0xeaf1ee));box(inside,-7.4,3.5,0,.2,7,13,mat(0xeaf1ee));box(inside,7.4,3.5,0,.2,7,13,mat(0xeaf1ee));box(inside,0,1,-4.9,5.8,.25,1.25,mat(0x607b8c));for(let i=0;i<5;i++){let m=mat([0x64e4d0,0xf6c653,0x9d91ff,0xf58ab3,0x69b4f2][i]);addMesh(inside,new THREE.CylinderGeometry(.16,.16,1.1,18),m,-2+i,1.7,-4.9)}box(inside,-5.6,1.15,-.8,1.25,.25,2.2,mat(0x5d7886));box(inside,5.6,1.15,-.8,1.25,.25,2.2,mat(0x5d7886));
 function bike(x,z,color){let g=new THREE.Group();g.position.set(x,0,z);inside.add(g);let rubber=mat(0x20252a),metal=mat(0xb8c9d0),paint=mat(color);for(let xx of [-.8,.8]){let w=addMesh(g,new THREE.TorusGeometry(.43,.06,10,24),rubber,xx,.46,0);w.rotation.y=Math.PI/2}bone(g,new THREE.Vector3(-.8,.46,0),new THREE.Vector3(-.15,.95,0),.06,paint);bone(g,new THREE.Vector3(-.15,.95,0),new THREE.Vector3(.8,.46,0),.06,paint);bone(g,new THREE.Vector3(.8,.46,0),new THREE.Vector3(.15,.95,0),.06,paint);bone(g,new THREE.Vector3(.15,.95,0),new THREE.Vector3(-.15,.95,0),.06,paint);bone(g,new THREE.Vector3(-.15,.95,0),new THREE.Vector3(-.15,1.22,0),.05,metal);box(g,-.15,1.28,0,.5,.08,.2,mat(0x333333));bone(g,new THREE.Vector3(.8,.46,0),new THREE.Vector3(.8,1.25,0),.05,metal);bone(g,new THREE.Vector3(.55,1.25,0),new THREE.Vector3(1.05,1.25,0),.05,metal)}
 // Detalhes extras do laboratório: iluminação, painéis de controle e armários.
@@ -536,7 +569,7 @@ box(inside,0,1.05,4.9,4.8,.22,1.05,textured(0xffffff,texWood));for(let x of [-1.
 for(let z of [-2.8,-1.6]){box(inside,-6.6,1.2,z,.35,2.2,.5,mat(0x526c7d));for(let j=0;j<3;j++)box(inside,-6.35,0.55+j*.6,z,.12,.08,.42,mat(0xffd45d));}
 
 // Novo espaço explorável: Centro de Treinamento, com missão própria.
-const trainingMarker=new THREE.Group();trainingMarker.position.set(-16,0,16);trainingMarker.rotation.y=Math.PI;scene.add(trainingMarker);addCollider(-16,16,8.8,7.8,5.8);
+const trainingMarker=new THREE.Group();trainingMarker.position.set(-16,0,16);trainingMarker.rotation.y=Math.PI;scene.add(trainingMarker);premiumArchitecture.push({g:trainingMarker,w:8,d:7,accent:0xffd36b});addCollider(-16,16,8.8,7.8,5.8);
 box(trainingMarker,0,2.7,0,8,5.4,7,mat(0xd6b58a));box(trainingMarker,0,5.5,0,8.4,.3,7.4,mat(0x344d68));
 box(trainingMarker,0,1.25,3.55,1.8,2.5,.15,mat(0x344d68));box(trainingMarker,0,4.6,3.65,4,.5,.2,mat(0xf2c85b));
 box(trainingMarker,0,.12,4.3,3.2,.24,1.8,mat(0xc9d5d8));
@@ -567,7 +600,7 @@ const venues=[
 ];
 const venueRooms={};
 for(const v of venues){
- const b=new THREE.Group();b.position.set(v.x,0,v.z);b.rotation.y=Math.PI;scene.add(b);
+ const b=new THREE.Group();b.position.set(v.x,0,v.z);b.rotation.y=Math.PI;scene.add(b);premiumArchitecture.push({g:b,w:9,d:8,accent:v.color});
  box(b,0,3,0,9,6,8,textured(v.color,texStucco));box(b,0,6.12,0,9.4,.28,8.4,mat(0x354b60));
  box(b,0,1.15,4.08,2.1,2.2,.16,mat(0x23394d));box(b,0,1.15,4.18,1.35,1.95,.05,mat(0x83d8e8,.25));
  box(b,0,5,4.18,6,.65,.22,mat(0x24394e));
@@ -1029,6 +1062,30 @@ const antiLabel=spriteLabel('ANTI-LAURINHO',0,6.1,-20);antiVillain.add(antiLabel
 function spriteLabel(text,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=100;let q=c.getContext('2d');q.font='bold 48px Arial';q.fillStyle='white';q.textAlign='center';q.fillText(text,256,65);let t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));sp.position.set(x,y,z);sp.scale.set(5,1,1);scene.add(sp);return sp}spriteLabel('FRANGOLINA',-18,6.5,-14);
 // Moradores da cidade: personagens leves com ciclos de caminhada, corrida e susto.
 const npcClothes=[0x35a7d8,0xf08b55,0x62ad78,0x986bd0,0xe4bd48,0xe16b91,0x4e789e,0x9b775d];
+
+function finishCityArchitecture(){
+ const trimMat=mat(0xe9dfc9),darkTrim=mat(0x344b62),glassMat=new THREE.MeshStandardMaterial({color:0x9deaff,roughness:.2,metalness:.12,transparent:true,opacity:.2});
+ for(const item of premiumArchitecture){
+  const g=item.g,w=item.w,d=item.d,accent=mat(item.accent);
+  // Moldura de topo, pilares frontais e detalhes de base, sempre dentro da pegada do prédio.
+  box(g,0,6.18,d*.5+.08,w+.22,.18,.22,trimMat);
+  box(g,-w*.48,2.95,d*.5+.09,.18,5.8,.2,darkTrim);
+  box(g,w*.48,2.95,d*.5+.09,.18,5.8,.2,darkTrim);
+  box(g,0,.28,d*.5+.11,w*.94,.18,.2,accent);
+  for(const side of [-1,1]){
+   box(g,side*w*.31,4.15,d*.5+.12,.12,1.45,.09,trimMat);
+   box(g,side*w*.31,4.15,d*.5+.18,.055,1.28,.045,glassMat);
+   const lamp=addMesh(g,new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xffe7a1}),side*w*.42,5.45,d*.5+.2);
+   lamp.userData.facadeLight=true;
+  }
+  // Friso horizontal dá unidade visual e destaca a fachada da rua.
+  box(g,0,4.55,d*.5+.13,w*.82,.075,.1,accent);
+  // Elementos de telhado com volume discreto, sem cobrir letreiros ou entradas.
+  box(g,0,6.32,-d*.18,w*.78,.12,.35,darkTrim);
+ }
+}
+finishCityArchitecture();
+
 const npcs=[];
 function makeNPC(index,x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -1042,6 +1099,12 @@ function makeNPC(index,x,z){
  ball(g,-.13,1.86,.29,.07,.09,.035,white);ball(g,.13,1.86,.29,.07,.09,.035,white);
  ball(g,-.13,1.86,.32,.035,.055,.02,mat(0x292929));ball(g,.13,1.86,.32,.035,.055,.02,mat(0x292929));
  box(g,0,1.18,0,.68,.78,.4,shirt);
+ // Gola, barra da roupa, nariz e sorriso: silhuetas simples e legíveis em celular.
+ box(g,0,1.54,.218,.28,.12,.045,mat(0xf4ead8));
+ box(g,0,.82,.215,.52,.055,.045,mat(index%2?0xf1c95d:0x9ce5ef));
+ ball(g,0,1.79,.355,.045,.045,.035,skinNpc);
+ box(g,0,1.68,.355,.11,.025,.025,mat(0x9b5550));
+ for(const side of [-1,1]){box(g,side*.18,.17,.12,.25,.12,.36,mat(0x26374a));box(g,side*.18,.19,.29,.18,.035,.045,mat(0xd6e8ee));}
  const legs=[],arms=[];
  for(const side of [-1,1]){
   const leg=new THREE.Group();leg.position.set(side*.18,.82,0);g.add(leg);bone(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.58,0),.115,pants);box(leg,0,-.63,.09,.22,.13,.34,mat(0x303746));legs.push(leg);
