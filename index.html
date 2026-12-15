@@ -283,6 +283,44 @@ for(const v of venues){
  box(b,0,1.15,4.08,2.1,2.2,.16,mat(0x23394d));box(b,0,1.15,4.18,1.35,1.95,.05,mat(0x83d8e8,.25));
  box(b,0,5,4.18,6,.65,.22,mat(0x24394e));
  let cv=document.createElement('canvas');cv.width=512;cv.height=110;let cx=cv.getContext('2d');cx.fillStyle='#24394e';cx.fillRect(0,0,512,110);cx.fillStyle='#ffe18a';cx.font='bold 55px Arial';cx.textAlign='center';cx.fillText(v.kind==='clothing'?'RAQUEL':v.sign,256,72);if(v.kind==='clothing'){cx.font='bold 20px Arial';cx.fillText('CONFECÇÕES E CALÇADOS',256,98);}let signTex=new THREE.CanvasTexture(cv);box(b,0,5,4.31,5.7,.55,.05,new THREE.MeshBasicMaterial({map:signTex}));
+ // Fachada especial da Raquel: vitrine verde, molduras, toldo e expositores visíveis da rua.
+ if(v.kind==='clothing'){
+  const green=mat(0x08784f),deep=mat(0x07583f),cream=mat(0xfff1d5),glass= new THREE.MeshStandardMaterial({color:0x9de4e8,roughness:.18,metalness:.12,transparent:true,opacity:.48});
+  box(b,0,3.05,4.075,8.85,3.45,.18,green);
+  box(b,0,4.18,4.19,7.35,.22,.16,cream);
+  box(b,0,3.86,4.2,7.65,.18,.2,deep);
+  // Vitrines laterais amplas; a porta central permanece livre.
+  for(const x of [-2.55,2.55]){
+   box(b,x,2.05,4.205,2.25,2.55,.12,deep);
+   box(b,x,2.05,4.285,2.03,2.32,.045,glass);
+   box(b,x,2.05,4.32,.075,2.42,.045,cream);
+   box(b,x,2.05,4.32,2.12,.075,.045,cream);
+   box(b,x,3.27,4.32,2.18,.10,.08,cream);
+   // Cabideiros e peças coloridas visíveis através do vidro.
+   box(b,x,2.85,4.36,1.55,.07,.07,mat(0xe7d5a9));
+   for(let j=0;j<3;j++){
+    const garment=box(b,x-.55+j*.55,2.13,4.37,.38,.95,.08,mat([0xe65d83,0x4e8fd4,0xf1c94e][j]));
+    box(b,x-.55+j*.55,2.67,4.37,.42,.07,.1,cream);
+   }
+  }
+  // Toldo listrado e marquise sobre a entrada.
+  box(b,0,3.62,4.62,8.65,.18,1.05,deep);
+  for(let j=0;j<9;j++)box(b,-3.82+j*.955,3.51,4.64,.47,.24,1.08,mat(j%2?0xfff2d8:0x20a66a));
+  box(b,0,3.34,5.13,8.65,.12,.14,cream);
+  // Moldura destacada da porta e puxadores.
+  for(const x of [-1.18,1.18])box(b,x,1.18,4.32,.13,2.42,.2,cream);
+  box(b,0,2.42,4.32,2.42,.14,.2,cream);
+  box(b,.82,1.2,4.42,.055,.55,.055,mat(0xffd45f));
+  // Vasos verdes nas duas extremidades da fachada.
+  for(const x of [-3.95,3.95]){
+   box(b,x,.42,4.55,.72,.75,.72,mat(0xb8754d));
+   ball(b,x,.98,4.55,.48,.62,.48,mat(0x319451));
+   ball(b,x-.22,1.12,4.72,.28,.34,.28,mat(0x4caf68));
+  }
+  // Placa dourada com ícone de cabide acima do letreiro principal.
+  box(b,0,5.72,4.29,.62,.42,.12,mat(0xffd45f));
+  box(b,0,5.78,4.37,.28,.06,.035,deep);
+ }
  addCollider(v.x,v.z,9.7,8.7,6.2);
  let room=new THREE.Group();scene.add(room);room.visible=false;venueRooms[v.id]=room;
  let floorColor=v.kind==='hospital'?'#dce9ec':v.kind==='cafe'?'#9b7556':v.kind==='clothing'?'#e8e4dc':'#b7c9a4';
