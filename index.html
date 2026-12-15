@@ -86,7 +86,7 @@ document.getElementById('start')?.addEventListener('click',function(){
   if(sub)sub.textContent='CARREGANDO A CIDADE E OS HERÓIS...';
   setTimeout(()=>{if(!window.gameInitialized){showGameError(window.gameBootError||'O jogo demorou para iniciar. Verifique a conexão e tente novamente.');}},10000);
 });
-window.chooseGameMode=function(mode){window.gameMode=mode;const panel=document.getElementById('modeChoice');if(panel)panel.style.display='none';const task=document.getElementById('campaignTask'),mission=document.getElementById('mission');if(mode==='missions'){if(task)task.style.display='block';if(mission)mission.textContent='Siga as instruções da missão atual.';}else{if(task)task.style.display='none';if(mission)mission.textContent='MODO EXPLORAÇÃO — conheça a cidade livremente!';}if(window.applyGameMode)window.applyGameMode(mode);if(window.gameInitialized)showGameCutscene('city');};
+window.chooseGameMode=function(mode){window.gameMode=mode;const panel=document.getElementById('modeChoice');if(panel)panel.style.display='none';const task=document.getElementById('campaignTask'),mission=document.getElementById('mission');if(mode==='missions'){if(task)task.style.display='block';if(mission)mission.textContent='Siga as instruções da missão atual.';}else{if(task)task.style.display='none';if(mission)mission.textContent='MODO EXPLORAÇÃO — conheça a cidade livremente!';}if(window.applyGameMode)window.applyGameMode(mode);if(window.gameInitialized&&typeof window.showGameCutscene==='function')window.showGameCutscene('city');};
 document.getElementById('modeMissions')?.addEventListener('click',()=>window.chooseGameMode('missions'));
 document.getElementById('modeExplore')?.addEventListener('click',()=>window.chooseGameMode('explore'));
 </script>
@@ -603,6 +603,7 @@ function startVictoryDialogue(){
 }
 
 function showGameCutscene(kind,done){
+ window.showGameCutscene=showGameCutscene;
  const isAnti=kind==='anti',old=document.getElementById('gameCutscene');if(old)old.remove();
  const panel=document.createElement('div');panel.id='gameCutscene';panel.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:22px;background:linear-gradient(180deg,#07142622 15%,#071426bb 100%);font-family:Arial,sans-serif;color:white';
  const card=document.createElement('div');card.style.cssText='width:min(760px,100%);padding:18px 22px;border:1px solid '+(isAnti?'#bd83ff':'#75d9ff')+';border-radius:18px;background:linear-gradient(135deg,#0b2038ed,#172b49ed);box-shadow:0 0 35px #8a35ff66';
