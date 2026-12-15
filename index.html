@@ -286,7 +286,8 @@ for(const v of venues){
  // Fachada especial da Raquel: vitrine verde, molduras, toldo e expositores visíveis da rua.
  if(v.kind==='clothing'){
   const green=mat(0x08784f),deep=mat(0x07583f),cream=mat(0xfff1d5),glass= new THREE.MeshStandardMaterial({color:0x9de4e8,roughness:.18,metalness:.12,transparent:true,opacity:.48});
-  box(b,0,3.05,4.075,8.85,3.45,.18,green);
+  for(const px of [-4.28,4.28])box(b,px,2.95,4.18,.24,3.35,.22,green);
+  box(b,0,4.58,4.18,8.55,.24,.22,green);
   box(b,0,4.18,4.19,7.35,.22,.16,cream);
   box(b,0,3.86,4.2,7.65,.18,.2,deep);
   // Vitrines laterais amplas; a porta central permanece livre.
