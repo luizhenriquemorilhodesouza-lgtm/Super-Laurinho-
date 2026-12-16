@@ -503,7 +503,7 @@ function makeLari(){let g=new THREE.Group();g.userData.parts={legs:[],arms:[]};
 ball(g,0,2.12,0,.55,.65,.47,skin);ball(g,0,2.57,-.045,.61,.38,.53,hair);ball(g,0,2.82,-.28,.27,.27,.27,hair);ball(g,.23,2.76,-.31,.22,.22,.22,hair);ball(g,-.28,2.48,.31,.22,.19,.16,hair);
 for(let x of [-.22,.22]){ball(g,x,2.19,.405,.145,.18,.075,white);ball(g,x,2.19,.475,.078,.115,.04,mat(0x55321f));ball(g,x-.025,2.24,.51,.028,.04,.018,white)}
 ball(g,0,1.98,.47,.075,.06,.045,skin);ball(g,0,1.82,.45,.15,.035,.025,mat(0xa94f56));
- for(const side of [-1,1]){ball(g,side*.535,2.12,.01,.095,.14,.095,skin);let brow=box(g,side*.22,2.38,.45,.18,.04,.04,hair);brow.rotation.z=side*.1;addMesh(g,new THREE.SphereGeometry(.065,10,8),mat(0xffd45c),side*.57,1.98,.045);}
+ for(const side of [-1,1]){ball(g,side*.535,2.12,.01,.095,.14,.095,skin);let brow=box(g,side*.22,2.38,.45,.18,.04,.04,hair);brow.rotation.z=side*.1;}
 // Blusa branca com gola, detalhes roxos e emblema
 box(g,0,1.25,0,.98,.94,.58,white);box(g,0,1.72,.02,.42,.16,.61,mat(0xd9e4eb));box(g,0,1.28,.315,.28,.3,.045,mat(0x7651b8));ball(g,0,1.29,.36,.09,.09,.035,mat(0xffd65c));
 // Saia roxa em camadas e pregas
@@ -543,7 +543,49 @@ function addHeroFinish(){
  const bowGem=addMesh(lari,new THREE.OctahedronGeometry(.1,0),pink,.12,2.83,-.48);bowGem.rotation.z=.4;
 }
 
-const hero=makeHero();hero.position.set(0,0,0);scene.add(hero);const lari=makeLari();lari.position.set(-4,0,0);scene.add(lari);addHeroFinish();lari.visible=false;let activePlayer=hero;let currentCharacter='laurinho';
+function addCharacterRemodel(){
+ // Laurinho: cabelo em mechas volumétricas, olhos com íris e uniforme com painéis.
+ const hairHi=mat(0x865333,.78),hairShade=mat(0x4b2a1d,.9),blueLight=mat(0x43b6f2,.42),blueDark=mat(0x124d91,.62),goldMetal=new THREE.MeshStandardMaterial({color:0xffd15a,metalness:.58,roughness:.32}),redFabric=mat(0xb92332,.82),whiteSoft=mat(0xf7f4ec,.88),skinWarm=mat(0xffc7a5,.88);
+ // Sobreposição de mechas com volume e leitura de cabelo esculpido.
+ for(const [x,y,z,sx,sy,sz,rz] of [[-.43,2.69,.20,.19,.24,.24,-.3],[-.23,2.83,.25,.2,.25,.23,-.12],[.02,2.86,.24,.2,.23,.22,.08],[.27,2.78,.19,.2,.23,.23,.25],[.43,2.67,.13,.16,.22,.2,.4]]){
+  const lock=ball(hero,x,y,z,sx,sy,sz,hairHi);lock.rotation.z=rz;
+ }
+ for(const side of [-1,1]){
+  // Olhos com íris castanhas, brilho e pálpebra superior.
+  ball(hero,side*.22,2.2,.568,.052,.083,.024,mat(0x70401f,.45));
+  ball(hero,side*.205,2.235,.59,.018,.025,.012,whiteSoft);
+  // Ombreiras e painéis laterais do uniforme.
+  let panel=box(hero,side*.405,1.28,.302,.105,.62,.035,blueDark);panel.rotation.z=side*.08;
+  let seam=box(hero,side*.32,.98,.323,.035,.25,.018,blueLight);
+  // Luvas com punho e costura.
+  let cuff=addMesh(hero,new THREE.TorusGeometry(.145,.035,8,16),goldMetal,side*.2,.79,.17);cuff.rotation.x=Math.PI/2;
+ }
+ // Emblema tridimensional de herói no peito e fivela metálica.
+ const crestOuter=addMesh(hero,new THREE.OctahedronGeometry(.19,1),goldMetal,0,1.3,.405);crestOuter.scale.set(1,.9,.42);
+ const crestInner=addMesh(hero,new THREE.OctahedronGeometry(.105,0),mat(0xe63c42,.48),0,1.3,.49);crestInner.scale.z=.5;
+ box(hero,0,.91,.322,.72,.075,.035,goldMetal);
+ // Lari: mechas laterais, olhos mais definidos, gola, costuras e saia em camadas.
+ const lariHair=mat(0x5a382c,.82),purpleLight=mat(0xb49adf,.68),purpleDark=mat(0x56368e,.78),pinkSoft=mat(0xf2a5cf,.68),silverSoft=mat(0xd8e4ed,.48);
+ for(const side of [-1,1]){
+  const lock=ball(lari,side*.43,2.49,.12,.16,.29,.18,side===1?hair:lariHair);lock.rotation.z=side*.22;
+  ball(lari,side*.22,2.19,.548,.05,.08,.025,mat(0x76513a,.45));
+  ball(lari,side*.205,2.225,.568,.018,.024,.012,whiteSoft);
+  // Ombros, punhos e acabamento da blusa branca.
+  let shoulder=ball(lari,side*.49,1.56,.005,.2,.22,.23,whiteSoft);shoulder.scale.set(1.05,.9,1);
+  let cuff=addMesh(lari,new THREE.TorusGeometry(.145,.035,8,16),pinkSoft,side*.18,.75,.17);cuff.rotation.x=Math.PI/2;
+  box(lari,side*.34,1.24,.302,.075,.55,.035,silverSoft);
+  // Pregas com alternância de tons para dar volume à saia.
+  let pleat=box(lari,side*.49,.66,.12,.045,.38,.07,purpleLight);pleat.rotation.z=side*.12;
+ }
+ // Gola roxa fina e broche central, mantendo blusa branca e saia roxa.
+ const collar=addMesh(lari,new THREE.TorusGeometry(.29,.035,8,24),purpleLight,0,1.7,0);collar.rotation.x=Math.PI/2;
+ const brooch=addMesh(lari,new THREE.OctahedronGeometry(.105,1),goldMetal,0,1.3,.405);
+ const broochCore=addMesh(lari,new THREE.SphereGeometry(.055,12,10),pinkSoft,0,1.3,.455);
+ // Barra dupla e faixa de cintura para dar leitura de tecido e acabamento.
+ addMesh(lari,new THREE.CylinderGeometry(.69,.705,.045,20),purpleDark,0,.39,0);
+ addMesh(lari,new THREE.CylinderGeometry(.445,.455,.055,20),pinkSoft,0,.97,0);
+}
+const hero=makeHero();hero.position.set(0,0,0);scene.add(hero);const lari=makeLari();lari.position.set(-4,0,0);scene.add(lari);addHeroFinish();addCharacterRemodel();lari.visible=false;let activePlayer=hero;let currentCharacter='laurinho';
 const outfitPalettes=[{name:'Clássico',color:0x176be0,accent:0xe83d45},{name:'Verde Herói',color:0x20a66b,accent:0xffd34f},{name:'Roxo Estelar',color:0x8054c7,accent:0x5de4f2},{name:'Vermelho Turbo',color:0xd83c43,accent:0xffd34f},{name:'Azul Noturno',color:0x243d68,accent:0x65dfff},{name:'Rosa Brilhante',color:0xe65c9a,accent:0xffd34f}];
 function addWardrobeLayers(character,isLari){const top=box(character,0,1.25,.012,isLari?1.015:1.035,1.0,.605,mat(outfitPalettes[0].color));const accent=box(character,0,1.28,.326,.32,.34,.055,mat(outfitPalettes[0].accent));let lower=null;if(isLari)lower=addMesh(character,new THREE.CylinderGeometry(.46,.7,.59,12),mat(outfitPalettes[0].color),0,.68,0);return {top,accent,lower};}
 const wardrobeLayers={laurinho:addWardrobeLayers(hero,false),lari:addWardrobeLayers(lari,true)};
