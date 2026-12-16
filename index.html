@@ -1424,7 +1424,7 @@ function updateNPCs(t,dt){
    arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,raised,9,dt);
    arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,u.scared?(k===0?-.65:.65):0,9,dt);
   }
-  n.position.y=Math.abs(step)*(u.scared?.08:.035);
+  n.position.y=Math.abs(step)*(u.scared?.11:.045);n.rotation.z=THREE.MathUtils.damp(n.rotation.z,u.scared?(u.runDir.x>0?-.09:.09):Math.sin(cycle*.5)*.018,7,dt);n.scale.y=1+Math.abs(step)*(u.scared?.025:.012);
  }
 }
 
@@ -1687,7 +1687,7 @@ function updateSoccer(dt){
  ballMesh.rotation.x+=ballVelocity.z*dt;ballMesh.rotation.z-=ballVelocity.x*dt;
 }
 
-let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0;
+let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0,jumpLandPulse=0;
 function animate(now=0){requestAnimationFrame(animate);if(isMobile&&now-lastFrame<(winterMode?42:22))return;lastFrame=now;frameNo++;let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
 {let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
 inStream=isPlayerInStream(activePlayer.position.x,activePlayer.position.z);if(isSitting){f=0;s=0;len=0;activePlayer.userData.vx=0;activePlayer.userData.vz=0;}if(winterCutscene){f=0;s=0;len=0;activePlayer.userData.vx=0;activePlayer.userData.vz=0;}let moving=len>.08,top=(fast?9.8:5.2)*(inStream?.62:1),accel=moving?top:0;// Correção do eixo lateral: a câmera fica atrás do herói olhando para +Z, então a direita da tela corresponde a -X no mundo.
@@ -1696,7 +1696,7 @@ inStream=isPlayerInStream(activePlayer.position.x,activePlayer.position.z);if(is
 activePlayer.userData.vx=THREE.MathUtils.damp(activePlayer.userData.vx||0,(-Math.sin(camYaw)*f+Math.cos(camYaw)*s)*accel, moving?5.5:9,dt);activePlayer.userData.vz=THREE.MathUtils.damp(activePlayer.userData.vz||0,(-Math.cos(camYaw)*f-Math.sin(camYaw)*s)*accel,moving?5.5:9,dt);
 let nx=THREE.MathUtils.clamp(activePlayer.position.x+activePlayer.userData.vx*dt,-118,118),nz=THREE.MathUtils.clamp(activePlayer.position.z+activePlayer.userData.vz*dt,-118,118);
 if(!collides(nx,activePlayer.position.z))activePlayer.position.x=nx;else activePlayer.userData.vx=0;if(!collides(activePlayer.position.x,nz))activePlayer.position.z=nz;else activePlayer.userData.vz=0;
-if(flying){let climb=(keys[' ']||activePlayer.userData.lift)?6:0;verticalV=THREE.MathUtils.damp(verticalV,climb,5,dt);activePlayer.userData.lift=0;vertical=THREE.MathUtils.clamp(vertical+verticalV*dt,0,13)}else if(activePlayer.userData.jump){verticalV=7;activePlayer.userData.jump=0}else{verticalV-=22*dt;vertical=Math.max(0,vertical+verticalV*dt);if(vertical===0)verticalV=0}
+const wasAirborne=vertical>.08;if(flying){let climb=(keys[' ']||activePlayer.userData.lift)?6:0;verticalV=THREE.MathUtils.damp(verticalV,climb,5,dt);activePlayer.userData.lift=0;vertical=THREE.MathUtils.clamp(vertical+verticalV*dt,0,13)}else if(activePlayer.userData.jump){verticalV=7;activePlayer.userData.jump=0}else{verticalV-=22*dt;vertical=Math.max(0,vertical+verticalV*dt);if(vertical===0)verticalV=0}if(wasAirborne&&vertical===0)jumpLandPulse=1;
 activePlayer.position.y=vertical;if(inStream&&!flying&&!isSitting){activePlayer.position.y=.36+Math.sin(t*4.5)*.045;vertical=activePlayer.position.y;verticalV=0;}
 if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].rotation.x=-1.12;activePlayer.userData.parts.legs[1].rotation.x=-1.12;activePlayer.userData.parts.arms[0].rotation.x=-.22;activePlayer.userData.parts.arms[1].rotation.x=-.22;}
 const moveSpeed=Math.hypot(activePlayer.userData.vx||0,activePlayer.userData.vz||0);
