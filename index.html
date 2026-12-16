@@ -276,16 +276,17 @@ window.campaignDone={};
 try{localStorage.removeItem('superLaurinhoCampaignV5');localStorage.removeItem('superLaurinhoCampaignV5Extra');}catch(e){}
 const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcff2);scene.fog=new THREE.Fog(0xc2deed,145,275);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcff2);scene.fog=new THREE.Fog(0xc8e1ed,165,290);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
-const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const gfx=window.gameSettings||{quality:'medium',sensitivity:1};const gfxScale={low:isMobile?.62:.8,medium:isMobile?.9:1,high:isMobile?1.08:1.3,ultra:isMobile?1.18:1.55};const renderer=new THREE.WebGLRenderer({antialias:!isMobile&&gfx.quality!=='low',powerPreference:'high-performance',alpha:false,stencil:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.05:(gfxScale[gfx.quality]||gfxScale.medium)));const cinematicShadows=gfx.quality==='ultra'||(gfx.quality==='high'&&!isMobile);renderer.shadowMap.enabled=cinematicShadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=gfx.quality==='low'?1.08:(gfx.quality==='high'||gfx.quality==='ultra'?1.2:1.16);renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
+const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const gfx=window.gameSettings||{quality:'medium',sensitivity:1};const gfxScale={low:isMobile?.62:.8,medium:isMobile?.9:1,high:isMobile?1.08:1.3,ultra:isMobile?1.18:1.55};const renderer=new THREE.WebGLRenderer({antialias:!isMobile&&gfx.quality!=='low',powerPreference:'high-performance',alpha:false,stencil:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.05:(gfxScale[gfx.quality]||gfxScale.medium)));const cinematicShadows=gfx.quality==='ultra'||(gfx.quality==='high'&&!isMobile);renderer.shadowMap.enabled=cinematicShadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=gfx.quality==='low'?1.08:(gfx.quality==='high'||gfx.quality==='ultra'?1.18:1.14);renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
 const worldHemi=new THREE.HemisphereLight(0xeaf6ff,0x536b4d,2.15);scene.add(worldHemi);let sun=new THREE.DirectionalLight(0xffe3bd,3.05);sun.position.set(-35,60,25);sun.castShadow=cinematicShadows;if(cinematicShadows){sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.camera.near=1;sun.shadow.camera.far=220;sun.shadow.bias=-0.0003;sun.shadow.normalBias=.025;}scene.add(sun);const worldAmbient=new THREE.AmbientLight(0xc6e5ff,.32);scene.add(worldAmbient);const skyFill=new THREE.DirectionalLight(0x83c9ff,.72);skyFill.position.set(38,24,-42);scene.add(skyFill);const warmRim=new THREE.DirectionalLight(0xffc879,.42);warmRim.position.set(-18,16,-55);scene.add(warmRim);
 const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Texturas procedurais leves: madeira, pedra, piso e reboco, criadas localmente.
 function surfaceTexture(base,accent,kind='stone'){let c=document.createElement('canvas');c.width=c.height=512;let q=c.getContext('2d');q.fillStyle=base;q.fillRect(0,0,512,512);if(kind==='tile'||kind==='stone'){q.strokeStyle=accent;q.lineWidth=3;for(let y=0;y<=512;y+=64){q.beginPath();q.moveTo(0,y);q.lineTo(512,y);q.stroke()}for(let x=0;x<=512;x+=64){q.beginPath();q.moveTo(x,0);q.lineTo(x,512);q.stroke()}}else if(kind==='wood'){q.strokeStyle=accent;q.lineWidth=2;for(let y=24;y<512;y+=56){q.beginPath();q.moveTo(0,y);q.bezierCurveTo(140,y-10,300,y+12,512,y-4);q.stroke()}for(let x of [128,360]){q.beginPath();q.moveTo(x,0);q.lineTo(x,512);q.stroke()}}else{q.fillStyle=accent;for(let i=0;i<420;i++){let x=(i*73)%512,y=(i*137)%512;q.globalAlpha=.12;q.fillRect(x,y,3+(i%5),3+(i%4))}q.globalAlpha=1}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(isMobile?6:12,renderer.capabilities.getMaxAnisotropy());return t}
 const texStucco=surfaceTexture('#d8c5a8','#8d7967','stucco');
-function makeAsphaltTexture(){const c=document.createElement('canvas');c.width=c.height=512;const q=c.getContext('2d');q.fillStyle='#343a40';q.fillRect(0,0,512,512);let seed=47;for(let i=0;i<14500;i++){seed=(seed*16807)%2147483647;const x=seed%512;seed=(seed*16807)%2147483647;const y=seed%512;const v=seed%3;q.fillStyle=v===0?'rgba(190,198,202,.13)':v===1?'rgba(8,13,18,.18)':'rgba(112,121,128,.12)';q.fillRect(x,y,1+(seed%2),1+(seed%2));}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(isMobile?4:8,renderer.capabilities.getMaxAnisotropy());return t}
+function makeAsphaltTexture(){const c=document.createElement('canvas');c.width=c.height=512;const q=c.getContext('2d');q.fillStyle='#343a40';q.fillRect(0,0,512,512);let seed=47;for(let i=0;i<10500;i++){seed=(seed*16807)%2147483647;const x=seed%512;seed=(seed*16807)%2147483647;const y=seed%512;const v=seed%4;q.fillStyle=v===0?'rgba(190,198,202,.12)':v===1?'rgba(8,13,18,.16)':v===2?'rgba(112,121,128,.10)':'rgba(28,34,40,.10)';q.fillRect(x,y,1+(seed%2),1+(seed%2));}q.globalAlpha=.14;q.strokeStyle='#89949a';q.lineWidth=1;for(let y=32;y<512;y+=64){q.beginPath();q.moveTo(0,y);q.lineTo(512,y);q.stroke()}q.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3.4,3.4);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(isMobile?4:8,renderer.capabilities.getMaxAnisotropy());return t}
 const texPavement=makeAsphaltTexture(),texTile=surfaceTexture('#b9d6dc','#7eabb7','tile'),texWood=surfaceTexture('#79553a','#b58a60','wood');
+const streetMaterial=textured(0xffffff,texPavement,.94),sidewalkMaterial=new THREE.MeshStandardMaterial({color:0xe5dfd1,map:texTile,roughness:.92}),curbMaterial=mat(0xc1bdb0,.94),laneMaterial=mat(0xf2d98c,.82),crosswalkMaterial=mat(0xf0eee5,.92);
 function textured(c,tex,r=.82){return new THREE.MeshStandardMaterial({color:c,map:tex,roughness:r})}
 function addMesh(parent,geo,m,x=0,y=0,z=0){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=cinematicShadows;o.receiveShadow=cinematicShadows;parent.add(o);return o}
 // Geometrias compartilhadas: reduz alocacoes e uso de memoria na cidade.
@@ -307,17 +308,17 @@ for(const z of [-120,120]){box(scene,0,1.25,z,240,2.5,.65,boundaryMat);for(let x
 for(const x of [-120,120]){box(scene,x,1.25,0,.65,2.5,240,boundaryMat);for(let z=-120;z<=120;z+=24)box(scene,x,1.55,z,.8,3.1,.22,boundaryPostMat)}
 
 // Avenidas principais e marcações de pista
-box(scene,0,-.035,0,15,.07,190,textured(0xffffff,texPavement));box(scene,0,-.03,0,190,.07,15,textured(0xffffff,texPavement));
+box(scene,0,-.035,0,15,.07,190,streetMaterial);box(scene,0,-.03,0,190,.07,15,streetMaterial);
 // Faixas centrais tracejadas, como em uma avenida urbana de mão dupla.
-const lanePaint=mat(0xf4d77b,.72);
+const lanePaint=laneMaterial;
 for(let n=-84;n<=84;n+=9.5){
  box(scene,n,.008,0,4.1,.018,.13,lanePaint);
  box(scene,0,.009,n,.13,.018,4.1,lanePaint);
 }
 // Calçadas contínuas
-for(let n=-77;n<=77;n+=14){box(scene,8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,-8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,n,.035,8,12.5,.12,2.1,mat(0xc8c8b9));box(scene,n,.035,-8,12.5,.12,2.1,mat(0xc8c8b9));}
+for(let n=-77;n<=77;n+=14){box(scene,8,.035,n,2.1,.12,12.5,sidewalkMaterial);box(scene,-8,.035,n,2.1,.12,12.5,sidewalkMaterial);box(scene,n,.035,8,12.5,.12,2.1,sidewalkMaterial);box(scene,n,.035,-8,12.5,.12,2.1,sidewalkMaterial);}
 // Faixas de pedestres e detalhes de pavimentação nas entradas das avenidas.
-const crosswalkMat=mat(0xe7e5dc,.9);
+const crosswalkMat=crosswalkMaterial;
 // Faixas de pedestres discretas e curtas: evitam o efeito de estacionamento listrado.
 for(const offset of [-12,12]){
  for(let k=-3;k<=3;k++){
@@ -326,7 +327,7 @@ for(const offset of [-12,12]){
  }
 }
 // Guias de calçada em pedra clara, destacando a separação entre passeio e asfalto.
-const curbMat=mat(0xb8b9ae,.9);
+const curbMat=curbMaterial;
 for(let n=-70;n<=70;n+=14){
  for(const side of [-1,1]){
   box(scene,side*6.98,.13,n,.16,.22,12.4,curbMat);
@@ -403,16 +404,17 @@ for(let x=-56;x<=56;x+=16)for(let z=-56;z<=56;z+=16){if((x===-48&&z===-32)||(x==
 for(const b of [[48,52,9,9,13],[64,48,8,8,17],[92,48,9,9,14],[108,58,9,9,18],[48,104,9,9,16],[64,110,8,8,12],[92,110,9,9,15],[108,100,9,9,19],[42,78,8,10,11],[114,78,8,10,13]])cityBuilding(b[0],b[1],b[2],b[3],b[4],facade[Math.floor(Math.random()*facade.length)]);
 
 // Árvores arredondadas em pequenos canteiros, longe do asfalto.
-function tree(x,z,scale=1){let trunk=mat(0x795234),leaf=mat(0x399456);bone(scene,new THREE.Vector3(x,.1,z),new THREE.Vector3(x,2*scale,z),.2*scale,trunk);ball(scene,x,2.55*scale,z,1.05*scale,1.2*scale,1.05*scale,leaf);ball(scene,x-.55*scale,2.25*scale,z+.15,.62*scale,.7*scale,.62*scale,mat(0x4ba65c));}
+const treeBark=mat(0x795234,.94),treeLeaf=mat(0x399456,.92),treeLeafLight=mat(0x55ad62,.92),treeBed=mat(0x8a765a,.96);
+function tree(x,z,scale=1){bone(scene,new THREE.Vector3(x,.1,z),new THREE.Vector3(x,2*scale,z),.2*scale,treeBark);ball(scene,x,2.55*scale,z,1.05*scale,1.2*scale,1.05*scale,treeLeaf);ball(scene,x-.55*scale,2.25*scale,z+.15,.62*scale,.7*scale,.62*scale,treeLeafLight);}
 for(let x=-68;x<=68;x+=14)for(let z=-68;z<=68;z+=14){if(Math.abs(x)<12||Math.abs(z)<12||Math.hypot(x-7,z-7)<16||Math.hypot(x,z+40)<22)continue;if(Math.random()>.35)tree(x+(Math.random()-.5)*2,z+(Math.random()-.5)*2,.8+Math.random()*.35);}
 // Copas em camadas, troncos com textura visual e pequenos canteiros junto às praças.
 function detailedTree(x,z,scale=1){
- const bark=mat(0x765039),leafA=mat(0x287d43),leafB=mat(0x43a65a),leafC=mat(0x65b968);
+ const bark=treeBark,leafA=treeLeaf,leafB=treeLeafLight,leafC=treeLeaf;
  bone(scene,new THREE.Vector3(x,.08,z),new THREE.Vector3(x,2.2*scale,z),.22*scale,bark);
  for(const [dx,dy,dz,r,c] of [[0,2.5,0,1.05,leafA],[-.58,2.18,.12,.72,leafB],[.52,2.2,-.08,.72,leafC],[0,3.05,0,.72,leafB]]){
   ball(scene,x+dx*scale,dy*scale,z+dz*scale,r*scale,r*scale,r*scale,c);
  }
- box(scene,x,.10,z,2.55*scale,.18,2.1*scale,mat(0x8a765a));
+ box(scene,x,.10,z,2.55*scale,.18,2.1*scale,treeBed);
 }
 for(const [tx,tz] of [[-74,-20],[-74,20],[74,-20],[74,20],[-30,-74],[30,-74],[-30,74],[30,74]])detailedTree(tx,tz,.9);
 // Mais vegetação: arbustos, canteiros floridos e árvores de copa variada nas calçadas.
