@@ -825,7 +825,7 @@ function xmasHouse(x,z,w,d,h,wall,roof){
 }
 xmasHouse(-16,-11,10,8,6,0xe8d4c1,0x9d3d42);xmasHouse(16,-11,10,8,6,0xd2e5eb,0x246b50);xmasHouse(-16,11,10,8,6,0xf1dfad,0x365f83);xmasHouse(16,11,10,8,6,0xd8e7d5,0x8b3d3f);xmasHouse(0,-19,14,9,7,0xc8ded2,0x8d293b);
  // Novas fachadas laterais: a vila ganha uma rua comercial com escala e variedade.
-xmasHouse(-16,0,7,7,5,0xe6c9a6,0x8f3540);xmasHouse(16,0,7,7,5,0xc6dce5,0x315d83);
+// As duas lojas ocupam as laterais centrais da rua comercial.
 function xmasShopFront(x,z,name,wallColor,awningColor){
  const g=new THREE.Group();g.position.set(x,0,z);xmasTown.add(g);
  box(g,0,2.35,0,6.8,4.7,5.6,textured(wallColor,texStucco));
