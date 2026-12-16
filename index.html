@@ -807,14 +807,14 @@ const xmasNightSky=addMesh(xmasTown,new THREE.SphereGeometry(58,28,18),new THREE
 const xmasStars=[];for(let i=0;i<105;i++){const a=i*2.399,rr=31+(i%13)*1.5,y=17+(i%9)*2.1;xmasStars.push(addMesh(xmasTown,new THREE.SphereGeometry(.055+(i%3)*.025,6,5),new THREE.MeshBasicMaterial({color:i%5===0?0xffe4a1:0xd8edff}),Math.cos(a)*rr,y,Math.sin(a)*rr));}
 const xmasMoon=addMesh(xmasTown,new THREE.SphereGeometry(3.1,20,16),new THREE.MeshBasicMaterial({color:0xffe8b4}),-17,29,-20);const xmasMoonHalo=addMesh(xmasTown,new THREE.SphereGeometry(4.4,20,16),new THREE.MeshBasicMaterial({color:0xffd987,transparent:true,opacity:.12,side:THREE.BackSide}),-17,29,-20);
 const xmasNightLights=[];for(const p of [[-19,5,-18],[19,5,-18],[-19,5,18],[19,5,18],[-4,6,4],[12,5,4],[0,7,-20]]){const l=new THREE.PointLight(0xffc86b,1.8,24,1.6);l.position.set(p[0],p[1],p[2]);xmasTown.add(l);xmasNightLights.push(l);}
-const xmasGround=addMesh(xmasTown,new THREE.PlaneGeometry(52,48),mat(0xe8f1f5,.98),0,.015,0);xmasGround.rotation.x=-Math.PI/2;
+const xmasGround=addMesh(xmasTown,new THREE.PlaneGeometry(52,48),textured(0xdce8ed,texPavement,.94),0,.015,0);xmasGround.rotation.x=-Math.PI/2;
 box(xmasTown,0,.08,0,48,.12,43,mat(0xdce8ee));box(xmasTown,0,.14,0,8,.12,43,mat(0x9aaeb9));box(xmasTown,0,.15,0,43,.12,7,mat(0x9aaeb9));
 const xmasStone=mat(0xf2f5f5,.9),xmasWood=mat(0x80543b),xmasGreen=mat(0x246b50);
 function xmasHouse(x,z,w,d,h,wall,roof){
  const g=new THREE.Group();g.position.set(x,0,z);xmasTown.add(g);
  const facade=mat(wall,.82),trim=mat(0xf8e8cf),roofMat=mat(roof,.88),windowGlow=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa52d,emissiveIntensity:1.15,roughness:.3});
  box(g,0,h/2,0,w,h,d,facade);
- const top=addMesh(g,new THREE.ConeGeometry(Math.max(w,d)*.78,h*.52,4),roofMat,0,h+.35,0);top.rotation.y=Math.PI/4;
+ const roofGeo=new THREE.BufferGeometry();const rw=w*.62,rz=d*.62,ry=h+2.55;const rv=new Float32Array([-rw,h,rz,0,ry,rz,rw,h,rz,-rw,h,-rz,0,ry,-rz,rw,h,-rz]);roofGeo.setAttribute('position',new THREE.BufferAttribute(rv,3));roofGeo.setIndex([0,1,4,0,4,3,1,2,5,1,5,4,0,3,5,0,5,2,0,2,1,3,4,5]);roofGeo.computeVertexNormals();addMesh(g,roofGeo,roofMat);box(g,0,ry+.04,0,.24,.22,d*1.3,trim);
  box(g,0,h+.12,d*.52,w+.65,.22,.38,trim);box(g,0,.34,d/2+.16,w+.38,.34,.28,mat(0x704632));
  for(const sx of [-1,1]){box(g,sx*(w*.48),h*.5,d/2+.13,.24,h,.25,trim);box(g,sx*w*.28,h*.58,d/2+.16,1.55,1.65,.16,mat(0x493d39));box(g,sx*w*.28,h*.58,d/2+.25,1.28,1.38,.08,windowGlow);box(g,sx*w*.28,h*.58,d/2+.31,.10,1.48,.07,trim);box(g,sx*w*.28,h*.58,d/2+.32,1.36,.10,.07,trim);box(g,sx*w*.28,h*.58,d/2+.37,.07,1.34,.05,mat(0x704632));}
  box(g,0,1.22,d/2+.19,1.65,2.45,.2,trim);box(g,0,1.2,d/2+.31,1.32,2.18,.12,mat(0x71402f));box(g,0,1.2,d/2+.39,1.12,1.98,.08,mat(0x9a5a3b));ball(g,.39,1.15,d/2+.46,.07,.07,.05,mainXmasGold);
@@ -824,6 +824,24 @@ function xmasHouse(x,z,w,d,h,wall,roof){
  addCollider(-90+x,-90+z,w+.8,d+.8,h);return g;
 }
 xmasHouse(-16,-11,10,8,6,0xe8d4c1,0x9d3d42);xmasHouse(16,-11,10,8,6,0xd2e5eb,0x246b50);xmasHouse(-16,11,10,8,6,0xf1dfad,0x365f83);xmasHouse(16,11,10,8,6,0xd8e7d5,0x8b3d3f);xmasHouse(0,-19,14,9,7,0xc8ded2,0x8d293b);
+ // Novas fachadas laterais: a vila ganha uma rua comercial com escala e variedade.
+xmasHouse(-16,0,7,7,5,0xe6c9a6,0x8f3540);xmasHouse(16,0,7,7,5,0xc6dce5,0x315d83);
+function xmasShopFront(x,z,name,wallColor,awningColor){
+ const g=new THREE.Group();g.position.set(x,0,z);xmasTown.add(g);
+ box(g,0,2.35,0,6.8,4.7,5.6,textured(wallColor,texStucco));
+ box(g,0,4.85,2.86,7,.22,.28,mat(0xf4e6cc));
+ box(g,0,1.75,2.88,3.25,3.05,.18,mat(0x31414b));
+ box(g,0,1.75,2.99,2.95,2.78,.07,new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xff9c32,emissiveIntensity:.8,roughness:.28}));
+ for(const sx of [-1,1])box(g,sx*2.38,1.8,2.9,1.35,2.9,.16,mat(0x3c4a50));
+ box(g,0,3.95,3.08,6.1,.82,.22,mat(0x183d50));
+ const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#183d50';ctx.fillRect(0,0,512,96);ctx.fillStyle='#ffe19a';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(name,256,65);const tx=new THREE.CanvasTexture(c);box(g,0,3.95,3.22,5.9,.68,.06,new THREE.MeshBasicMaterial({map:tx}));
+ for(let i=0;i<7;i++)box(g,-2.7+i*.9,3.18,3.48,.88,.42,.7,mat(i%2?0xf7e7c9:awningColor));
+ box(g,0,.18,3.05,7.1,.32,.42,mat(0x6f4b37));
+ for(let i=0;i<5;i++){const b=ball(g,-2+i,4.92,3.12,.09,.09,.09,mat([0xff465c,0xffd65b,0x60eaff][i%3]));}
+ addCollider(-90+x,-90+z,7.2,6,4.8);
+}
+xmasShopFront(-16,0,'BRINQUEDOS',0xd5b48c,0xc83d49);xmasShopFront(16,0,'CONFEITARIA',0xd2e3df,0x287b57);
+
 box(xmasTown,4,8,-19,1.5,3,1.5,mat(0x8c3e36));box(xmasTown,0,5.4,-5,8,.7,.2,mat(0x173f3c));
 const christmasTree=new THREE.Group();christmasTree.position.set(-8,0,0);xmasTown.add(christmasTree);box(christmasTree,0,1,0,.8,2,.8,xmasWood);for(let i=0;i<4;i++)addMesh(christmasTree,new THREE.ConeGeometry(3.8-i*.72,3.1,9),mat(i%2?0x1e704c:0x287c54),0,2.1+i*1.45,0);const christmasStar=addMesh(christmasTree,new THREE.OctahedronGeometry(.85),mat(0xffd34f,.28),0,8.6,0);
 const xmasLights=[];for(let i=0;i<54;i++){const a=i*2.399,level=.65+(i%18)*.43,r=3.35-level*.34;xmasLights.push(addMesh(christmasTree,new THREE.SphereGeometry(.105,8,6),new THREE.MeshBasicMaterial({color:[0xff4055,0xffdc58,0x5ceaff,0xffffff][i%4]}),Math.cos(a)*r,level,Math.sin(a)*r));}
@@ -871,6 +889,18 @@ function startChristmasArrival(){if(winterCutscene)return;winterMode=true;setChr
 function exitChristmasTown(){winterMode=false;xmasTown.visible=false;setChristmasIsolation(false);mainXmasPortal.visible=true;worldHemi.intensity=2.45;worldAmbient.intensity=.28;sun.intensity=3.35;scene.background.setHex(0x8fcdf1);scene.fog.color.setHex(0xc5e2ef);const greeting=document.getElementById('santaGreeting');if(greeting)greeting.remove();hero.position.set(-2,0,0);lari.position.set(2,0,0);activePlayer=currentCharacter==='lari'?lari:hero;vertical=0;verticalV=0;flying=false;fast=false;xmasSleigh.visible=false;xmasPortalRing.material.color.setHex(0x59eaff);camYaw=0;camPitch=.12;document.getElementById('mission').textContent='De volta à cidade principal!';say('Até a próxima, Vila de Natal!');}
 function updateChristmasWorld(t,dt){if(!winterMode&&!winterCutscene)return;for(let i=0;i<xmasLights.length;i++){const on=Math.sin(t*3.2+i*.7)>.05;xmasLights[i].material.color.setHex(on?[0xff4055,0xffdc58,0x5ceaff,0xffffff][i%4]:0x263d45);}for(let i=0;i<xmasNightLights.length;i++){xmasNightLights[i].intensity=1.25+Math.max(0,Math.sin(t*2.4+i*1.1))*.9;}for(let i=0;i<xmasStars.length;i++)xmasStars[i].material.opacity=.55+.45*Math.sin(t*1.7+i);mainXmasRing.rotation.z=Math.sin(t*1.4)*.08;xmasPortalRing.rotation.z=Math.sin(t*1.4)*.08;xmasPortalInner.material.opacity=.18+Math.sin(t*2.3)*.07;christmasStar.rotation.y+=dt*.65;if(winterCutscene){const p=Math.min(1,(performance.now()-winterCutscene.start)/winterCutscene.duration),ease=p*p*(3-2*p);const path1=new THREE.Vector3(-22,23,-18),path2=new THREE.Vector3(9,14,-10),path3=new THREE.Vector3(0,1.05,-2);if(p<.58){const q=p/.58;xmasSleigh.position.lerpVectors(path1,path2,q*q*(3-2*q));}else{const q=(p-.58)/.42;xmasSleigh.position.lerpVectors(path2,path3,q*q*(3-2*q));}xmasSleigh.rotation.y=-.5*(1-ease)+Math.sin(t*1.2)*.025;for(let i=0;i<xmasDeerGroup.children.length;i++){const d=xmasDeerGroup.children[i];d.position.y=.05+Math.abs(Math.sin(t*9+i))*.16;d.rotation.z=Math.sin(t*9+i)*.035;}}}
 
+// Marco arquitetônico da vila: torre do relógio e capela iluminada ao lado do portal.
+const xmasClock=new THREE.Group();xmasClock.position.set(0,0,15.5);xmasTown.add(xmasClock);
+box(xmasClock,0,3.5,0,5.2,7,4.6,textured(0xd8d0bf,texStucco));
+for(const sx of [-1,1])box(xmasClock,sx*2.68,3.5,0,.22,7,.22,mat(0xf4e5c9));
+box(xmasClock,0,7.1,0,5.8,.28,5.1,mat(0x8c3440));
+const clockRoof=addMesh(xmasClock,new THREE.ConeGeometry(3.7,3.1,4),mat(0x285c4c),0,8.7,0);clockRoof.rotation.y=Math.PI/4;
+const clockFace=addMesh(xmasClock,new THREE.CircleGeometry(1.05,24),mat(0xffe8ad),0,5.35,2.38);box(xmasClock,0,5.35,2.48,2.35,.16,.12,mat(0x805331));box(xmasClock,0,5.35,2.55,.12,1.7,.08,mat(0x805331));
+for(let k=0;k<4;k++)ball(xmasClock,0,9.95,0,.12,.12,.12,mainXmasGold);
+for(const sx of [-1,1]){const wreath=addMesh(xmasClock,new THREE.TorusGeometry(.48,.12,8,20),mat(0x246d4d),sx*1.55,2.3,2.38);ball(xmasClock,sx*1.55,2.3,2.48,.15,.15,.1,mat(0xd83e4b));}
+ // Mobiliário e paisagismo em pequenos conjuntos, sem partículas.
+for(const z of [-8,8]){const bench=new THREE.Group();bench.position.set(19,0,z);xmasTown.add(bench);box(bench,0,.72,0,2.8,.18,.75,mat(0x80543b));box(bench,0,1.25,-.28,2.8,1.05,.16,mat(0x80543b));for(const x of [-1,1])box(bench,x,.35,0,.16,.7,.16,mat(0x39444b));}
+for(const p of [[-21,-7],[21,7],[-21,7],[21,-7]]){const planter=new THREE.Group();planter.position.set(p[0],0,p[1]);xmasTown.add(planter);box(planter,0,.35,0,2.2,.7,2.2,mat(0x8c5940));for(let k=0;k<3;k++){const shrub=addMesh(planter,new THREE.IcosahedronGeometry(.68,0),mat(0x246b4c),-.55+k*.55,.9,0);shrub.scale.y=.72;}for(let k=0;k<3;k++)ball(planter,-.55+k*.55,1.35,.12,.12,.12,.12,mat(k%2?0xffd55b:0xd84350));}
 // Mapa interativo da cidade: marcadores clicáveis e atalhos para os locais.
  const mapLocations=[
   {id:'lab',name:'Laboratório',x:16,z:16,goX:16,goZ:22.2,color:'#43d8ee',emoji:'🧪'},
