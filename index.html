@@ -245,7 +245,7 @@ const THREE = window.THREE;
 if (!THREE) throw new Error("A biblioteca 3D não carregou");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcff2);scene.fog=new THREE.Fog(0xc2deed,145,275);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
-const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const gfx=window.gameSettings||{quality:'medium',sensitivity:1};const gfxScale={low:isMobile?.62:.8,medium:isMobile?.9:1,high:isMobile?1.08:1.3,ultra:isMobile?1.18:1.55};const renderer=new THREE.WebGLRenderer({antialias:!isMobile&&gfx.quality!=='low',powerPreference:'high-performance',alpha:false,stencil:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,gfxScale[gfx.quality]||gfxScale.medium));const cinematicShadows=gfx.quality==='ultra'||(gfx.quality==='high'&&!isMobile);renderer.shadowMap.enabled=cinematicShadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=gfx.quality==='low'?1.08:(gfx.quality==='high'||gfx.quality==='ultra'?1.2:1.16);renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
+const isMobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;const gfx=window.gameSettings||{quality:'medium',sensitivity:1};const gfxScale={low:isMobile?.62:.8,medium:isMobile?.9:1,high:isMobile?1.08:1.3,ultra:isMobile?1.18:1.55};const renderer=new THREE.WebGLRenderer({antialias:!isMobile&&gfx.quality!=='low',powerPreference:'high-performance',alpha:false,stencil:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.05:(gfxScale[gfx.quality]||gfxScale.medium)));const cinematicShadows=gfx.quality==='ultra'||(gfx.quality==='high'&&!isMobile);renderer.shadowMap.enabled=cinematicShadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=gfx.quality==='low'?1.08:(gfx.quality==='high'||gfx.quality==='ultra'?1.2:1.16);renderer.info.autoReset=true;document.body.appendChild(renderer.domElement);
 const worldHemi=new THREE.HemisphereLight(0xeaf6ff,0x536b4d,2.15);scene.add(worldHemi);let sun=new THREE.DirectionalLight(0xffe3bd,3.05);sun.position.set(-35,60,25);sun.castShadow=cinematicShadows;if(cinematicShadows){sun.shadow.mapSize.set(isMobile?512:1536,isMobile?512:1536);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.camera.near=1;sun.shadow.camera.far=220;sun.shadow.bias=-0.0003;sun.shadow.normalBias=.025;}scene.add(sun);const worldAmbient=new THREE.AmbientLight(0xc6e5ff,.32);scene.add(worldAmbient);const skyFill=new THREE.DirectionalLight(0x83c9ff,.72);skyFill.position.set(38,24,-42);scene.add(skyFill);const warmRim=new THREE.DirectionalLight(0xffc879,.42);warmRim.position.set(-18,16,-55);scene.add(warmRim);
 const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Texturas procedurais leves: madeira, pedra, piso e reboco, criadas localmente.
@@ -303,73 +303,55 @@ for(let n=-70;n<=70;n+=14){
 // Prédios com fachadas, janelas, sacadas e telhados. Mantém as vias livres.
 const facade=[0xf0bd83,0xd9e2e5,0xa8c9d7,0xe0a9a4,0xb8cba5,0xc1b1d9,0xf0d98c];
 function cityBuilding(x,z,w,d,h,color){
- let g=new THREE.Group();g.position.set(x,0,z);
- g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);
- scene.add(g);
- const wall=textured(color,texStucco,.9),cream=mat(0xf4e8d2),trim=mat(0x6d7d85),glass=new THREE.MeshStandardMaterial({color:0x8ac9df,roughness:.24,metalness:.08}),frame=mat(0xf8f1e5);
- // Base e corpo principal com beiral, para quebrar o aspecto de bloco liso.
+ const g=new THREE.Group();g.position.set(x,0,z);
+ g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);scene.add(g);
+ // Fachadas opacas e uniformes: sem mapa procedural para evitar manchas/áreas pretas.
+ const wall=new THREE.MeshStandardMaterial({color,roughness:.92,metalness:0});
+ const cream=mat(0xf5e9d6),edge=mat(0x71828a),roof=mat(0x657985);
+ const glass=new THREE.MeshBasicMaterial({color:0x83cde8});
+ const darkGlass=new THREE.MeshBasicMaterial({color:0x31566b});
  box(g,0,h/2,0,w,h,d,wall);
- box(g,0,.42,d/2+.035,w+.12,.72,.12,mat(0xb9a58d));
- box(g,0,h+.12,0,w+.55,.24,d+.55,cream);
- box(g,0,h+.29,0,w+.28,.12,d+.28,mat(0x526779));
- box(g,0,.13,0,w+.12,.18,d+.12,trim);
- // Faixas horizontais entre pavimentos e cantos com acabamento claro.
- for(let yy=3.65;yy<h;yy+=4.5){
-  box(g,0,yy,d/2+.045,w+.08,.12,.12,cream);
-  box(g,0,yy,-d/2-.045,w+.08,.12,.12,cream);
- }
- for(const side of [-1,1]){
-  box(g,side*(w/2-.09),h/2,0,.16,h,.16,cream);
-  box(g,side*(w/2+.035),h/2,0,.07,h,.07,trim);
- }
- // Janelas com moldura, peitoril e divisão central em cada pavimento.
- const cols=Math.max(2,Math.floor(w/2.35)),rows=Math.max(1,Math.floor((h-2.2)/2.65));
+ box(g,0,h+.13,0,w+.45,.26,d+.45,cream);
+ box(g,0,h+.31,0,w+.25,.12,d+.25,roof);
+ box(g,0,.16,0,w+.12,.22,d+.12,edge);
+ // Painéis de janelas grandes e claros, com poucas peças para reduzir draw calls.
+ const rows=Math.max(1,Math.min(3,Math.floor((h-2)/3.2)));
+ const cols=Math.max(2,Math.min(4,Math.floor(w/2.8)));
  for(let row=0;row<rows;row++){
-  const yy=2.0+row*2.55;
+  const yy=2.15+row*3.0;
   for(let col=0;col<cols;col++){
-   const xx=-w/2+(col+.5)*w/cols,ww=Math.min(1.18,w/cols*.68);
-   for(const face of [-1,1]){
-    const zz=face*(d/2+.075);
-    box(g,xx,yy,zz,ww+.18,1.42,.13,frame);
-    box(g,xx,yy,zz+face*.075,ww,1.22,.035,glass);
-    box(g,xx,yy,zz+face*.1,.045,1.24,.025,frame);
-    box(g,xx,yy-.68,zz+face*.1,ww+.25,.12,.24,mat(0x697d89));
-    box(g,xx,yy+.62,zz+face*.1,ww+.22,.1,.2,cream);
+   const xx=-w/2+(col+.5)*w/cols,ww=Math.min(1.45,w/cols*.72);
+   box(g,xx,yy,d/2+.055,ww+.16,1.55,.1,cream);
+   box(g,xx,yy,d/2+.12,ww,1.36,.045,glass);
+   box(g,xx,yy,d/2+.15,.055,1.38,.025,cream);
+   box(g,xx,yy-.72,d/2+.16,ww+.2,.1,.12,edge);
+  }
+ }
+ // Laterais com janelas maiores, sem fileiras densas de pequenos objetos.
+ for(const side of [-1,1]){
+  box(g,side*(w/2+.025),h/2,0,.08,h-.4,.08,cream);
+  for(let row=0;row<Math.min(3,rows);row++){
+   const yy=2.15+row*3.0;
+   for(const zwin of [-d*.23,d*.23]){
+    box(g,side*(w/2+.06),yy,zwin,.08,1.45,1.35,cream);
+    box(g,side*(w/2+.11),yy,zwin,.035,1.27,1.17,glass);
    }
   }
  }
- // Janelas laterais menores para a cidade parecer construída em 360 graus.
- for(const side of [-1,1])for(let yy=2;yy<h-1;yy+=2.65){
-  for(let zz=-d/2+1.35;zz<d/2-.6;zz+=2.35){
-   box(g,side*(w/2+.045),yy,zz,.09,1.05,1.12,frame);
-   box(g,side*(w/2+.1),yy,zz,.035,.88,.94,glass);
-   box(g,side*(w/2+.13),yy-.52,zz,.18,.1,1.18,trim);
-  }
- }
- // Entrada comercial com porta de vidro, letreiro e toldo colorido.
+ // Porta e letreiro simples e bem legíveis voltados para a rua.
  const accent=mat([0x397f9b,0xc16d52,0x548b68,0x8b70a9,0xb18a43][Math.abs(Math.floor(x+z))%5]);
- box(g,0,1.25,d/2+.105,Math.min(2.05,w*.36),2.35,.16,trim);
- box(g,0,1.28,d/2+.2,Math.min(1.72,w*.3),2.08,.055,glass);
- box(g,0,2.52,d/2+.23,Math.min(2.65,w*.58),.2,.62,accent);
- box(g,0,2.62,d/2+.55,Math.min(2.2,w*.48),.08,.04,cream);
- for(const xx of [-Math.min(1.15,w*.28),Math.min(1.15,w*.28)]){
-  box(g,xx,1.28,d/2+.24,.09,2.28,.12,cream);
-  const lamp=addMesh(g,new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe6a0}),xx,2.95,d/2+.3);
+ box(g,0,1.18,d/2+.11,1.8,2.25,.14,edge);
+ box(g,0,1.2,d/2+.2,1.55,2.0,.04,glass);
+ box(g,0,2.48,d/2+.2,Math.min(2.8,w*.62),.22,.32,accent);
+ box(g,0,2.6,d/2+.38,Math.min(2.3,w*.5),.06,.035,cream);
+ // Marquise curta e jardineira frontal para dar escala humana.
+ box(g,0,2.83,d/2+.36,Math.min(3.1,w*.7),.12,.72,accent);
+ if(h>10){
+  box(g,0,3.6,d/2+.34,Math.min(3.2,w*.72),.08,.08,cream);
+  box(g,0,3.35,d/2+.36,Math.min(2.9,w*.66),.18,.22,mat(0x548b55));
  }
- // Varandas discretas e jardineiras nos edifícios mais altos.
- if(h>10)for(const xx of [-w*.27,w*.27]){
-  box(g,xx,3.35,d/2+.2,1.38,.12,.55,trim);
-  box(g,xx,3.72,d/2+.43,1.38,.07,.07,cream);
-  box(g,xx,3.52,d/2+.43,.07,.34,.07,cream);
-  box(g,xx,3.52,d/2+.43,.07,.34,.07,cream);
-  box(g,xx,3.48,d/2+.16,1.12,.16,.28,mat(0x548b55));
- }
- // Telhado plano com platibanda e pequenos volumes técnicos.
- box(g,0,h+.48,0,w*.82,.18,d*.82,mat(0x7b8990));
- box(g,-w*.25,h+.62,-d*.18,1.25,.16,1.05,cream);
- addMesh(g,new THREE.CylinderGeometry(.38,.42,.72,12),mat(0x7899a4),w*.25,h+.78,-d*.18);
  const frontWalk=new THREE.Group();frontWalk.position.set(x,0,z);frontWalk.rotation.y=g.rotation.y;scene.add(frontWalk);
- box(frontWalk,0,.16,d/2+3.1,3.0,.22,6.2,mat(0xd7d0c0));
+ box(frontWalk,0,.16,d/2+3.1,3,.22,6.2,mat(0xd7d0c0));
  box(frontWalk,-1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));
  box(frontWalk,1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));
  addCollider(x,z,w+.75,d+.75,h);return g;
