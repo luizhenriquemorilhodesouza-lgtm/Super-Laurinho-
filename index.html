@@ -811,7 +811,7 @@ const xmasGround=addMesh(xmasTown,new THREE.PlaneGeometry(52,48),textured(0xdce8
 box(xmasTown,0,.08,0,48,.12,43,mat(0xdce8ee));box(xmasTown,0,.14,0,8,.12,43,mat(0x9aaeb9));box(xmasTown,0,.15,0,43,.12,7,mat(0x9aaeb9));
 const xmasStone=mat(0xf2f5f5,.9),xmasWood=mat(0x80543b),xmasGreen=mat(0x246b50);
 function xmasHouse(x,z,w,d,h,wall,roof){
- const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);xmasTown.add(g);
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.abs(z)>.01?(z>0?Math.PI:0):(x>0?-Math.PI/2:Math.PI/2);xmasTown.add(g);
  const facade=textured(wall,texStucco,.88),trim=mat(0xf4e5cd),roofMat=mat(roof,.9),frame=mat(0x394b59),glass=new THREE.MeshStandardMaterial({color:0xffd88c,emissive:0xffa52d,emissiveIntensity:.7,roughness:.26});
  // Casa com dois pavimentos e fachada em camadas, no mesmo nível de acabamento dos prédios da cidade.
  box(g,0,h/2,0,w,h,d,facade);box(g,0,h+.15,0,w+.65,.3,d+.65,mat(0x526579));box(g,0,.22,d/2+.08,w,.24,.16,trim);
@@ -850,20 +850,31 @@ xmasHouse(-16,-11,10,8,6,0xe8d4c1,0x9d3d42);xmasHouse(16,-11,10,8,6,0xd2e5eb,0x2
  // Novas fachadas laterais: a vila ganha uma rua comercial com escala e variedade.
 // As duas lojas ocupam as laterais centrais da rua comercial.
 function xmasShopFront(x,z,name,wallColor,awningColor){
- const g=new THREE.Group();g.position.set(x,0,z);xmasTown.add(g);
- box(g,0,2.35,0,6.8,4.7,5.6,textured(wallColor,texStucco));
- box(g,0,4.85,2.86,7,.22,.28,mat(0xf4e6cc));
- box(g,0,1.75,2.88,3.25,3.05,.18,mat(0x31414b));
- box(g,0,1.75,2.99,2.95,2.78,.07,new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xff9c32,emissiveIntensity:.8,roughness:.28}));
- for(const sx of [-1,1])box(g,sx*2.38,1.8,2.9,1.35,2.9,.16,mat(0x3c4a50));
- box(g,0,3.95,3.08,6.1,.82,.22,mat(0x183d50));
- const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#183d50';ctx.fillRect(0,0,512,96);ctx.fillStyle='#ffe19a';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(name,256,65);const tx=new THREE.CanvasTexture(c);box(g,0,3.95,3.22,5.9,.68,.06,new THREE.MeshBasicMaterial({map:tx}));
- for(let i=0;i<7;i++)box(g,-2.7+i*.9,3.18,3.48,.88,.42,.7,mat(i%2?0xf7e7c9:awningColor));
- box(g,0,.18,3.05,7.1,.32,.42,mat(0x6f4b37));
- for(let i=0;i<5;i++){const b=ball(g,-2+i,4.92,3.12,.09,.09,.09,mat([0xff465c,0xffd65b,0x60eaff][i%3]));}
- addCollider(-90+x,-90+z,7.2,6,4.8);
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=x>0?-Math.PI/2:Math.PI/2;xmasTown.add(g);
+ const wall=textured(wallColor,texStucco,.88),trim=mat(0xf4e8d4),frame=mat(0x405463);
+ const glass=new THREE.MeshStandardMaterial({color:0xffd88c,emissive:0xffa52d,emissiveIntensity:.62,roughness:.25});
+ // Lojas compactas, com proporção e ritmo de janelas semelhantes aos edifícios da cidade principal.
+ box(g,0,3.25,0,7.4,6.5,6.2,wall);box(g,0,6.62,0,7.85,.28,6.65,mat(0x526579));
+ box(g,0,.28,3.18,7.45,.34,.22,trim);box(g,0,3.05,3.16,7.35,.16,.18,trim);
+ for(const xx of [-2.25,0,2.25]){
+  box(g,xx,5.15,3.16,1.55,1.7,.18,frame);box(g,xx,5.15,3.28,1.3,1.45,.07,glass);
+  box(g,xx,5.15,3.34,.08,1.52,.05,trim);box(g,xx,5.15,3.34,1.42,.08,.05,trim);
+ }
+ // Vitrine de loja ampla, mas sem ocupar a calçada nem esconder o restante da vila.
+ box(g,0,1.75,3.17,4.15,2.65,.2,frame);box(g,0,1.75,3.3,3.85,2.36,.07,glass);
+ box(g,-2.45,1.7,3.2,.72,2.7,.2,mat(0x70432f));box(g,2.45,1.7,3.2,.72,2.7,.2,mat(0x70432f));
+ box(g,0,3.35,3.2,7.45,.18,.22,trim);
+ // Letreiro menor, legível e integrado à fachada.
+ box(g,0,3.95,3.22,4.7,.58,.2,mat(0x183d50));
+ const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#183d50';ctx.fillRect(0,0,512,96);ctx.fillStyle='#ffe19a';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText(name,256,65);const tx=new THREE.CanvasTexture(c);
+ box(g,0,3.95,3.34,4.45,.45,.05,new THREE.MeshBasicMaterial({map:tx}));
+ // Toldo fino e guirlanda, sem blocos salientes enormes.
+ for(let k=0;k<9;k++)box(g,-3.05+k*.76,3.02,3.55,.38,.2,.45,mat(k%2?0xf7e7d0:awningColor));
+ const wreath=addMesh(g,new THREE.TorusGeometry(.32,.085,8,20),mat(0x246b50),0,2.05,3.43);ball(g,0,2.4,3.43,.11,.11,.08,mat(0xd83e4b));
+ for(let side of [-1,1]){box(g,side*3.72,3.25,0,.18,6.5,.18,trim);box(g,side*3.78,3.25,0,.1,6.5,6.25,mat(0x526579));}
+ for(let i=0;i<7;i++)ball(g,-2.7+i*.9,6.83,0,.085,.085,.085,mat([0xff465c,0xffd65b,0x60eaff][i%3]));
+ addCollider(-90+x,-90+z,7.8,6.7,6.6);
 }
-xmasShopFront(-16,0,'BRINQUEDOS',0xd5b48c,0xc83d49);xmasShopFront(16,0,'CONFEITARIA',0xd2e3df,0x287b57);
 
 box(xmasTown,4,8,-19,1.5,3,1.5,mat(0x8c3e36));box(xmasTown,0,5.4,-5,8,.7,.2,mat(0x173f3c));
 const christmasTree=new THREE.Group();christmasTree.position.set(-8,0,0);xmasTown.add(christmasTree);box(christmasTree,0,1,0,.8,2,.8,xmasWood);for(let i=0;i<4;i++)addMesh(christmasTree,new THREE.ConeGeometry(3.8-i*.72,3.1,9),mat(i%2?0x1e704c:0x287c54),0,2.1+i*1.45,0);const christmasStar=addMesh(christmasTree,new THREE.OctahedronGeometry(.85),mat(0xffd34f,.28),0,8.6,0);
