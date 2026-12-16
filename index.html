@@ -250,7 +250,9 @@ const worldHemi=new THREE.HemisphereLight(0xeaf6ff,0x536b4d,2.15);scene.add(worl
 const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Texturas procedurais leves: madeira, pedra, piso e reboco, criadas localmente.
 function surfaceTexture(base,accent,kind='stone'){let c=document.createElement('canvas');c.width=c.height=512;let q=c.getContext('2d');q.fillStyle=base;q.fillRect(0,0,256,256);if(kind==='tile'||kind==='stone'){q.strokeStyle=accent;q.lineWidth=3;for(let y=0;y<=512;y+=64){q.beginPath();q.moveTo(0,y);q.lineTo(512,y);q.stroke()}for(let x=0;x<=512;x+=64){q.beginPath();q.moveTo(x,0);q.lineTo(x,512);q.stroke()}}else if(kind==='wood'){q.strokeStyle=accent;q.lineWidth=2;for(let y=24;y<512;y+=56){q.beginPath();q.moveTo(0,y);q.bezierCurveTo(140,y-10,300,y+12,512,y-4);q.stroke()}for(let x of [128,360]){q.beginPath();q.moveTo(x,0);q.lineTo(x,512);q.stroke()}}else{q.fillStyle=accent;for(let i=0;i<420;i++){let x=(i*73)%256,y=(i*137)%256;q.globalAlpha=.12;q.fillRect(x,y,3+(i%5),3+(i%4))}q.globalAlpha=1}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(isMobile?6:12,renderer.capabilities.getMaxAnisotropy());return t}
-const texStucco=surfaceTexture('#d8c5a8','#8d7967','stucco'),texPavement=surfaceTexture('#858b91','#c3c6c7','stone'),texTile=surfaceTexture('#b9d6dc','#7eabb7','tile'),texWood=surfaceTexture('#79553a','#b58a60','wood');
+const texStucco=surfaceTexture('#d8c5a8','#8d7967','stucco');
+function makeAsphaltTexture(){const c=document.createElement('canvas');c.width=c.height=512;const q=c.getContext('2d');q.fillStyle='#343a40';q.fillRect(0,0,512,512);let seed=47;for(let i=0;i<14500;i++){seed=(seed*16807)%2147483647;const x=seed%512;seed=(seed*16807)%2147483647;const y=seed%512;const v=seed%3;q.fillStyle=v===0?'rgba(190,198,202,.13)':v===1?'rgba(8,13,18,.18)':'rgba(112,121,128,.12)';q.fillRect(x,y,1+(seed%2),1+(seed%2));}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(isMobile?4:8,renderer.capabilities.getMaxAnisotropy());return t}
+const texPavement=makeAsphaltTexture(),texTile=surfaceTexture('#b9d6dc','#7eabb7','tile'),texWood=surfaceTexture('#79553a','#b58a60','wood');
 function textured(c,tex,r=.82){return new THREE.MeshStandardMaterial({color:c,map:tex,roughness:r})}
 function addMesh(parent,geo,m,x=0,y=0,z=0){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=cinematicShadows;o.receiveShadow=cinematicShadows;parent.add(o);return o}
 // Geometrias compartilhadas: reduz alocacoes e uso de memoria na cidade.
@@ -273,7 +275,12 @@ for(const x of [-120,120]){box(scene,x,1.25,0,.65,2.5,240,boundaryMat);for(let z
 
 // Avenidas principais e marcações de pista
 box(scene,0,-.035,0,15,.07,190,textured(0xffffff,texPavement));box(scene,0,-.03,0,190,.07,15,textured(0xffffff,texPavement));
-for(let n=-84;n<=84;n+=14){box(scene,n,.008,0,.16,.018,190,mat(0xf6dfa0));box(scene,0,.009,n,190,.018,.16,mat(0xf6dfa0));}
+// Faixas centrais tracejadas, como em uma avenida urbana de mão dupla.
+const lanePaint=mat(0xf4d77b,.72);
+for(let n=-84;n<=84;n+=9.5){
+ box(scene,n,.008,0,4.1,.018,.13,lanePaint);
+ box(scene,0,.009,n,.13,.018,4.1,lanePaint);
+}
 // Calçadas contínuas
 for(let n=-77;n<=77;n+=14){box(scene,8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,-8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,n,.035,8,12.5,.12,2.1,mat(0xc8c8b9));box(scene,n,.035,-8,12.5,.12,2.1,mat(0xc8c8b9));}
 // Faixas de pedestres e detalhes de pavimentação nas entradas das avenidas.
@@ -294,33 +301,78 @@ for(let n=-70;n<=70;n+=14){
 }
 // Prédios com fachadas, janelas, sacadas e telhados. Mantém as vias livres.
 const facade=[0xf0bd83,0xd9e2e5,0xa8c9d7,0xe0a9a4,0xb8cba5,0xc1b1d9,0xf0d98c];
-function cityBuilding(x,z,w,d,h,color){let g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);scene.add(g);box(g,0,h/2,0,w,h,d,textured(color,texStucco));box(g,0,h+.13,0,w+.45,.26,d+.45,mat(0x526579));box(g,0,.22,d/2+.055,w,.22,.12,mat(0xf7d79b));box(g,0,h*.72,d/2+.06,w,.16,.13,mat(0xffffff));box(g,0,h+.32,0,w*.42,.38,d*.42,mat(0x71899a));
- let windowMat=mat(0x83d3ed,.26);for(let y=1.8;y<h-1;y+=2.25){for(let xx=-w/2+1;xx<w/2-.55;xx+=1.75){box(g,xx,y,d/2+.035,.95,1.05,.07,windowMat);box(g,xx,y,-d/2-.035,.95,1.05,.07,windowMat);box(g,xx,y-.57,d/2+.11,1.05,.08,.2,mat(0x536b78));box(g,xx,y-.57,-d/2-.11,1.05,.08,.2,mat(0x536b78));box(g,xx,y,d/2+.085,.045,1.12,.035,mat(0xe9e1d2));}}
- // Janelas nas laterais, frisos de cada pavimento e cantos arquitetônicos.
- for(let side of [-1,1]){
-  for(let y=1.8;y<h-1;y+=2.25){
-   for(let zz=-d/2+1;zz<d/2-.5;zz+=2.1){
-    box(g,side*(w/2+.035),y,zz,.07,.98,1.02,windowMat);
-    box(g,side*(w/2+.085),y-.54,zz,.16,.07,1.08,mat(0x536b78));
+function cityBuilding(x,z,w,d,h,color){
+ let g=new THREE.Group();g.position.set(x,0,z);
+ g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);
+ scene.add(g);
+ const wall=textured(color,texStucco,.9),cream=mat(0xf4e8d2),trim=mat(0x6d7d85),glass=new THREE.MeshStandardMaterial({color:0x8ac9df,roughness:.24,metalness:.08}),frame=mat(0xf8f1e5);
+ // Base e corpo principal com beiral, para quebrar o aspecto de bloco liso.
+ box(g,0,h/2,0,w,h,d,wall);
+ box(g,0,.42,d/2+.035,w+.12,.72,.12,mat(0xb9a58d));
+ box(g,0,h+.12,0,w+.55,.24,d+.55,cream);
+ box(g,0,h+.29,0,w+.28,.12,d+.28,mat(0x526779));
+ box(g,0,.13,0,w+.12,.18,d+.12,trim);
+ // Faixas horizontais entre pavimentos e cantos com acabamento claro.
+ for(let yy=3.65;yy<h;yy+=4.5){
+  box(g,0,yy,d/2+.045,w+.08,.12,.12,cream);
+  box(g,0,yy,-d/2-.045,w+.08,.12,.12,cream);
+ }
+ for(const side of [-1,1]){
+  box(g,side*(w/2-.09),h/2,0,.16,h,.16,cream);
+  box(g,side*(w/2+.035),h/2,0,.07,h,.07,trim);
+ }
+ // Janelas com moldura, peitoril e divisão central em cada pavimento.
+ const cols=Math.max(2,Math.floor(w/2.35)),rows=Math.max(1,Math.floor((h-2.2)/2.65));
+ for(let row=0;row<rows;row++){
+  const yy=2.0+row*2.55;
+  for(let col=0;col<cols;col++){
+   const xx=-w/2+(col+.5)*w/cols,ww=Math.min(1.18,w/cols*.68);
+   for(const face of [-1,1]){
+    const zz=face*(d/2+.075);
+    box(g,xx,yy,zz,ww+.18,1.42,.13,frame);
+    box(g,xx,yy,zz+face*.075,ww,1.22,.035,glass);
+    box(g,xx,yy,zz+face*.1,.045,1.24,.025,frame);
+    box(g,xx,yy-.68,zz+face*.1,ww+.25,.12,.24,mat(0x697d89));
+    box(g,xx,yy+.62,zz+face*.1,ww+.22,.1,.2,cream);
    }
   }
-  box(g,side*(w/2-.12),h/2,0,.22,h,.2,mat(0xffffff,.85));
  }
- for(let yy=4.1;yy<h;yy+=4.5)box(g,0,yy,d/2+.045,w,.07,.09,mat(0xffffff,.8));
- // Elementos de cobertura: platibanda, claraboia e reservatório discreto.
- box(g,-w*.27,h+.48,-d*.18,1.55,.18,1.25,mat(0x78909b));
- const roofTank=addMesh(g,new THREE.CylinderGeometry(.48,.5,.9,12),mat(0x7899a4),w*.27,h+.68,-d*.18);
- roofTank.rotation.z=Math.PI/2;
- // Faixa de entrada e toldo na fachada voltada para a rua
- box(g,0,1.05,d/2+.07,Math.min(2.5,w*.55),1.8,.12,mat(0x263e56));box(g,0,1.05,d/2+.145,Math.min(1.15,w*.25),1.62,.035,mat(0x8bd9ec,.25));box(g,-Math.min(1.35,w*.28),1.05,d/2+.17,.12,1.9,.12,mat(0xf6d28a));box(g,Math.min(1.35,w*.28),1.05,d/2+.17,.12,1.9,.12,mat(0xf6d28a));box(g,0,2.05,d/2+.16,Math.min(3,w*.65),.18,.35,mat(0xf6d28a));
- // Sacadas, jardineiras e toldo colorido dão personalidade às fachadas.
- if(h>9){for(let xx of [-w*.28,w*.28]){box(g,xx,3.05,d/2+.22,1.25,.13,.62,mat(0x526579));box(g,xx,3.38,d/2+.48,1.25,.08,.08,mat(0xe8edf0));box(g,xx,3.25,d/2+.48,.08,.32,.08,mat(0xe8edf0));}box(g,0,2.35,d/2+.25,Math.min(3.2,w*.7),.12,.58,mat([0x4d9fc4,0xd66f65,0x65a879,0x9b79c9][Math.floor((x+z+500)%4)]));}
- // Pequena placa e vasos na entrada dos comércios.
- box(g,-w*.34,.48,d/2+.28,.48,.55,.42,mat(0x9b7655));ball(g,-w*.34,.92,d/2+.28,.28,.34,.28,mat(0x4a9c55));
- // Caminho destacado em grupo próprio, alinhado à rotação real da fachada.
+ // Janelas laterais menores para a cidade parecer construída em 360 graus.
+ for(const side of [-1,1])for(let yy=2;yy<h-1;yy+=2.65){
+  for(let zz=-d/2+1.35;zz<d/2-.6;zz+=2.35){
+   box(g,side*(w/2+.045),yy,zz,.09,1.05,1.12,frame);
+   box(g,side*(w/2+.1),yy,zz,.035,.88,.94,glass);
+   box(g,side*(w/2+.13),yy-.52,zz,.18,.1,1.18,trim);
+  }
+ }
+ // Entrada comercial com porta de vidro, letreiro e toldo colorido.
+ const accent=mat([0x397f9b,0xc16d52,0x548b68,0x8b70a9,0xb18a43][Math.abs(Math.floor(x+z))%5]);
+ box(g,0,1.25,d/2+.105,Math.min(2.05,w*.36),2.35,.16,trim);
+ box(g,0,1.28,d/2+.2,Math.min(1.72,w*.3),2.08,.055,glass);
+ box(g,0,2.52,d/2+.23,Math.min(2.65,w*.58),.2,.62,accent);
+ box(g,0,2.62,d/2+.55,Math.min(2.2,w*.48),.08,.04,cream);
+ for(const xx of [-Math.min(1.15,w*.28),Math.min(1.15,w*.28)]){
+  box(g,xx,1.28,d/2+.24,.09,2.28,.12,cream);
+  const lamp=addMesh(g,new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe6a0}),xx,2.95,d/2+.3);
+ }
+ // Varandas discretas e jardineiras nos edifícios mais altos.
+ if(h>10)for(const xx of [-w*.27,w*.27]){
+  box(g,xx,3.35,d/2+.2,1.38,.12,.55,trim);
+  box(g,xx,3.72,d/2+.43,1.38,.07,.07,cream);
+  box(g,xx,3.52,d/2+.43,.07,.34,.07,cream);
+  box(g,xx,3.52,d/2+.43,.07,.34,.07,cream);
+  box(g,xx,3.48,d/2+.16,1.12,.16,.28,mat(0x548b55));
+ }
+ // Telhado plano com platibanda e pequenos volumes técnicos.
+ box(g,0,h+.48,0,w*.82,.18,d*.82,mat(0x7b8990));
+ box(g,-w*.25,h+.62,-d*.18,1.25,.16,1.05,cream);
+ addMesh(g,new THREE.CylinderGeometry(.38,.42,.72,12),mat(0x7899a4),w*.25,h+.78,-d*.18);
  const frontWalk=new THREE.Group();frontWalk.position.set(x,0,z);frontWalk.rotation.y=g.rotation.y;scene.add(frontWalk);
- box(frontWalk,0,.16,d/2+3.1,3.0,.22,6.2,mat(0xe8dfc9));box(frontWalk,-1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));box(frontWalk,1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));
- addCollider(x,z,w+.75,d+.75,h);return g;}
+ box(frontWalk,0,.16,d/2+3.1,3.0,.22,6.2,mat(0xd7d0c0));
+ box(frontWalk,-1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));
+ box(frontWalk,1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));
+ addCollider(x,z,w+.75,d+.75,h);return g;
+}
 for(let x=-56;x<=56;x+=16)for(let z=-56;z<=56;z+=16){if((x===-48&&z===-32)||(x===48&&z===32)||(x===-48&&z===32)||Math.hypot(x-48,z+32)<17)continue;if(Math.abs(x)<17&&Math.abs(z)<17)continue;if(Math.hypot(x,z+40)<23)continue;if(Math.hypot(x-7,z-7)<18||Math.hypot(x-16,z-16)<12||Math.hypot(x+16,z-16)<12||Math.hypot(x-16,z+16)<12)continue;let w=7+Math.random()*2,d=7+Math.random()*2,h=8+Math.random()*15;cityBuilding(x,z,w,d,h,facade[Math.floor(Math.random()*facade.length)]);}
 // O pequeno bairro da loja é construído junto aos próprios locais, após as fachadas comerciais.
 // Quadras urbanas próximas ao estádio: prédios posicionados fora da área de jogo e da entrada.
