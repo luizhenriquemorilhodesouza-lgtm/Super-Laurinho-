@@ -284,11 +284,12 @@ for(let n=-84;n<=84;n+=9.5){
 // Calçadas contínuas
 for(let n=-77;n<=77;n+=14){box(scene,8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,-8,.035,n,2.1,.12,12.5,mat(0xc8c8b9));box(scene,n,.035,8,12.5,.12,2.1,mat(0xc8c8b9));box(scene,n,.035,-8,12.5,.12,2.1,mat(0xc8c8b9));}
 // Faixas de pedestres e detalhes de pavimentação nas entradas das avenidas.
-const crosswalkMat=mat(0xf3f1df,.82);
+const crosswalkMat=mat(0xe7e5dc,.9);
+// Faixas de pedestres discretas e curtas: evitam o efeito de estacionamento listrado.
 for(const offset of [-12,12]){
- for(let k=-5;k<=5;k++){
-  box(scene,k*1.15,.018,offset, .62,.025,2.8,crosswalkMat);
-  box(scene,offset,.019,k*1.15,2.8,.025,.62,crosswalkMat);
+ for(let k=-3;k<=3;k++){
+  box(scene,k*1.55,.018,offset,.42,.02,2.15,crosswalkMat);
+  box(scene,offset,.019,k*1.55,2.15,.02,.42,crosswalkMat);
  }
 }
 // Guias de calçada em pedra clara, destacando a separação entre passeio e asfalto.
