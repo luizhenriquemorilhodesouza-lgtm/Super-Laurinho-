@@ -335,54 +335,62 @@ for(let n=-70;n<=70;n+=14){
 }
 // Prédios com fachadas, janelas, sacadas e telhados. Mantém as vias livres.
 const facade=[0xf0bd83,0xd9e2e5,0xa8c9d7,0xe0a9a4,0xb8cba5,0xc1b1d9,0xf0d98c];
+// Materiais compartilhados da arquitetura: fachadas mais consistentes e menos memória.
+const facadeMaterials=new Map(facade.map(c=>[c,new THREE.MeshStandardMaterial({color:c,roughness:.88,metalness:0})]));
+const archCream=mat(0xf4ead9,.82),archEdge=mat(0x536b78,.7),archRoof=mat(0x455b69,.78);
+const archGlass=new THREE.MeshStandardMaterial({color:0x79c8e8,roughness:.28,metalness:.08});
+const archGlassDark=new THREE.MeshStandardMaterial({color:0x31576d,roughness:.35,metalness:.05});
+const archAccent=[0x397f9b,0xc16d52,0x548b68,0x8b70a9,0xb18a43].map(c=>mat(c,.7));
+const archBand=mat(0xd6d5c9,.85),archDoor=mat(0x334d5d,.72);
 function cityBuilding(x,z,w,d,h,color){
  const g=new THREE.Group();g.position.set(x,0,z);
  g.rotation.y=Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);scene.add(g);
- // Fachadas opacas e uniformes: sem mapa procedural para evitar manchas/áreas pretas.
- const wall=new THREE.MeshStandardMaterial({color,roughness:.92,metalness:0});
- const cream=mat(0xf5e9d6),edge=mat(0x71828a),roof=mat(0x657985);
- const glass=new THREE.MeshBasicMaterial({color:0x83cde8});
- const darkGlass=new THREE.MeshBasicMaterial({color:0x31566b});
+ const wall=facadeMaterials.get(color)||archCream;
+ // Corpo principal, rodapé protegido e coroamento de telhado com volumes limpos.
  box(g,0,h/2,0,w,h,d,wall);
- box(g,0,h+.13,0,w+.45,.26,d+.45,cream);
- box(g,0,h+.31,0,w+.25,.12,d+.25,roof);
- box(g,0,.16,0,w+.12,.22,d+.12,edge);
- // Painéis de janelas grandes e claros, com poucas peças para reduzir draw calls.
+ box(g,0,h+.13,0,w+.5,.26,d+.5,archCream);
+ box(g,0,h+.34,0,w+.3,.16,d+.3,archRoof);
+ box(g,0,.18,0,w+.16,.28,d+.16,archEdge);
  const rows=Math.max(1,Math.min(3,Math.floor((h-2)/3.2)));
  const cols=Math.max(2,Math.min(4,Math.floor(w/2.8)));
+ // Molduras, vidros azulados e peitoris: repetição alinhada, sem texturas esticadas.
  for(let row=0;row<rows;row++){
   const yy=2.15+row*3.0;
   for(let col=0;col<cols;col++){
    const xx=-w/2+(col+.5)*w/cols,ww=Math.min(1.45,w/cols*.72);
-   box(g,xx,yy,d/2+.055,ww+.16,1.55,.1,cream);
-   box(g,xx,yy,d/2+.12,ww,1.36,.045,glass);
-   box(g,xx,yy,d/2+.15,.055,1.38,.025,cream);
-   box(g,xx,yy-.72,d/2+.16,ww+.2,.1,.12,edge);
+   box(g,xx,yy,d/2+.055,ww+.2,1.62,.11,archCream);
+   box(g,xx,yy,d/2+.12,ww,1.36,.045,archGlass);
+   box(g,xx,yy,d/2+.15,.055,1.38,.025,archCream);
+   box(g,xx,yy-.72,d/2+.17,ww+.28,.12,.14,archEdge);
+   if(h>11)box(g,xx,yy-.88,d/2+.24,ww+.38,.12,.62,archBand);
   }
+  // Faixa horizontal discreta marca os pavimentos.
+  if(row>0)box(g,0,yy-1.52,d/2+.025,w,.09,.08,archCream);
  }
- // Laterais com janelas maiores, sem fileiras densas de pequenos objetos.
+ // Laterais com janelas alinhadas, para não deixar fachadas cegas ou pretas.
  for(const side of [-1,1]){
-  box(g,side*(w/2+.025),h/2,0,.08,h-.4,.08,cream);
+  box(g,side*(w/2+.025),h/2,0,.1,h-.4,.1,archCream);
   for(let row=0;row<Math.min(3,rows);row++){
    const yy=2.15+row*3.0;
    for(const zwin of [-d*.23,d*.23]){
-    box(g,side*(w/2+.06),yy,zwin,.08,1.45,1.35,cream);
-    box(g,side*(w/2+.11),yy,zwin,.035,1.27,1.17,glass);
+    box(g,side*(w/2+.06),yy,zwin,.1,1.52,1.48,archCream);
+    box(g,side*(w/2+.12),yy,zwin,.045,1.27,1.2,archGlassDark);
+    box(g,side*(w/2+.15),yy,zwin,.055,1.28,.045,archCream);
    }
   }
  }
- // Porta e letreiro simples e bem legíveis voltados para a rua.
- const accent=mat([0x397f9b,0xc16d52,0x548b68,0x8b70a9,0xb18a43][Math.abs(Math.floor(x+z))%5]);
- box(g,0,1.18,d/2+.11,1.8,2.25,.14,edge);
- box(g,0,1.2,d/2+.2,1.55,2.0,.04,glass);
+ // Entrada voltada para a rua, com marquise e letreiro colorido.
+ const accent=archAccent[Math.abs(Math.floor(x+z))%archAccent.length];
+ box(g,0,1.18,d/2+.11,1.8,2.25,.14,archDoor);
+ box(g,0,1.2,d/2+.2,1.55,2.0,.04,archGlass);
  box(g,0,2.48,d/2+.2,Math.min(2.8,w*.62),.22,.32,accent);
- box(g,0,2.6,d/2+.38,Math.min(2.3,w*.5),.06,.035,cream);
- // Marquise curta e jardineira frontal para dar escala humana.
+ box(g,0,2.6,d/2+.38,Math.min(2.3,w*.5),.06,.035,archCream);
  box(g,0,2.83,d/2+.36,Math.min(3.1,w*.7),.12,.72,accent);
  if(h>10){
-  box(g,0,3.6,d/2+.34,Math.min(3.2,w*.72),.08,.08,cream);
+  box(g,0,3.6,d/2+.34,Math.min(3.2,w*.72),.08,.08,archCream);
   box(g,0,3.35,d/2+.36,Math.min(2.9,w*.66),.18,.22,mat(0x548b55));
  }
+ // Caminho frontal integrado ao passeio.
  const frontWalk=new THREE.Group();frontWalk.position.set(x,0,z);frontWalk.rotation.y=g.rotation.y;scene.add(frontWalk);
  box(frontWalk,0,.16,d/2+3.1,3,.22,6.2,mat(0xd7d0c0));
  box(frontWalk,-1.58,.19,d/2+3.1,.16,.26,6.35,mat(0x9c8c70));
