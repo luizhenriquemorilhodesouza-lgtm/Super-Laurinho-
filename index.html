@@ -584,7 +584,8 @@ const hero=makeHero();hero.position.set(0,0,0);scene.add(hero);const lari=makeLa
 const outfitPalettes=[{name:'Clássico',color:0x176be0,accent:0xe83d45},{name:'Verde Herói',color:0x20a66b,accent:0xffd34f},{name:'Roxo Estelar',color:0x8054c7,accent:0x5de4f2},{name:'Vermelho Turbo',color:0xd83c43,accent:0xffd34f},{name:'Azul Noturno',color:0x243d68,accent:0x65dfff},{name:'Rosa Brilhante',color:0xe65c9a,accent:0xffd34f}];
 function addWardrobeLayers(character,isLari){const top=box(character,0,1.25,.012,isLari?1.015:1.035,1.0,.605,mat(outfitPalettes[0].color));const accent=box(character,0,1.28,.326,.32,.34,.055,mat(outfitPalettes[0].accent));let lower=null;if(isLari)lower=addMesh(character,new THREE.CylinderGeometry(.46,.7,.59,12),mat(outfitPalettes[0].color),0,.68,0);return {top,accent,lower};}
 const wardrobeLayers={laurinho:addWardrobeLayers(hero,false),lari:addWardrobeLayers(lari,true)};
-// A Lari começa com seu uniforme original: blusa branca e saia roxa.
+// Os dois começam com os uniformes modelados; camadas extras só aparecem ao trocar de roupa.
+wardrobeLayers.laurinho.top.visible=false;wardrobeLayers.laurinho.accent.visible=false;
 wardrobeLayers.lari.top.visible=false;wardrobeLayers.lari.accent.visible=false;wardrobeLayers.lari.lower.visible=false;
 function applyOutfit(who,index){const p=outfitPalettes[index%outfitPalettes.length],layer=wardrobeLayers[who];layer.top.material.color.setHex(p.color);layer.accent.material.color.setHex(p.accent);if(layer.lower)layer.lower.material.color.setHex(p.color);layer.top.visible=true;layer.accent.visible=true;if(layer.lower)layer.lower.visible=true;shopOutfitIndex[who]=index;}
 // Lab destination is an additional building landmark beside the uploaded city, with an enterable interior.
