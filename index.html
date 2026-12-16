@@ -1702,7 +1702,7 @@ if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].ro
 const moveSpeed=Math.hypot(activePlayer.userData.vx||0,activePlayer.userData.vz||0);
 const moveBlend=THREE.MathUtils.clamp(moveSpeed/(fast?9.8:5.2),0,1);
 const runBlend=fast?moveBlend:0;
-if(moving&&moveSpeed>.12)activePlayer.rotation.y=THREE.MathUtils.dampAngle(activePlayer.rotation.y,Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz),10,dt);
+if(moving&&moveSpeed>.12){const desiredYaw=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz),turnDelta=Math.atan2(Math.sin(desiredYaw-activePlayer.rotation.y),Math.cos(desiredYaw-activePlayer.rotation.y));activePlayer.rotation.y+=turnDelta*(1-Math.exp(-10*dt));}
 const gaitRate=THREE.MathUtils.lerp(5.8,fast?15:10,moveBlend),phase=t*gaitRate;
 const stride=Math.sin(phase),opposite=Math.sin(phase+Math.PI);
 const airborne=vertical>.08&&!inStream&&!isSitting;
