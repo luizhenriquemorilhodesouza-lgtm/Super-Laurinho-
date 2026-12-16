@@ -138,6 +138,18 @@ button:focus-visible{outline:3px solid #fff1a8;outline-offset:3px}
 #christmasUnlock p{margin:0 0 15px;line-height:1.45}
 #christmasUnlock button{padding:11px 18px;border:1px solid #fff4bf;border-radius:12px;background:linear-gradient(145deg,#fff0a4,#ffc44c);color:#3b2b08;font-weight:950}
 @media(max-width:520px){#christmasQuest{top:8px;width:min(280px,48vw);font-size:9px;padding:7px 9px}#buttons{grid-template-columns:repeat(2,minmax(70px,82px));gap:7px}#jump{width:60px;height:60px;min-height:60px}}
+
+/* AJUSTE FINO DOS BOTÕES — menores, mais limpos e proporcionais */
+#buttons{grid-template-columns:repeat(2,minmax(72px,82px));gap:7px;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+#buttons .act{min-height:43px;height:auto;padding:8px 6px;border-radius:14px;font-size:10px;line-height:1.12;letter-spacing:.18px;font-weight:900;border:1px solid rgba(255,255,255,.9)!important;border-bottom:3px solid rgba(5,23,42,.48)!important;box-shadow:0 4px 9px rgba(0,12,28,.32),inset 0 1px 0 rgba(255,255,255,.85)!important;text-shadow:none;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+#jump{width:56px;height:56px;min-height:56px;padding:0;justify-self:end;border-radius:50%;font-size:10px;border:2px solid #e8fbff!important;background:radial-gradient(circle at 34% 25%,#f5ffff 0%,#8be4fb 43%,#27a9dc 100%)!important;color:#06334c;box-shadow:0 4px 0 #12648b,0 7px 13px #001a2b66,inset 0 2px 4px #fff!important}
+#ray{background:linear-gradient(145deg,#fff4c6,#ffd16b 58%,#f0a92f)!important;color:#573a08}
+#enter{min-height:40px;padding:7px 10px;border-radius:13px;background:linear-gradient(145deg,#c7f5ff,#69d2f2 58%,#269acb)!important;color:#073c58;font-size:10px}
+#interact{min-height:40px;padding:7px 10px;border-radius:13px;background:linear-gradient(145deg,#fff5c9,#ffdc78 58%,#f2b93f)!important;color:#59400b;font-size:10px}
+#kick{min-height:40px;padding:7px 10px;border-radius:13px;background:linear-gradient(145deg,#dcffed,#91e7bd 58%,#4ebd8c)!important;color:#174a36;font-size:10px}
+#buttons .act:active{transform:translateY(2px) scale(.97);filter:brightness(1.06);box-shadow:0 1px 3px #001a2b55,inset 0 1px 3px #fff!important}
+#jump:active{background:radial-gradient(circle at 34% 25%,#fff,#a7edff 55%,#38b9e8)!important}
+@media(max-width:520px){#buttons{grid-template-columns:repeat(2,minmax(64px,74px));gap:6px}#buttons .act{min-height:39px;padding:7px 5px;font-size:9px;border-radius:12px}#jump{width:51px;height:51px;min-height:51px}#enter,#interact,#kick{min-height:37px}}
 </style>
 </head>
 <body>
