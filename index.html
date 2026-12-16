@@ -1306,28 +1306,91 @@ finishCityArchitecture();
 const npcs=[];
 function makeNPC(index,x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const shirt=mat(npcClothes[index%npcClothes.length]),skinNpc=mat([0xf2bd98,0xd99a70,0xffd0ad,0xb97854][index%4]),hairNpc=mat([0x493328,0x2e2927,0x8a5738,0x302b48][index%4]),pants=mat(index%2?0x35435c:0x46566b);
- ball(g,0,1.82,0,.38,.43,.34,skinNpc);ball(g,0,2.15,-.035,.4,.25,.37,hairNpc);
- // Acessórios variados para diferenciar moradores sem criar modelos pesados.
- if(index%5===0){ball(g,0,2.39,-.02,.45,.09,.4,mat([0x263d59,0x8b4d37,0x4d6b4a][index%3]));ball(g,0,2.52,-.02,.28,.16,.28,mat(0xd7a64b));}
- if(index%4===1)box(g,0,1.23,-.27,.43,.52,.18,mat([0x9b6544,0x344e69,0x5b7656][index%3]));
- if(index%6===2){ball(g,-.14,1.88,.35,.105,.055,.035,mat(0x273b50));ball(g,.14,1.88,.35,.105,.055,.035,mat(0x273b50));box(g,0,1.89,.35,.12,.035,.035,mat(0x273b50));}
- if(index%7===3)ball(g,-.3,2.08,-.02,.13,.18,.13,hairNpc);
- ball(g,-.13,1.86,.29,.07,.09,.035,white);ball(g,.13,1.86,.29,.07,.09,.035,white);
- ball(g,-.13,1.86,.32,.035,.055,.02,mat(0x292929));ball(g,.13,1.86,.32,.035,.055,.02,mat(0x292929));
- box(g,0,1.18,0,.68,.78,.4,shirt);
- // Gola, barra da roupa, nariz e sorriso: silhuetas simples e legíveis em celular.
- box(g,0,1.54,.218,.28,.12,.045,mat(0xf4ead8));
- box(g,0,.82,.215,.52,.055,.045,mat(index%2?0xf1c95d:0x9ce5ef));
- ball(g,0,1.79,.355,.045,.045,.035,skinNpc);
- box(g,0,1.68,.355,.11,.025,.025,mat(0x9b5550));
- for(const side of [-1,1]){box(g,side*.18,.17,.12,.25,.12,.36,mat(0x26374a));box(g,side*.18,.19,.29,.18,.035,.045,mat(0xd6e8ee));}
+ // Moradores no mesmo estilo cartoon 3D dos heróis: volumes macios, olhos expressivos e paletas individuais.
+ const skinColors=[0xf2bd98,0xd99a70,0xffd0ad,0xb97854,0x8d5b43,0xf0c6a2,0xc98768];
+ const hairColors=[0x493328,0x2e2927,0x8a5738,0x302b48,0x17191e,0xb4773d,0x6b3e2d];
+ const shirtColors=npcClothes;
+ const skinNpc=mat(skinColors[index%skinColors.length],.82);
+ const hairNpc=mat(hairColors[(index*3)%hairColors.length],.88);
+ const hairHi=mat(hairColors[(index*3+5)%hairColors.length],.78);
+ const shirt=mat(shirtColors[index%shirtColors.length],.72);
+ const pants=mat(index%3===0?0x35435c:index%3===1?0x46566b:0x51445a,.78);
+ const shoe=mat(index%2?0x303946:0xeee9df,.72);
+ const accent=mat([0xf2c85b,0x70c8d7,0xd987a8,0x83b878,0xd58b55][index%5],.48);
+ const eyeWhite=mat(0xfffaf0,.38),iris=mat([0x3a281f,0x4b3325,0x283e50,0x426044][index%4],.38);
+ // Cabeça ligeiramente maior e pescoço curto para combinar com os protagonistas.
+ ball(g,0,1.72,0,.17,.2,.17,skinNpc);
+ ball(g,0,2.04,0,.43,.48,.38,skinNpc);
+ // Cabelo em uma massa principal e mechas largas; alterna cortes e penteados.
+ ball(g,0,2.34,-.045,.45,.25,.4,hairNpc);
+ if(index%4===0){
+  ball(g,0,2.53,-.06,.29,.18,.29,hairHi);
+  ball(g,-.37,2.2,.015,.13,.28,.17,hairNpc);
+ }else if(index%4===1){
+  for(const side of [-1,1]){let lock=ball(g,side*.36,2.23,.015,.13,.25,.17,hairHi);lock.rotation.z=side*.18;}
+  ball(g,-.13,2.48,.27,.2,.16,.18,hairHi);
+ }else if(index%4===2){
+  ball(g,0,2.49,-.08,.31,.2,.3,hairHi);
+  ball(g,.37,2.12,-.02,.12,.22,.14,hairNpc);
+ }else{
+  ball(g,0,2.42,-.31,.23,.18,.16,hairHi);
+  ball(g,-.38,2.12,-.02,.12,.2,.15,hairNpc);
+ }
+ // Rosto com olhos, sobrancelhas, nariz e sorriso legíveis à distância de jogo.
+ for(const side of [-1,1]){
+  ball(g,side*.17,2.07,.333,.115,.135,.052,eyeWhite);
+  ball(g,side*.155,2.07,.379,.057,.09,.025,iris);
+  ball(g,side*.14,2.105,.399,.022,.03,.012,eyeWhite);
+  let brow=ball(g,side*.17,2.255,.337,.12,.028,.035,hairNpc);brow.rotation.z=side*.1;
+ }
+ ball(g,0,1.94,.39,.05,.055,.045,skinNpc);
+ const smile=addMesh(g,new THREE.TorusGeometry(.09,.012,5,14,Math.PI),mat(0x984f50,.6),0,1.84,.37);smile.rotation.z=Math.PI;
+ // Tronco arredondado, gola e faixa inferior; a silhueta varia por morador.
+ ball(g,0,1.22,0,index%5===0?.39:.35,.48,.29,shirt);
+ ball(g,0,1.55,.015,.27,.12,.24,shirt);
+ box(g,0,1.48,.255,.22,.075,.035,accent);
+ box(g,0,.91,.02,.4,.11,.28,pants);
+ // Pequenos acessórios de identidade, sem poluir o visual.
+ if(index%6===0){ // boné
+  ball(g,0,2.49,-.04,.46,.09,.4,accent);
+  box(g,0,2.43,.28,.48,.045,.24,accent);
+ }else if(index%6===1){ // gorro
+  ball(g,0,2.52,-.05,.25,.2,.25,accent);
+  ball(g,0,2.69,-.05,.07,.07,.07,eyeWhite);
+ }else if(index%6===2){ // óculos
+  for(const side of [-1,1]){let lens=addMesh(g,new THREE.TorusGeometry(.105,.018,6,14),mat(0x27394c,.35),side*.17,2.07,.397);lens.scale.y=1.12;}
+  box(g,0,2.07,.398,.09,.025,.025,mat(0x27394c,.35));
+ }else if(index%6===3){ // mochila
+  ball(g,0,1.25,-.28,.29,.37,.14,accent);
+  box(g,0,1.13,-.405,.22,.13,.035,mat(0xe9d8b6,.72));
+ }else if(index%6===4){ // avental de comerciante
+  box(g,0,1.18,.29,.31,.43,.045,accent);
+  box(g,0,1.33,.32,.18,.12,.025,mat(0xf5e9d2,.75));
+ }else{ // lenço
+  ball(g,0,1.56,.27,.2,.07,.06,accent);
+  box(g,.12,1.4,.29,.07,.24,.045,accent);
+ }
+ // Pernas e braços mantêm os mesmos pivôs usados no sistema de caminhada, corrida e susto.
  const legs=[],arms=[];
  for(const side of [-1,1]){
-  const leg=new THREE.Group();leg.position.set(side*.18,.82,0);g.add(leg);bone(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.58,0),.115,pants);box(leg,0,-.63,.09,.22,.13,.34,mat(0x303746));legs.push(leg);
-  const arm=new THREE.Group();arm.position.set(side*.38,1.48,0);g.add(arm);bone(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.08,-.38,.02),.105,shirt);bone(arm,new THREE.Vector3(side*.08,-.38,.02),new THREE.Vector3(side*.1,-.67,.08),.08,skinNpc);ball(arm,side*.1,-.69,.08,.09,.1,.09,skinNpc);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.18,.82,0);g.add(leg);
+  bone(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.34,0),.125,pants);
+  ball(leg,0,-.36,0,.13,.14,.13,pants);
+  bone(leg,new THREE.Vector3(0,-.36,0),new THREE.Vector3(0,-.59,.015),.105,pants);
+  ball(leg,0,-.63,.12,.17,.105,.25,shoe);
+  legs.push(leg);
+  const arm=new THREE.Group();arm.position.set(side*.36,1.48,0);g.add(arm);
+  ball(arm,0,-.08,0,.145,.17,.145,shirt);
+  bone(arm,new THREE.Vector3(0,-.1,0),new THREE.Vector3(side*.08,-.38,.025),.105,shirt);
+  ball(arm,side*.08,-.39,.025,.11,.12,.11,shirt);
+  bone(arm,new THREE.Vector3(side*.08,-.39,.025),new THREE.Vector3(side*.1,-.64,.08),.078,skinNpc);
+  ball(arm,side*.1,-.67,.08,.095,.105,.095,skinNpc);
+  const cuff=addMesh(arm,new THREE.TorusGeometry(.09,.022,6,12),accent,side*.09,-.55,.065);cuff.rotation.x=Math.PI/2;
+  arms.push(arm);
  }
- const shadow=addMesh(g,new THREE.CircleGeometry(.48,16),new THREE.MeshBasicMaterial({color:0x263b35,transparent:true,opacity:.18,depthWrite:false}),0,.025,0);shadow.rotation.x=-Math.PI/2;
+ // Varia um pouco a estatura e largura sem comprometer as animações.
+ const stature=[.94,1,1.04,.97,1.08,.92,1.02][index%7];g.scale.set(1,stature,1);
+ const shadow=addMesh(g,new THREE.CircleGeometry(.48,16),new THREE.MeshBasicMaterial({color:0x263b35,transparent:true,opacity:.16,depthWrite:false}),0,.025,0);shadow.rotation.x=-Math.PI/2;
  g.userData={legs,arms,baseX:x,baseZ:z,phase:index*1.7,scaredUntil:0,scared:false,runDir:new THREE.Vector3()};
  return g;
 }
