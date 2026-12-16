@@ -795,7 +795,7 @@ for(const x of [-4.4,4.4]){const gift=box(mainXmasPortal,x,.55,0,.85,1.05,.85,ma
 
 // Muralhas altas de pedra: fecham o perímetro e deixam uma entrada monumental no portão sul.
 const xmasWallMat=mat(0x263a4c,.82),xmasWallTrim=mat(0x8b9aa8,.5),xmasWallGold=mat(0xd8b66a,.35);
-function xmasWall(x,z,w,d){box(xmasTown,x,5,z,w,10,d,xmasWallMat);box(x,0,0,0,0,0,0,xmasWallMat);box(xmasTown,x,10.05,z,w+.35,.35,d+.35,xmasWallTrim);for(let k=-Math.floor(w/2)+1;k<Math.floor(w/2);k+=2)box(xmasTown,x+k,10.65,z,.85,.9,d+.18,xmasWallMat);for(let y of [2.1,7.9])box(xmasTown,x,y,z,w+.08,.12,d+.08,xmasWallTrim);}
+function xmasWall(x,z,w,d){box(xmasTown,x,5,z,w,10,d,xmasWallMat);box(xmasTown,x,10.05,z,w+.35,.35,d+.35,xmasWallTrim);for(let k=-Math.floor(w/2)+1;k<Math.floor(w/2);k+=2)box(xmasTown,x+k,10.65,z,.85,.9,d+.18,xmasWallMat);for(let y of [2.1,7.9])box(xmasTown,x,y,z,w+.08,.12,d+.08,xmasWallTrim);}
 xmasWall(0,-23.6,50,.9);xmasWall(-25.2,0,.9,47);xmasWall(25.2,0,.9,47);xmasWall(-7.7,23.6,34.6,.9);xmasWall(7.7,23.6,34.6,.9);
 function xmasTower(x,z){const g=new THREE.Group();g.position.set(x,0,z);xmasTown.add(g);box(g,0,5,0,3.8,10.5,3.8,xmasWallMat);const cap=addMesh(g,new THREE.ConeGeometry(2.8,3.2,4),mat(0x314e62),0,12.1,0);cap.rotation.y=Math.PI/4;box(g,0,10.2,0,4.2,.35,4.2,xmasWallTrim);for(let i=0;i<4;i++){const a=i*Math.PI/2;addMesh(g,new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0xffd36b}),Math.cos(a)*1.8,8.5,Math.sin(a)*1.8);}const lamp=addMesh(g,new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xffd98a}),0,9.2,0);const light=new THREE.PointLight(0xffc96a,1.25,13);light.position.set(0,9.2,0);g.add(light);}
 for(const x of [-25.2,25.2])for(const z of [-23.6,23.6])xmasTower(x,z);
@@ -852,7 +852,7 @@ function updateChristmasWorld(t,dt){for(let i=0;i<xmasLights.length;i++){const o
   {id:'boss',name:'Frangolina',x:0,z:0,goX:0,goZ:-8,color:'#f4b544',emoji:'🐔'},
   {id:'soccer',name:'Estádio Super Laurinho',x:78,z:78,goX:78,goZ:39,color:'#62d477',emoji:'⚽'}
  ];
- mapLocations.push({id:'christmasPortal',name:'Portal da Cidade de Natal',x:-62,z:-62,goX:-62,goZ:-57,color:'#65eaff',emoji:'🎄'});
+ mapLocations.push({id:'christmasPortal',name:'Portal da Cidade de Natal',x:-62,z:-62,goX:-62,goZ:-60,color:'#65eaff',emoji:'🎄'});
  const mapPanel=document.getElementById('mapPanel'),mapCanvas=document.getElementById('cityMap'),mapCtx=mapCanvas.getContext('2d');
  document.getElementById('mapToggle').onclick=()=>mapPanel.classList.toggle('open');
  document.getElementById('mapClose').onclick=()=>mapPanel.classList.remove('open');
