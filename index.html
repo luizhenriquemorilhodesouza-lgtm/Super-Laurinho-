@@ -1431,11 +1431,11 @@ function updateNPCs(t,dt){
 function updatePowerButtons(){document.getElementById('fly').classList.toggle('active',flying);document.getElementById('speed').classList.toggle('active',fast);document.getElementById('shield').classList.toggle('active',shielded)}
 document.getElementById('fly').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('O voo é um poder do Laurinho!');return}flying=!flying;updatePowerButtons();say(flying?'Voo ativado! Toque PULAR para subir.':'Voo desligado.')};
 document.getElementById('speed').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();if(currentCharacter!=='laurinho'){say('A super velocidade é do Laurinho!');return}fast=!fast;updatePowerButtons();say(fast?'Super velocidade ativada!':'Velocidade normal.')};
-function toggleShield(){if(currentCharacter!=='lari'){say('Troque para a Lari para criar escudos!');return}shielded=!shielded;if(shieldObj){lari.remove(shieldObj);shieldObj=null}if(shielded){shieldObj=addMesh(lari,new THREE.SphereGeometry(1.45,28,20),new THREE.MeshBasicMaterial({color:0x57e7ff,wireframe:true,transparent:true,opacity:.28}),0,1.35,0);say('Lari criou um escudo protetor!')}else say('Escudo desativado.');updatePowerButtons()}
+function toggleShield(){if(currentCharacter!=='lari'){say('Troque para a Lari para criar escudos!');return}shielded=!shielded;lari.userData.animAction='shield';lari.userData.animActionUntil=performance.now()+520;if(shieldObj){lari.remove(shieldObj);shieldObj=null}if(shielded){shieldObj=addMesh(lari,new THREE.SphereGeometry(1.45,28,20),new THREE.MeshBasicMaterial({color:0x57e7ff,wireframe:true,transparent:true,opacity:.28}),0,1.35,0);say('Lari criou um escudo protetor!')}else say('Escudo desativado.');updatePowerButtons()}
 document.getElementById('shield').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();toggleShield()};
-function shoot(){let now=performance.now();if(now-lastShot<350)return;lastShot=now;if(currentCharacter!=='laurinho'){say('O raio é um poder do Laurinho!');return}let d=new THREE.Vector3(Math.sin(activePlayer.rotation.y),0,Math.cos(activePlayer.rotation.y));let orb=addMesh(scene,new THREE.SphereGeometry(.19,16,12),new THREE.MeshBasicMaterial({color:0x66efff}),activePlayer.position.x,activePlayer.position.y+1.35,activePlayer.position.z);orb.userData={v:d.multiplyScalar(32),life:1.5};shots.push(orb);say('Raio do relógio!')}
+function shoot(){let now=performance.now();if(now-lastShot<350)return;lastShot=now;activePlayer.userData.animAction='attack';activePlayer.userData.animActionUntil=now+310;if(currentCharacter!=='laurinho'){say('O raio é um poder do Laurinho!');return}let d=new THREE.Vector3(Math.sin(activePlayer.rotation.y),0,Math.cos(activePlayer.rotation.y));let orb=addMesh(scene,new THREE.SphereGeometry(.19,16,12),new THREE.MeshBasicMaterial({color:0x66efff}),activePlayer.position.x,activePlayer.position.y+1.35,activePlayer.position.z);orb.userData={v:d.multiplyScalar(32),life:1.5};shots.push(orb);say('Raio do relógio!')}
 document.getElementById('ray').onpointerdown=(ev)=>{ev.preventDefault();ev.stopPropagation();shoot()};
-document.getElementById('jump').onpointerdown=()=>{if(flying){activePlayer.userData.lift=1}else activePlayer.userData.jump=1};
+document.getElementById('jump').onpointerdown=()=>{if(flying){activePlayer.userData.lift=1;activePlayer.userData.animAction='fly';activePlayer.userData.animActionUntil=performance.now()+260}else{activePlayer.userData.jump=1;activePlayer.userData.animAction='jump';activePlayer.userData.animActionUntil=performance.now()+220}};
 let cinemaNear=()=>Math.hypot(activePlayer.position.x-16,activePlayer.position.z+16)<7;let enterNear=()=>Math.hypot(activePlayer.position.x-16,activePlayer.position.z-16)<7;let trainingNear=()=>Math.hypot(activePlayer.position.x+16,activePlayer.position.z-16)<7;let inTraining=false;
 function switchCharacter(){if(lariAIActive&&antiFightStarted&&antiHealth>0){say('Durante esta batalha, Laurinho fica sob seu controle e Lari ajuda com a IA!');return}let next=currentCharacter==='laurinho'?'lari':'laurinho';let from=activePlayer,to=next==='lari'?lari:hero;to.position.copy(from.position);to.rotation.copy(from.rotation);from.visible=true;to.visible=true;activePlayer=to;currentCharacter=next;flying=false;fast=false;if(shieldObj){lari.remove(shieldObj);shieldObj=null}shielded=false;updatePowerButtons();document.getElementById('brand').textContent=next==='lari'?'🛡️ LARI':'🦸 SUPER LAURINHO';if(activeVenue&&activeVenue.kind==='clothing')openWardrobe();say(next==='lari'?'Agora você controla a Lari!':'Agora você controla o Laurinho!')}
 document.getElementById('switch').onclick=switchCharacter;
@@ -1699,12 +1699,52 @@ if(!collides(nx,activePlayer.position.z))activePlayer.position.x=nx;else activeP
 if(flying){let climb=(keys[' ']||activePlayer.userData.lift)?6:0;verticalV=THREE.MathUtils.damp(verticalV,climb,5,dt);activePlayer.userData.lift=0;vertical=THREE.MathUtils.clamp(vertical+verticalV*dt,0,13)}else if(activePlayer.userData.jump){verticalV=7;activePlayer.userData.jump=0}else{verticalV-=22*dt;vertical=Math.max(0,vertical+verticalV*dt);if(vertical===0)verticalV=0}
 activePlayer.position.y=vertical;if(inStream&&!flying&&!isSitting){activePlayer.position.y=.36+Math.sin(t*4.5)*.045;vertical=activePlayer.position.y;verticalV=0;}
 if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].rotation.x=-1.12;activePlayer.userData.parts.legs[1].rotation.x=-1.12;activePlayer.userData.parts.arms[0].rotation.x=-.22;activePlayer.userData.parts.arms[1].rotation.x=-.22;}
-if(moving){activePlayer.rotation.y=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz);let rate=fast?15:9,phase=t*rate;activePlayer.userData.parts.legs[0].rotation.x=Math.sin(phase)*.78;activePlayer.userData.parts.legs[1].rotation.x=-Math.sin(phase)*.78;activePlayer.userData.parts.arms[0].rotation.x=-Math.sin(phase)*.58;activePlayer.userData.parts.arms[1].rotation.x=Math.sin(phase)*.58;activePlayer.userData.parts.arms.forEach((a,i)=>a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.08:.08),8,dt))}else{for(let p of [...activePlayer.userData.parts.legs,...activePlayer.userData.parts.arms]){p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,8,dt)}}
-// Pose de voo do Laurinho e gestos de proteção da Lari, com balanço respiratório.
-if(flying&&currentCharacter==='laurinho'){activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.12,5,dt);activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.28,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?-.92:.92,7,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,.38+(i*.12),5,dt));}else{activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,0,7,dt);if(vertical>.08&&!isSitting){const jumpBlend=Math.min(1,vertical/1.15);activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.95*jumpBlend,10,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i===0?-.38:.38)*jumpBlend,10,dt)});activePlayer.userData.parts.legs.forEach((l,i)=>{l.rotation.x=THREE.MathUtils.damp(l.rotation.x,(i===0?-.42:.62)*jumpBlend,10,dt)});}}
-if(shielded&&currentCharacter==='lari'){activePlayer.userData.parts.arms.forEach((a,i)=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.9,7,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,i===0?.5:-.5,7,dt)});}
-activePlayer.scale.y=1+Math.sin(t*3.5)*.018;activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:Math.sin(t*2.4)*.008;activePlayer.userData.parts.arms.forEach((a,i)=>{if(!moving&&!flying&&!shielded)a.rotation.z=THREE.MathUtils.damp(a.rotation.z,Math.sin(t*1.8+i)*.035,5,dt)});
-activePlayer.position.y+=moving?Math.abs(Math.sin(t*(fast?18:11)))*.025:0;let cape=activePlayer.userData.parts.cape;if(cape&&frameNo%4===0){let arr=cape.geometry.attributes.position;for(let i=0;i<arr.count;i++){let x=arr.getX(i),y=arr.getY(i);arr.setZ(i,Math.sin(t*7+y*3+x*2)*(moving?.12:.035)*Math.max(.2,y+1))}arr.needsUpdate=true;}
+const moveSpeed=Math.hypot(activePlayer.userData.vx||0,activePlayer.userData.vz||0);
+const moveBlend=THREE.MathUtils.clamp(moveSpeed/(fast?9.8:5.2),0,1);
+const runBlend=fast?moveBlend:0;
+if(moving&&moveSpeed>.12)activePlayer.rotation.y=THREE.MathUtils.dampAngle(activePlayer.rotation.y,Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz),10,dt);
+const gaitRate=THREE.MathUtils.lerp(5.8,fast?15:10,moveBlend),phase=t*gaitRate;
+const stride=Math.sin(phase),opposite=Math.sin(phase+Math.PI);
+const airborne=vertical>.08&&!inStream&&!isSitting;
+const flyPose=flying&&currentCharacter==='laurinho';
+const idleBreath=Math.sin(t*2.1)*.018;
+if(isSitting){
+ activePlayer.userData.parts.legs[0].rotation.x=-1.12;activePlayer.userData.parts.legs[1].rotation.x=-1.12;
+ activePlayer.userData.parts.arms.forEach(a=>{a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.22,8,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,0,8,dt)});
+}else if(flyPose){
+ activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.16,5,dt);
+ activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,-.35+Math.sin(t*5+i)*.08,7,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?-.96:.96,7,dt)});
+ activePlayer.userData.parts.legs.forEach((leg,i)=>{leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,.32+(i*.15)+Math.sin(t*4+i)*.07,6,dt)});
+}else if(airborne){
+ const jumpBlend=THREE.MathUtils.clamp(vertical/1.25,0,1);
+ activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.08*jumpBlend,8,dt);
+ activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,-1.05*jumpBlend,10,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,(i===0?-.48:.48)*jumpBlend,10,dt)});
+ activePlayer.userData.parts.legs.forEach((leg,i)=>{leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,(i===0?-.5:.65)*jumpBlend,9,dt)});
+}else{
+ activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.10*moveBlend,7,dt);
+ activePlayer.userData.parts.legs.forEach((leg,i)=>{const target=(i===0?stride:opposite)*(.58+runBlend*.27)*moveBlend;leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,target,13,dt)});
+ activePlayer.userData.parts.arms.forEach((arm,i)=>{
+  const swing=(i===0?opposite:stride)*(.38+runBlend*.22)*moveBlend;
+  arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,swing,12,dt);
+  arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,(i===0?-.055:.055)*moveBlend,9,dt);
+ });
+}
+if(shielded&&currentCharacter==='lari'){
+ activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.035,7,dt);
+ activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,-.92+Math.sin(t*3+i)*.035,8,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?.53:-.53,8,dt)});
+}
+if(activePlayer.userData.animActionUntil>performance.now()&&!isSitting){
+ const action=activePlayer.userData.animAction;
+ if(action==='attack')activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,i===0?-.9:-.12,15,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?-.16:.08,13,dt)});
+ if(action==='shield')activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,-1.18,13,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?.72:-.72,13,dt)});
+}
+const bob= moving?Math.abs(Math.sin(phase*2))*(fast?.075:.045):idleBreath;
+activePlayer.position.y+=bob;
+const squash=jumpLandPulse>0?1-jumpLandPulse*.10:1;
+activePlayer.scale.set(1+(1-squash)*.35,squash*(1+Math.sin(t*3.2)*.009),1+(1-squash)*.35);
+jumpLandPulse=Math.max(0,jumpLandPulse-dt*3.8);
+activePlayer.userData.parts.arms.forEach((arm,i)=>{if(!moving&&!airborne&&!flyPose&&!shielded&&activePlayer.userData.animActionUntil<performance.now())arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,Math.sin(t*1.55+i*1.7)*.025,5,dt)});
+let cape=activePlayer.userData.parts.cape;if(cape&&frameNo%4===0){let arr=cape.geometry.attributes.position;for(let i=0;i<arr.count;i++){let x=arr.getX(i),y=arr.getY(i);arr.setZ(i,Math.sin(t*(fast?10:7)+y*3+x*2)*(moving?(fast?.19:.12):.035)*Math.max(.2,y+1))}arr.needsUpdate=true;}
 {let companion=currentCharacter==='laurinho'?lari:hero;companion.visible=true;let dx=activePlayer.position.x-companion.position.x,dz=activePlayer.position.z-companion.position.z,dd=Math.hypot(dx,dz);if(dd>1.75){let step=Math.min(dd-1.35,(fast?4.8:3.8)*dt);let fx=companion.position.x+dx/dd*step,fz=companion.position.z+dz/dd*step;if(!collides(fx,companion.position.z))companion.position.x=fx;if(!collides(companion.position.x,fz))companion.position.z=fz;companion.rotation.y=Math.atan2(dx,dz);let phase=t*9;for(let j=0;j<companion.userData.parts.legs.length;j++)companion.userData.parts.legs[j].rotation.x=Math.sin(phase+j*Math.PI)*.48;}else{for(let limb of companion.userData.parts.legs)limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,8,dt)}}
 if(window.gameMode==='explore'){villain.position.x=-7+Math.sin(t*.3)*1.5;villain.position.z=-8+Math.cos(t*.3)*1.5;}else{villain.position.x=-18+Math.sin(t*.3)*4;villain.position.z=-14+Math.cos(t*.3)*3;}villain.rotation.y=Math.sin(t*.3)*.3;villain.position.y=Math.abs(Math.sin(t*2.1))*.12;if(!winterMode&&!winterCutscene){if(frameNo%2===0)updateTraffic(dt*2,t);updateSoccer(dt);updateParkLife(t);mainXmasRing.rotation.z=Math.sin(t*1.35)*.07;mainXmasCore.material.opacity=.16+Math.sin(t*2.1)*.08;if(!winterMode&&nearChristmasPortal())startChristmasArrival();villain.children.forEach((part,i)=>{if(part.geometry&&part.geometry.type==='SphereGeometry'&&i>8)part.rotation.z=Math.sin(t*4+i)*.16});if(frameNo%3===0)updateNPCs(t,dt*3);}else{updateChristmasWorld(t,dt);}
 // Câmera fica alinhada com os controles: cima = avançar na tela, baixo = recuar,
