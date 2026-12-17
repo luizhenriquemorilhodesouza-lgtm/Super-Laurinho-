@@ -1911,7 +1911,7 @@ function updateSoccer(dt){
 }
 
 let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0,jumpLandPulse=0,adaptiveFrameSum=0,adaptiveFrameSamples=0,adaptiveScale=1;
-function animate(now=0){requestAnimationFrame(animate);if(gamePaused){renderer.render(scene,camera);return;}const frameGap=lastFrame?now-lastFrame:16.7;if(lastFrame&&isMobile&&frameGap<(winterMode?42:22))return;lastFrame=now;frameNo++;if(isMobile){adaptiveFrameSum+=frameGap;adaptiveFrameSamples++;if(adaptiveFrameSamples>=180){const avg=adaptiveFrameSum/adaptiveFrameSamples;adaptiveFrameSum=0;adaptiveFrameSamples=0;const next=avg>34?.72:(avg>27?.82:(avg<23?.96:.88));if(Math.abs(next-adaptiveScale)>.025){adaptiveScale=next;renderer.setPixelRatio(Math.min(devicePixelRatio,.9,gfxScale[gfx.quality]||gfxScale.medium)*adaptiveScale);}}}let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+function animate(now=0){requestAnimationFrame(animate);let airborne=false;if(gamePaused){renderer.render(scene,camera);return;}const frameGap=lastFrame?now-lastFrame:16.7;if(lastFrame&&isMobile&&frameGap<(winterMode?42:22))return;lastFrame=now;frameNo++;if(isMobile){adaptiveFrameSum+=frameGap;adaptiveFrameSamples++;if(adaptiveFrameSamples>=180){const avg=adaptiveFrameSum/adaptiveFrameSamples;adaptiveFrameSum=0;adaptiveFrameSamples=0;const next=avg>34?.72:(avg>27?.82:(avg<23?.96:.88));if(Math.abs(next-adaptiveScale)>.025){adaptiveScale=next;renderer.setPixelRatio(Math.min(devicePixelRatio,.9,gfxScale[gfx.quality]||gfxScale.medium)*adaptiveScale);}}}let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
 updateEnemyDefeats(now);refreshPowerStatus(now);
 for(const enemy of [villain,antiVillain]){const u=enemy.userData||{},b=u.hitReactBase;if(b&&u.hitReactUntil){const left=u.hitReactUntil-performance.now();if(left>0){const pulse=Math.sin((1-left/360)*Math.PI*5);enemy.scale.copy(b.scale).multiplyScalar(1+Math.max(0,pulse)*.13);enemy.rotation.z=b.rotationZ+pulse*.095;}else{enemy.scale.copy(b.scale);enemy.rotation.z=b.rotationZ;delete u.hitReactUntil;delete u.hitReactBase;}}}
 {let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
@@ -1927,7 +1927,7 @@ if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].ro
 const moveSpeed=Math.hypot(activePlayer.userData.vx||0,activePlayer.userData.vz||0);
 const moveBlend=THREE.MathUtils.clamp(moveSpeed/(fast?15.5:6.2),0,1);
 const runBlend=fast?moveBlend:0;
-const airborne=vertical>.08&&!inStream&&!isSitting;
+airborne=vertical>.08&&!inStream&&!isSitting;
 if(moving&&moveSpeed>.12){const desiredYaw=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz),turnDelta=Math.atan2(Math.sin(desiredYaw-activePlayer.rotation.y),Math.cos(desiredYaw-activePlayer.rotation.y));activePlayer.rotation.y+=turnDelta*(1-Math.exp(-10*dt));}
 const gaitRate=THREE.MathUtils.lerp(5.8,fast?18.5:11.5,moveBlend),phase=t*gaitRate;
 if(moveBlend>.28&&!airborne&&!inStream&&now-lastStepAt>(fast?185:310)){lastStepAt=now;playGameTone(fast?125:92,.055,'triangle',fast?.012:.008,-18);}
