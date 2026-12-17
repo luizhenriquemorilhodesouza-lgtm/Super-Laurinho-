@@ -1240,7 +1240,8 @@ function say(t){let el=document.getElementById('toast');el.textContent=t;el.styl
 function spawnImpactRing(x,y,z,color=0x78eaff){const ring=addMesh(scene,new THREE.TorusGeometry(.62,.055,8,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,depthWrite:false}),x,y,z);ring.rotation.x=-Math.PI/2;ring.scale.setScalar(.18);impactEffects.push({mesh:ring,age:0,duration:.48,startScale:.18,endScale:1.63});}
 function spawnRayTrail(x,y,z){const dot=addMesh(scene,new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0x83f3ff,transparent:true,opacity:.52,depthWrite:false}),x,y,z);impactEffects.push({mesh:dot,age:0,duration:.24,startScale:.8,endScale:.06});}
 function removeRayShot(p){scene.remove(p);p.geometry?.dispose?.();if(Array.isArray(p.material))p.material.forEach(m=>m.dispose());else p.material?.dispose?.();}
-// Reação curta de impacto que preserva escala e pose originais.\nfunction triggerEnemyHit(target,color){if(!target)return;const u=target.userData||(target.userData={});if(!u.hitReactBase)u.hitReactBase={scale:target.scale.clone(),rotationZ:target.rotation.z};u.hitReactUntil=performance.now()+360;spawnImpactRing(target.position.x,target.position.y+1.35,target.position.z,color);}
+// Reação curta de impacto que preserva escala e pose originais.
+function triggerEnemyHit(target,color){if(!target)return;const u=target.userData||(target.userData={});if(!u.hitReactBase)u.hitReactBase={scale:target.scale.clone(),rotationZ:target.rotation.z};u.hitReactUntil=performance.now()+360;spawnImpactRing(target.position.x,target.position.y+1.35,target.position.z,color);}
 function showVictoryCelebrationScene(){
  const old=document.getElementById('cityVictoryScene');if(old)old.remove();
  const cx=activePlayer.position.x,cz=activePlayer.position.z;
