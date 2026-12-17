@@ -532,7 +532,7 @@ for(let i=0;i<9;i++){let cl=new THREE.Group();cl.position.set(-75+i*19,24+(i%3)*
 const sunGlow=ball(scene,-62,38,-92,7,7,7,mat(0xffe5a5,.35));
 // Character rigs with pivoted limbs for visible walk/run cycle
 function makeHero(){
- const g=new THREE.Group();g.userData.parts={legs:[],arms:[]};
+ const g=new THREE.Group();g.userData.parts={legs:[],arms:[],eyes:[]};
  const skinMat=mat(0xffc49f,.82),hairMat=mat(0x59331f,.9),hairLight=mat(0x805034,.82),suit=mat(0x1678cf,.58),suitDark=mat(0x104b86,.72),redSuit=mat(0xd93643,.62),gold=mat(0xffd45b,.34),boot=mat(0x24364d,.72),eye=mat(0x34251e,.35);
  // Corpo com volumes arredondados e proporção de herói de animação.
  ball(g,0,1.28,0,.48,.61,.34,suit);
@@ -546,9 +546,10 @@ function makeHero(){
   const lock=ball(g,x,y,z,sx,sy,sz,hairLight);lock.rotation.z=rz;
  }
  for(const side of [-1,1]){
-  ball(g,side*.205,2.31,.394,.135,.16,.055,white);
-  ball(g,side*.19,2.31,.443,.069,.105,.027,eye);
-  ball(g,side*.17,2.35,.466,.025,.035,.014,white);
+  const eyeWhite=ball(g,side*.205,2.31,.394,.135,.16,.055,white);
+  const eyePupil=ball(g,side*.19,2.31,.443,.069,.105,.027,eye);
+  const eyeGlint=ball(g,side*.17,2.35,.466,.025,.035,.014,white);
+  g.userData.parts.eyes.push([eyeWhite,eyePupil,eyeGlint]);
   let brow=ball(g,side*.205,2.52,.405,.14,.035,.035,hairMat);brow.rotation.z=side*.12;
   ball(g,side*.51,2.22,0,.09,.13,.085,skinMat);
  }
@@ -584,7 +585,7 @@ function makeHero(){
  g.userData.parts.cape=cape;return g;
 }
 function makeLari(){
- const g=new THREE.Group();g.userData.parts={legs:[],arms:[]};
+ const g=new THREE.Group();g.userData.parts={legs:[],arms:[],eyes:[]};
  const skinMat=mat(0xffc49f,.82),hairMat=mat(0x513020,.9),hairLight=mat(0x75462f,.82),whiteSuit=mat(0xf5f2ed,.76),purpleSuit=mat(0x7950bb,.58),purpleDark=mat(0x51338d,.7),pink=mat(0xf29acb,.52),gold=mat(0xffd45b,.34),shoe=mat(0xf5f4f2,.7),eye=mat(0x38271e,.35);
  // Cabeça e cabelo preso em coque, mantendo o visual reconhecível da Lari.
  ball(g,0,2.28,0,.53,.61,.45,skinMat);
@@ -597,9 +598,10 @@ function makeLari(){
  // Laço de tecido no coque, sem brincos.
  ball(g,-.17,2.86,-.46,.16,.1,.08,pink);ball(g,.12,2.86,-.46,.16,.1,.08,purpleSuit);ball(g,-.02,2.86,-.51,.07,.07,.05,gold);
  for(const side of [-1,1]){
-  ball(g,side*.205,2.31,.394,.135,.16,.055,white);
-  ball(g,side*.19,2.31,.443,.069,.105,.027,eye);
-  ball(g,side*.17,2.35,.466,.025,.035,.014,white);
+  const eyeWhite=ball(g,side*.205,2.31,.394,.135,.16,.055,white);
+  const eyePupil=ball(g,side*.19,2.31,.443,.069,.105,.027,eye);
+  const eyeGlint=ball(g,side*.17,2.35,.466,.025,.035,.014,white);
+  g.userData.parts.eyes.push([eyeWhite,eyePupil,eyeGlint]);
   let brow=ball(g,side*.205,2.52,.405,.14,.035,.035,hairMat);brow.rotation.z=side*.1;
   ball(g,side*.51,2.22,0,.09,.13,.085,skinMat);
   const arm=new THREE.Group();arm.position.set(side*.47,1.61,0);g.add(arm);
@@ -1868,6 +1870,12 @@ if(activePlayer.userData.animActionUntil>performance.now()&&!isSitting){
  if(action==='shield'){const elapsed=performance.now()-(activePlayer.userData.animActionStarted||performance.now()),raise=THREE.MathUtils.clamp(elapsed/520,0,1),ease=raise*raise*(3-2*raise);activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,-.38-ease*.62,12,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?-.48:.48,12,dt)});activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.045,9,dt)}
 }
 const bob=flyPose?Math.sin(t*2.4)*.018:(moving?Math.abs(Math.sin(phase*2))*(fast?.075:.045):idleBreath);
+// Piscadas curtas e desencontradas dão vida ao rosto sem alterar o desenho dos heróis.
+for(const [character,offset] of [[hero,0],[lari,2.1]]){
+ const blink=Math.max(0,Math.cos(t*1.35+offset));
+ const close=1-.9*Math.pow(blink,36);
+ for(const eyeParts of (character.userData.parts.eyes||[]))for(const part of eyeParts){if(part.userData.openY===undefined)part.userData.openY=part.scale.y;part.scale.y=part.userData.openY*close;}
+}
 activePlayer.position.y+=bob;
 const squash=jumpLandPulse>0?1-jumpLandPulse*.10:1;
 activePlayer.scale.set(1+(1-squash)*.35,squash*(1+Math.sin(t*3.2)*.009),1+(1-squash)*.35);
