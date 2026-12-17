@@ -170,6 +170,18 @@ button:focus-visible{outline:3px solid #fff1a8;outline-offset:3px}
 #wardrobeConfirm{background:linear-gradient(135deg,#9df5c8,#36bd91)!important;color:#073c31!important;box-shadow:0 4px 0 #176c54!important}
 #wardrobeClose{background:linear-gradient(135deg,#fff0ae,#f2bf58)!important;box-shadow:0 4px 0 #986a25!important}
 @media(max-width:520px){#wardrobePanel{left:2%!important;width:38vw!important;max-height:88vh;padding:9px!important}#wardrobeChoices{gap:7px!important}.outfitCard{min-height:76px;padding:7px!important}.outfitCard .outfitSwatch{width:32px;height:48px}}
+
+/* Painel de pausa e áudio */
+#gameTools{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:18;display:flex;gap:7px}
+#gameTools button{border:1px solid #a7eaff99;border-radius:12px;padding:9px 12px;background:linear-gradient(145deg,#123c5deF,#071c35ee);color:#fff;font-weight:950;font-size:12px;box-shadow:0 5px 15px #00152b88;touch-action:manipulation}
+#pauseOverlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#12385beF,#020916f5);backdrop-filter:blur(10px);color:white;text-align:center}
+#pauseOverlay .pauseCard{width:min(88vw,390px);padding:26px 22px;border:1px solid #8bdfff99;border-radius:24px;background:linear-gradient(145deg,#123653f5,#08182cf5);box-shadow:0 24px 70px #000b}
+#pauseOverlay h2{font-size:clamp(25px,5vw,34px);margin:0 0 8px;letter-spacing:1px}
+#pauseOverlay p{color:#c8eaff;font-size:13px;margin:0 0 20px}
+#pauseOverlay button{width:100%;min-height:48px;margin:5px 0;border:1px solid #a9e9ff88;border-radius:13px;background:linear-gradient(120deg,#1675a5,#15517d);color:white;font-weight:950;font-size:14px}
+#pauseOverlay button.secondary{background:#17324b}
+@media(max-width:760px){#gameTools button{padding:8px 10px;font-size:11px}#gameTools{gap:5px}}
+@media(orientation:portrait){#gameTools{display:none}}
 </style>
 </head>
 <body>
@@ -192,6 +204,8 @@ button:focus-visible{outline:3px solid #fff1a8;outline-offset:3px}
 <button class="act" id="ray">⚡ RAIO</button><button class="act" id="jump">⬆ PULAR</button>
 <button class="act" id="enter">🚪 ENTRAR / SAIR</button><button class="act" id="interact">🖐️ INTERAGIR</button><button class="act" id="kick">⚽ CHUTAR A BOLA</button>
 </div>
+<div id="gameTools"><button id="soundToggle" type="button" aria-label="Ativar ou desativar sons">🔊 SOM</button><button id="pauseToggle" type="button" aria-label="Pausar jogo">Ⅱ PAUSAR</button></div>
+<div id="pauseOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="pauseCard"><div style="font-size:48px;margin-bottom:8px">⏸️</div><h2 id="pauseTitle">JOGO PAUSADO</h2><p>Respire um pouco. Sua aventura está salva nesta sessão.</p><button id="resumeGame" type="button">▶ CONTINUAR A AVENTURA</button><button id="pauseSound" class="secondary" type="button">🔊 SOM ATIVADO</button></div></div>
 <div id="wardrobePanel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;width:min(92vw,390px);padding:16px;border:2px solid #80d6aa;border-radius:18px;background:linear-gradient(145deg,#123d32f5,#10243bf5);color:white;text-align:center;box-shadow:0 12px 40px #000b;font-weight:800"><div style="font-size:20px;color:#b9ffd5">👕 RAQUEL CONFECÇÕES</div><div id="wardrobeWho" style="margin:8px 0">Escolha uma roupa</div><div id="wardrobePreviewHint">👀 Toque em uma roupa para experimentar no personagem. Ela só será equipada quando você confirmar.</div><button id="wardrobeSwitch" type="button" style="width:100%;padding:9px;margin:0 0 10px;border:1px solid #8de6d0;border-radius:11px;background:#174e63;color:#e7fbff;font-weight:900">TROCAR PERSONAGEM</button><div id="wardrobeChoices" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div><button id="wardrobeConfirm" type="button" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:12px;font-weight:1000">✓ CONFIRMAR ROUPA</button><button id="wardrobeClose" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:12px;background:#ffe18a;color:#26384a;font-weight:900">PRONTO / SAIR DO PROVADOR</button></div><div id="toast"></div><button id="christmasExitBtn" type="button" aria-label="Sair da Vila de Natal">↩ VOLTAR À CIDADE</button><div id="christmasQuest"><strong>🎄 MISSÕES DA VILA DE NATAL</strong><span id="christmasQuestText"></span></div><div id="christmasUnlock"><div class="card"><h2>🎁 ROUPAS DE NATAL LIBERADAS!</h2><p>Novos visuais natalinos para Laurinho e Lari já estão disponíveis na loja. Visite a Raquel Confecções e equipe seu gorro especial!</p><button id="christmasUnlockOk">CONTINUAR A AVENTURA</button></div></div>
 <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotateTitle"><div class="card"><div style="font-size:64px;line-height:1.2">📱 <span style="display:inline-block;transform:rotate(90deg)">↻</span></div><h2 id="rotateTitle">ANTES DE COMEÇAR</h2><p style="font-size:18px;font-weight:800;color:#d5f2ff">Deite o celular na horizontal para aproveitar o jogo inteiro.</p><div style="font-size:13px;color:#a9dff4;margin:12px 0 18px">A aventura foi feita para jogar com a tela deitada.</div><button id="rotateContinue" type="button" style="width:100%;padding:14px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#ffe58a,#ffbd4a);color:#18314b;font-weight:1000;font-size:15px;box-shadow:0 7px 0 #9b6429">JÁ ESTOU NA HORIZONTAL — CONTINUAR</button></div></div>
 <div id="loadingScreen" aria-live="polite"><div class="loadCard">
@@ -1236,8 +1250,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseGame
 window.addEventListener('blur',releaseGameplayInputs);
 let flying=false,fast=false,shielded=false,inLab=false,inCinema=false,shieldObj=null,shots=[],impactEffects=[],lastShot=0;
 function say(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity=0,1700)}
+// Áudio procedural leve, sem arquivos externos; inicia após interação do jogador.
+let gameAudio=null,soundEnabled=true,lastSfxAt=0,lastStepAt=0,gamePaused=false;
+function ensureGameAudio(){if(!soundEnabled)return null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!gameAudio)gameAudio=new AC();if(gameAudio.state==='suspended')gameAudio.resume();return gameAudio;}catch(e){return null;}}
+function playGameTone(freq=520,duration=.11,wave='sine',volume=.035,slide=0){const ac=ensureGameAudio();if(!ac)return;try{const osc=ac.createOscillator(),gain=ac.createGain(),now=ac.currentTime;osc.type=wave;osc.frequency.setValueAtTime(freq,now);if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(45,freq+slide),now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+duration+.025);}catch(e){}}
+function setSoundEnabled(on){soundEnabled=!!on;const label=soundEnabled?'🔊 SOM':'🔇 SOM';document.getElementById('soundToggle').textContent=label;document.getElementById('pauseSound').textContent=soundEnabled?'🔊 SOM ATIVADO':'🔇 SOM DESATIVADO';try{localStorage.setItem('superLaurinhoSound',soundEnabled?'1':'0')}catch(e){}if(soundEnabled){ensureGameAudio();playGameTone(660,.09,'sine',.025,160)}}
+function setGamePaused(on){gamePaused=!!on;document.getElementById('pauseOverlay').style.display=gamePaused?'flex':'none';document.getElementById('pauseToggle').textContent=gamePaused?'▶ VOLTAR':'Ⅱ PAUSAR';if(gamePaused)releaseGameplayInputs();else{lastFrame=0;clock.getDelta();}}
+document.getElementById('pauseToggle').addEventListener('click',()=>setGamePaused(!gamePaused));
+document.getElementById('resumeGame').addEventListener('click',()=>setGamePaused(false));
+document.getElementById('soundToggle').addEventListener('click',()=>setSoundEnabled(!soundEnabled));
+document.getElementById('pauseSound').addEventListener('click',()=>setSoundEnabled(!soundEnabled));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setGamePaused(!gamePaused)}});
+try{setSoundEnabled(localStorage.getItem('superLaurinhoSound')!=='0')}catch(e){setSoundEnabled(true)}
+document.addEventListener('pointerdown',()=>{if(soundEnabled)ensureGameAudio()},{passive:true});
 // Anéis luminosos leves para aterrissagens e ativações de poder.
-function spawnImpactRing(x,y,z,color=0x78eaff){const ring=addMesh(scene,new THREE.TorusGeometry(.62,.055,8,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,depthWrite:false}),x,y,z);ring.rotation.x=-Math.PI/2;ring.scale.setScalar(.18);impactEffects.push({mesh:ring,age:0,duration:.48,startScale:.18,endScale:1.63});}
+function spawnImpactRing(x,y,z,color=0x78eaff){const sfxNow=performance.now();if(sfxNow-lastSfxAt>115){lastSfxAt=sfxNow;playGameTone(color===0xffd36b?390:560,.12,'triangle',.025,color===0xffd36b?260:-170)}const ring=addMesh(scene,new THREE.TorusGeometry(.62,.055,8,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,depthWrite:false}),x,y,z);ring.rotation.x=-Math.PI/2;ring.scale.setScalar(.18);impactEffects.push({mesh:ring,age:0,duration:.48,startScale:.18,endScale:1.63});}
 function spawnRayTrail(x,y,z){const dot=addMesh(scene,new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0x83f3ff,transparent:true,opacity:.52,depthWrite:false}),x,y,z);impactEffects.push({mesh:dot,age:0,duration:.24,startScale:.8,endScale:.06});}
 function removeRayShot(p){scene.remove(p);p.geometry?.dispose?.();if(Array.isArray(p.material))p.material.forEach(m=>m.dispose());else p.material?.dispose?.();}
 // Reação curta de impacto que preserva escala e pose originais.
@@ -1827,7 +1854,7 @@ function updateSoccer(dt){
 }
 
 let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0,jumpLandPulse=0;
-function animate(now=0){requestAnimationFrame(animate);if(isMobile&&now-lastFrame<(winterMode?42:22))return;lastFrame=now;frameNo++;let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+function animate(now=0){requestAnimationFrame(animate);if(gamePaused){renderer.render(scene,camera);return;}if(isMobile&&now-lastFrame<(winterMode?42:22))return;lastFrame=now;frameNo++;let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
 updateEnemyDefeats(now);
 for(const enemy of [villain,antiVillain]){const u=enemy.userData||{},b=u.hitReactBase;if(b&&u.hitReactUntil){const left=u.hitReactUntil-performance.now();if(left>0){const pulse=Math.sin((1-left/360)*Math.PI*5);enemy.scale.copy(b.scale).multiplyScalar(1+Math.max(0,pulse)*.13);enemy.rotation.z=b.rotationZ+pulse*.095;}else{enemy.scale.copy(b.scale);enemy.rotation.z=b.rotationZ;delete u.hitReactUntil;delete u.hitReactBase;}}}
 {let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
@@ -1845,6 +1872,7 @@ const moveBlend=THREE.MathUtils.clamp(moveSpeed/(fast?15.5:6.2),0,1);
 const runBlend=fast?moveBlend:0;
 if(moving&&moveSpeed>.12){const desiredYaw=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz),turnDelta=Math.atan2(Math.sin(desiredYaw-activePlayer.rotation.y),Math.cos(desiredYaw-activePlayer.rotation.y));activePlayer.rotation.y+=turnDelta*(1-Math.exp(-10*dt));}
 const gaitRate=THREE.MathUtils.lerp(5.8,fast?18.5:11.5,moveBlend),phase=t*gaitRate;
+if(moveBlend>.28&&!airborne&&!inStream&&now-lastStepAt>(fast?185:310)){lastStepAt=now;playGameTone(fast?125:92,.055,'triangle',fast?.012:.008,-18);}
 const stride=Math.sin(phase),opposite=Math.sin(phase+Math.PI);
 const airborne=vertical>.08&&!inStream&&!isSitting;
 const flyPose=flying&&currentCharacter==='laurinho';
