@@ -838,10 +838,14 @@ function addInteriorPolish(room,theme,accent){
  }
  box(room,0,6.12,-6.25,8.2,.12,.12,warm);
 }
-addInteriorPolish(inside,0x4b7d89,0x9ec9c9);
-addInteriorPolish(trainingInside,0x526b84,0x9aafc4);
-addInteriorPolish(cinemaInside,0x7d3555,0x9c3454);
-for(const v of venues){const room=venueRooms[v.id];if(room)addInteriorPolish(room,v.kind==='hospital'?0x5d9bab:v.kind==='cafe'?0x996340:v.kind==='clothing'?0x39836b:0x57936b,v.kind==='hospital'?0xc9e8eb:v.kind==='cafe'?0xd8b17c:v.kind==='clothing'?0xb9d8c8:0xc3d5a7);}
+// Executa o acabamento depois que todos os interiores forem inicializados.
+// Evita acessar cinemaInside/trainingInside antes da declaração (Temporal Dead Zone).
+queueMicrotask(()=>{
+ addInteriorPolish(inside,0x4b7d89,0x9ec9c9);
+ addInteriorPolish(trainingInside,0x526b84,0x9aafc4);
+ addInteriorPolish(cinemaInside,0x7d3555,0x9c3454);
+ for(const v of venues){const room=venueRooms[v.id];if(room)addInteriorPolish(room,v.kind==='hospital'?0x5d9bab:v.kind==='cafe'?0x996340:v.kind==='clothing'?0x39836b:0x57936b,v.kind==='hospital'?0xc9e8eb:v.kind==='cafe'?0xd8b17c:v.kind==='clothing'?0xb9d8c8:0xc3d5a7);}
+});
 
 // Bairro comercial da Raquel: quatro casas e um pequeno prédio em volta da loja.
 // As fachadas ficam voltadas para a loja/rua e cada entrada recebe um caminho próprio.
