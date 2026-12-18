@@ -257,8 +257,10 @@ html,body{position:relative;width:100%;height:100%;overflow:hidden}
   }
 }
 
-#heroWallet{position:fixed;right:12px;top:max(48px,calc(env(safe-area-inset-top) + 42px));z-index:7;padding:8px 12px;border:1px solid #ffdf82;border-radius:12px;background:linear-gradient(145deg,#694814ed,#2d2946ed);color:#fff4c7;font:950 11px system-ui;box-shadow:0 5px 16px #0007;touch-action:manipulation}
-@media(max-width:760px){#heroWallet{top:max(47px,calc(env(safe-area-inset-top) + 40px));right:10px;padding:7px 9px;font-size:10px}}
+#heroWallet{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(54px,calc(env(safe-area-inset-top) + 48px));z-index:19;padding:8px 12px;border:1px solid #ffdf82;border-radius:12px;background:linear-gradient(145deg,#694814ed,#2d2946ed);color:#fff4c7;font:950 11px system-ui;box-shadow:0 5px 16px #0007;touch-action:manipulation}
+#mapToggle{top:max(96px,calc(env(safe-area-inset-top) + 90px))}#mapPanel{top:max(136px,calc(env(safe-area-inset-top) + 130px));z-index:50}
+@media(max-width:760px){#heroWallet{top:max(54px,calc(env(safe-area-inset-top) + 48px));right:10px;padding:7px 9px;font-size:10px}}
+body.map-open #hud,body.map-open #heroWallet,body.map-open #powers,body.map-open #joystick,body.map-open #buttons,body.map-open #gameTools,body.map-open #mapToggle{display:none!important}
 </style>
 </head>
 <body>
@@ -1222,8 +1224,9 @@ for(const p of [[-21,-7],[21,7],[-21,7],[21,-7]]){const planter=new THREE.Group(
  ];
  mapLocations.push({id:'christmasPortal',name:'Portal da Cidade de Natal',x:-62,z:-62,goX:-62,goZ:-60,color:'#65eaff',emoji:'🎄'});
  const mapPanel=document.getElementById('mapPanel'),mapCanvas=document.getElementById('cityMap'),mapCtx=mapCanvas.getContext('2d');
- document.getElementById('mapToggle').onclick=()=>mapPanel.classList.toggle('open');
- document.getElementById('mapClose').onclick=()=>mapPanel.classList.remove('open');
+ function setMapOpen(open){mapPanel.classList.toggle('open',!!open);document.body.classList.toggle('map-open',!!open);}
+ document.getElementById('mapToggle').onclick=()=>setMapOpen(!mapPanel.classList.contains('open'));
+ document.getElementById('mapClose').onclick=()=>setMapOpen(false);
  const mapPlaces=document.getElementById('mapPlaces');
  function goToMapLocation(loc){
   if(activeVenue){venueRooms[activeVenue.id].visible=false;activeVenue=null;}
@@ -1233,7 +1236,7 @@ for(const p of [[-21,-7],[21,7],[-21,7],[21,-7]]){const planter=new THREE.Group(
   activePlayer=currentCharacter==='lari'?lari:hero;
   activePlayer.rotation.y=loc.id==='boss'?Math.PI:0;
   document.getElementById('brand').textContent=currentCharacter==='lari'?'🛡️ LARI':'🦸 SUPER LAURINHO';
-  updatePowerButtons();mapPanel.classList.remove('open');say('Indo para '+loc.name+'!');
+  updatePowerButtons();setMapOpen(false);say('Indo para '+loc.name+'!');
  }
  for(const loc of mapLocations){let b=document.createElement('button');b.className='mapPlace';if(loc.id==='clothing'){b.style.cssText='border:2px solid #ffd34f;background:linear-gradient(135deg,#1d765d,#17466a);color:#fff;font-size:11px;box-shadow:0 0 10px #ffd34f66';b.textContent='👕 LOJA DE ROUPAS — TOQUE PARA IR';}else b.textContent=loc.emoji+' '+loc.name;b.onclick=()=>goToMapLocation(loc);mapPlaces.appendChild(b);}
  // Campanha principal: progresso salvo neste navegador, sem alterar os controles existentes.
