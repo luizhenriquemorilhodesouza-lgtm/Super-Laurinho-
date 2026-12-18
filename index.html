@@ -236,6 +236,26 @@ html,body{position:relative;width:100%;height:100%;overflow:hidden}
 #intro{z-index:20}#loadingScreen{z-index:30}#modeChoice{z-index:31}
 
 /* Correção do primeiro quadro no celular: não descartar todos os frames antes de inicializar lastFrame. */
+
+/* ROLAGEM SUAVE DA TELA INICIAL EM CELULARES */
+#intro{touch-action:pan-y;overscroll-behavior:contain}
+#intro .card{
+  touch-action:pan-y;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:auto;
+  scrollbar-width:thin;
+  contain:layout style;
+}
+#intro .card button,#intro .card input,#intro .card select{touch-action:manipulation}
+@media(max-width:760px){
+  #intro .card{
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+    box-shadow:0 12px 34px #0009!important;
+    will-change:scroll-position;
+  }
+}
 </style>
 </head>
 <body>
