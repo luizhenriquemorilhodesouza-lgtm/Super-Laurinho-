@@ -1864,10 +1864,10 @@ const soccerBall=addMesh(ballMesh,new THREE.SphereGeometry(.55,20,16),mat(0xffff
 for(let i=0;i<5;i++){let patch=addMesh(ballMesh,new THREE.SphereGeometry(.18,8,6),mat(0x20252b));patch.position.set(Math.cos(i*Math.PI*2/5)*.37,Math.sin(i*2.4)*.32,Math.sin(i*Math.PI*2/5)*.37);}
 let ballVelocity=new THREE.Vector3(),ballSpin=0;
 function kickSoccerBall(){
- activePlayer.userData.animAction='kick';activePlayer.userData.animActionStarted=performance.now();activePlayer.userData.animActionUntil=performance.now()+520;
  if(activeVenue||inLab||inTraining||inCinema){say('Saia do prédio para jogar futebol!');return}
  const dx=ballMesh.position.x-activePlayer.position.x,dz=ballMesh.position.z-activePlayer.position.z;
  if(Math.hypot(dx,dz)>4.2){say('Chegue mais perto da bola no campo!');return}
+ activePlayer.userData.animAction='kick';activePlayer.userData.animActionStarted=performance.now();activePlayer.userData.animActionUntil=performance.now()+520;
  const forward=new THREE.Vector3(Math.sin(activePlayer.rotation.y),0,Math.cos(activePlayer.rotation.y));
  const toward=new THREE.Vector3(dx,0,dz).normalize();
  const dir=forward.multiplyScalar(.72).add(toward.multiplyScalar(.28)).normalize();
