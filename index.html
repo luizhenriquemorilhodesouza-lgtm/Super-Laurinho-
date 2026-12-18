@@ -256,11 +256,14 @@ html,body{position:relative;width:100%;height:100%;overflow:hidden}
     will-change:scroll-position;
   }
 }
+
+#heroWallet{position:fixed;right:12px;top:max(48px,calc(env(safe-area-inset-top) + 42px));z-index:7;padding:8px 12px;border:1px solid #ffdf82;border-radius:12px;background:linear-gradient(145deg,#694814ed,#2d2946ed);color:#fff4c7;font:950 11px system-ui;box-shadow:0 5px 16px #0007;touch-action:manipulation}
+@media(max-width:760px){#heroWallet{top:max(47px,calc(env(safe-area-inset-top) + 40px));right:10px;padding:7px 9px;font-size:10px}}
 </style>
 </head>
 <body>
 <div id="hud"><div id="brand">🦸 SUPER LAURINHO</div><div id="mission">Explore a cidade e encontre a Frangolina!</div><div id="powerStatus" aria-live="polite"><span class="statusDot"></span><span id="powerStatusText">PODERES PRONTOS</span></div><div id="campaignTask" aria-live="polite" style="display:none"></div><div id="bossHud"><div><span id="bossName">👿 ANTI-LAURINHO</span> <span id="bossPct">100%</span></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="chickenHud"><div><span>🐔 FRANGOLINA</span> <span id="chickenPct">100%</span></div><div id="chickenTrack"><div id="chickenFill"></div></div></div></div>
-<button id="mapToggle" aria-label="Abrir mapa">🗺️ MAPA</button>
+<button id="mapToggle" aria-label="Abrir mapa">🗺️ MAPA</button><button id="heroWallet" type="button">🪙 0/12</button>
 <div id="mapPanel">
   <div id="mapHead"><b>MAPA DA CIDADE</b><button id="mapClose">✕</button></div>
   <canvas id="cityMap" width="240" height="240"></canvas>
@@ -1936,6 +1939,20 @@ function updateSoccer(dt){
 }
 
 let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0,jumpLandPulse=0,adaptiveFrameSum=0,adaptiveFrameSamples=0,adaptiveScale=1;
+
+// COLECIONÁVEIS E CONQUISTAS DO HERÓI
+const heroCoinSpots=[[-38,-42],[-18,-48],[5,-43],[34,-39],[49,-12],[39,18],[18,43],[-8,47],[-35,34],[-49,8],[-18,12],[12,-8]];
+let heroCoinCount=0,heroCoinTaken=[];
+try{const savedCoins=JSON.parse(localStorage.getItem('superLaurinhoAchievementsV1')||'{}');heroCoinCount=Math.max(0,Math.min(12,Number(savedCoins.count)||0));heroCoinTaken=Array.isArray(savedCoins.taken)?savedCoins.taken.filter(n=>Number.isInteger(n)&&n>=0&&n<12):[];}catch(e){}
+const heroCoins=[];
+const coinGold=new THREE.MeshStandardMaterial({color:0xffc928,metalness:.82,roughness:.22,emissive:0x6b3a00,emissiveIntensity:.28});
+const coinLight=new THREE.MeshStandardMaterial({color:0xfff0a0,metalness:.55,roughness:.2,emissive:0x8a5a00,emissiveIntensity:.2});
+heroCoinSpots.forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,.9,z);const outer=new THREE.Mesh(new THREE.TorusGeometry(.48,.12,8,20),coinGold);outer.rotation.y=Math.PI/2;g.add(outer);const core=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.12,16),coinLight);core.rotation.x=Math.PI/2;g.add(core);const star=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),coinLight);g.add(star);g.userData.coinIndex=i;g.visible=!heroCoinTaken.includes(i);scene.add(g);heroCoins.push(g);});
+const heroWallet=document.getElementById('heroWallet');
+function updateHeroWallet(){if(heroWallet)heroWallet.textContent='🪙 '+heroCoinCount+'/12';}
+updateHeroWallet();
+if(heroWallet)heroWallet.addEventListener('click',()=>say('CONQUISTAS: '+(heroCoinCount>=5?'⭐ Caçador de moedas desbloqueado! ':'')+(heroCoinCount>=10?'🏆 Colecionador lendário! ':'')+'Moedas: '+heroCoinCount+'/12'));
+
 function animate(now=0){requestAnimationFrame(animate);let airborne=false;if(gamePaused){renderer.render(scene,camera);return;}const frameGap=lastFrame?now-lastFrame:16.7;if(lastFrame&&isMobile&&frameGap<(winterMode?42:16.5))return;lastFrame=now;frameNo++;if(isMobile){adaptiveFrameSum+=frameGap;adaptiveFrameSamples++;if(adaptiveFrameSamples>=180){const avg=adaptiveFrameSum/adaptiveFrameSamples;adaptiveFrameSum=0;adaptiveFrameSamples=0;const next=avg>34?.72:(avg>27?.82:(avg<23?.96:.88));if(Math.abs(next-adaptiveScale)>.025){adaptiveScale=next;renderer.setPixelRatio(Math.min(devicePixelRatio,.9,gfxScale[gfx.quality]||gfxScale.medium)*adaptiveScale);}}}let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
 updateEnemyDefeats(now);refreshPowerStatus(now);
 for(const enemy of [villain,antiVillain]){const u=enemy.userData||{},b=u.hitReactBase;if(b&&u.hitReactUntil){const left=u.hitReactUntil-now,progress=THREE.MathUtils.clamp(1-left/520,0,1);if(left>0){const pulse=Math.sin(progress*Math.PI*5)*Math.exp(-progress*2.2);enemy.scale.copy(b.scale).multiplyScalar(1+Math.max(0,pulse)*.22);enemy.rotation.z=b.rotationZ+pulse*.19;const recoil=Math.sin(progress*Math.PI)*Math.max(0,left/520);enemy.position.x=b.position.x+b.recoil.x*recoil;enemy.position.z=b.position.z+b.recoil.z*recoil;}else{enemy.scale.copy(b.scale);enemy.rotation.z=b.rotationZ;enemy.position.x=b.position.x;enemy.position.z=b.position.z;delete u.hitReactUntil;delete u.hitReactBase;}}}
@@ -2049,7 +2066,8 @@ if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible){let dx=active
  camera.position.copy(pos);camera.lookAt(cs.isAnti?focus.clone().add(new THREE.Vector3(0,2.1,1)):new THREE.Vector3(0,0,0));
  if(cs.isAnti){const pose=Math.sin(now*.006)*.12;[hero,lari].forEach((ch,i)=>{ch.visible=true;ch.position.y=.05+Math.abs(Math.sin(now*.004+i))*.035;ch.userData.parts.arms.forEach((arm,j)=>{arm.rotation.x=-.62+pose;arm.rotation.z=(j===0?-1:1)*(.42+Math.abs(pose));});ch.rotation.y=Math.atan2(antiVillain.position.x-ch.position.x,antiVillain.position.z-ch.position.z);});}
  }
- if(frameNo%30===0)drawCityMap();renderer.render(scene,camera)}
+ if(frameNo%30===0)drawCityMap();for(const coin of heroCoins){if(!coin.visible)continue;coin.rotation.y+=dt*1.8;coin.position.y=.9+Math.sin(now*.003+coin.userData.coinIndex)*.13;if(activePlayer.position.distanceTo(coin.position)<1.65){coin.visible=false;heroCoinCount=Math.min(12,heroCoinCount+1);heroCoinTaken.push(coin.userData.coinIndex);try{localStorage.setItem('superLaurinhoAchievementsV1',JSON.stringify({count:heroCoinCount,taken:heroCoinTaken}));}catch(e){}updateHeroWallet();if(heroCoinCount===5)say('🏅 CONQUISTA: Caçador de moedas! +5 moedas');else if(heroCoinCount===10)say('🏆 CONQUISTA: Colecionador lendário!');else if(heroCoinCount===12)say('🌟 Todas as moedas da cidade encontradas!');else say('🪙 Moeda encontrada! '+heroCoinCount+'/12');}}
+renderer.render(scene,camera)}
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();window.gameInitialized=true;window.gameBooting=false;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.05:1.55,gfxScale[gfx.quality]||gfxScale.medium));renderer.setSize(innerWidth,innerHeight)});
 }
