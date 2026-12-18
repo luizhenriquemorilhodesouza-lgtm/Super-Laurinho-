@@ -261,6 +261,17 @@ html,body{position:relative;width:100%;height:100%;overflow:hidden}
 #mapToggle{top:max(96px,calc(env(safe-area-inset-top) + 90px))}#mapPanel{top:max(136px,calc(env(safe-area-inset-top) + 130px));z-index:50}
 @media(max-width:760px){#heroWallet{top:max(54px,calc(env(safe-area-inset-top) + 48px));right:10px;padding:7px 9px;font-size:10px}}
 body.map-open #hud,body.map-open #heroWallet,body.map-open #powers,body.map-open #joystick,body.map-open #buttons,body.map-open #gameTools,body.map-open #mapToggle{display:none!important}
+
+/* AJUSTE DEFINITIVO: separar carteira, pausa e mapa no celular */
+#heroWallet{top:max(108px,calc(env(safe-area-inset-top) + 100px))!important;right:max(10px,env(safe-area-inset-right))!important}
+#mapToggle{top:max(158px,calc(env(safe-area-inset-top) + 150px))!important}
+#mapPanel{top:max(198px,calc(env(safe-area-inset-top) + 190px))!important;max-height:calc(100dvh - 210px)}
+@media(max-height:500px) and (orientation:landscape){
+ #heroWallet{top:max(104px,calc(env(safe-area-inset-top) + 96px))!important}
+ #mapToggle{top:max(152px,calc(env(safe-area-inset-top) + 144px))!important}
+ #mapPanel{top:max(190px,calc(env(safe-area-inset-top) + 182px))!important;max-height:calc(100dvh - 200px)}
+}
+
 </style>
 </head>
 <body>
