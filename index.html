@@ -362,33 +362,7 @@ window.chooseGameMode=function(mode){window.gameMode=mode;for(const id of ['mode
 document.getElementById('modeMissions')?.addEventListener('click',()=>window.chooseGameMode('missions'));
 document.getElementById('modeExplore')?.addEventListener('click',()=>window.chooseGameMode('explore'));
 </script>
-<script>
-(function(){
- const sources=[
-  './three.min.js',
-  'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js',
-  'https://unpkg.com/three@0.159.0/build/three.min.js'
- ];
- let index=0;
- function loadNext(){
-  if(index>=sources.length){
-   showGameError('Não foi possível baixar a biblioteca 3D. Confira a internet e toque em JOGAR AGORA para tentar novamente.');
-   return;
-  }
-  const script=document.createElement('script');
-  let settled=false;
-  const fallback=()=>{if(settled)return;settled=true;script.remove();loadNext();};
-  script.src=sources[index++];
-  script.onload=function(){if(settled)return;settled=true;try{if(typeof window.bootGame!=='function')throw new Error('A função de inicialização 3D não foi registrada');window.bootGame()}catch(e){window.gameBooting=false;showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
-  script.onerror=fallback;
-  script.onloadend=undefined;
-  document.head.appendChild(script);
-  setTimeout(()=>{if(!settled)fallback();},9000);
- }
- window.addEventListener('load',loadNext,{once:true});
-})();
-</script>
+
 <script>
 window.bootGame=function bootGame(){
 if(window.gameInitialized||window.gameBooting)return;
@@ -2107,4 +2081,31 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 };
 </script>
 
+<script>
+(function(){
+ const sources=[
+  './three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js',
+  'https://unpkg.com/three@0.159.0/build/three.min.js'
+ ];
+ let index=0;
+ function loadNext(){
+  if(index>=sources.length){
+   showGameError('Não foi possível baixar a biblioteca 3D. Confira a internet e toque em JOGAR AGORA para tentar novamente.');
+   return;
+  }
+  const script=document.createElement('script');
+  let settled=false;
+  const fallback=()=>{if(settled)return;settled=true;script.remove();loadNext();};
+  script.src=sources[index++];
+  script.onload=function(){if(settled)return;settled=true;try{if(typeof window.bootGame!=='function')throw new Error('A função de inicialização 3D não foi registrada');window.bootGame()}catch(e){window.gameBooting=false;showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
+  script.onerror=fallback;
+  script.onloadend=undefined;
+  document.head.appendChild(script);
+  setTimeout(()=>{if(!settled)fallback();},9000);
+ }
+ loadNext();
+})();
+</script>
 </body></html>
