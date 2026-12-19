@@ -1690,14 +1690,14 @@ function updateNPCs(t,dt){
   if(Math.abs(nz)<72)n.position.z=nz;else u.runDir.z*=-1;
   if(Math.hypot(vx,vz)>.08)n.rotation.y=Math.atan2(vx,vz);
   const cycle=t*(u.scared?14:7)+u.phase,step=Math.sin(cycle);
-  for(let k=0;k<2;k++)u.legs[k].rotation.x=step*(u.scared?.9:.48)*(k===0?1:-1);
+  for(let k=0;k<2;k++){const legTarget=step*(u.scared?.9:.48)*(k===0?1:-1);u.legs[k].rotation.x=THREE.MathUtils.damp(u.legs[k].rotation.x,legTarget,8.5,dt);}
   for(let k=0;k<2;k++){
    const arm=u.arms[k];
    const raised=u.scared?-.78+Math.sin(cycle+Math.PI*k)*.22:Math.sin(cycle+Math.PI*k)*.42;
    arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,raised,9,dt);
    arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,u.scared?(k===0?-.65:.65):0,9,dt);
   }
-  n.position.y=Math.abs(step)*(u.scared?.11:.045);n.rotation.z=THREE.MathUtils.damp(n.rotation.z,u.scared?(u.runDir.x>0?-.09:.09):Math.sin(cycle*.5)*.018,7,dt);n.scale.y=1+Math.abs(step)*(u.scared?.025:.012);
+  n.position.y=THREE.MathUtils.damp(n.position.y,Math.abs(step)*(u.scared?.11:.045),10,dt);n.rotation.z=THREE.MathUtils.damp(n.rotation.z,u.scared?(u.runDir.x>0?-.09:.09):Math.sin(cycle*.5)*.018,7,dt);n.scale.y=THREE.MathUtils.damp(n.scale.y,1+Math.abs(step)*(u.scared?.025:.012),9,dt);
  }
 }
 
@@ -1967,7 +1967,7 @@ function updateSoccer(dt){
  ballMesh.rotation.x+=ballVelocity.z*dt;ballMesh.rotation.z-=ballVelocity.x*dt;
 }
 
-let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0,jumpLandPulse=0,adaptiveFrameSum=0,adaptiveFrameSamples=0,adaptiveScale=1;
+let clock=new THREE.Clock(),vertical=0,verticalV=0,lastFrame=0,frameNo=0,jumpLandPulse=0,adaptiveFrameSum=0,adaptiveFrameSamples=0,adaptiveScale=1,gaitPhase=0;
 
 // COLECIONÁVEIS E CONQUISTAS DO HERÓI
 const heroCoinSpots=[[-38,-42],[-18,-48],[5,-43],[34,-39],[49,-12],[39,18],[18,43],[-8,47],[-35,34],[-49,8],[-18,12],[12,-8]];
@@ -1996,11 +1996,11 @@ const wasAirborne=vertical>.08;if(flying){let climb=(keys[' ']||activePlayer.use
 activePlayer.position.y=vertical;if(inStream&&!flying&&!isSitting){activePlayer.position.y=.36+Math.sin(t*4.5)*.045;vertical=activePlayer.position.y;verticalV=0;}
 if(isSitting){activePlayer.position.y=.48;activePlayer.userData.parts.legs[0].rotation.x=-1.12;activePlayer.userData.parts.legs[1].rotation.x=-1.12;activePlayer.userData.parts.arms[0].rotation.x=-.22;activePlayer.userData.parts.arms[1].rotation.x=-.22;}
 const moveSpeed=Math.hypot(activePlayer.userData.vx||0,activePlayer.userData.vz||0);
-const moveBlend=THREE.MathUtils.clamp(moveSpeed/(fast?23.5:8.4),0,1);
+const rawMoveBlend=THREE.MathUtils.clamp(moveSpeed/(fast?23.5:8.4),0,1),moveBlend=rawMoveBlend*rawMoveBlend*(3-2*rawMoveBlend);
 const runBlend=fast?moveBlend:0;
 airborne=vertical>.08&&!inStream&&!isSitting;
 if(moving&&moveSpeed>.12){const desiredYaw=Math.atan2(activePlayer.userData.vx,activePlayer.userData.vz),turnDelta=Math.atan2(Math.sin(desiredYaw-activePlayer.rotation.y),Math.cos(desiredYaw-activePlayer.rotation.y));activePlayer.rotation.y+=turnDelta*(1-Math.exp(-10*dt));}
-const gaitRate=THREE.MathUtils.lerp(6.8,fast?22:13.5,moveBlend),phase=t*gaitRate;
+const gaitRate=THREE.MathUtils.lerp(6.8,fast?22:13.5,moveBlend);gaitPhase+=gaitRate*dt*(moving?.45+moveBlend*.55:.16);const phase=gaitPhase;
 if(moveBlend>.28&&!airborne&&!inStream&&now-lastStepAt>(fast?185:310)){lastStepAt=now;playGameTone(fast?125:92,.055,'triangle',fast?.012:.008,-18);}
 const stride=Math.sin(phase),opposite=Math.sin(phase+Math.PI),strideLift=Math.max(0,Math.cos(phase));
 
@@ -2020,18 +2020,18 @@ if(isSitting){
  activePlayer.userData.parts.legs.forEach((leg,i)=>{leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,(i===0?-.5:.65)*jumpBlend,9,dt)});
 }else{
  activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.10*moveBlend,7,dt);activePlayer.rotation.z=THREE.MathUtils.damp(activePlayer.rotation.z,Math.sin(phase*.5)*.035*moveBlend,8,dt);
- activePlayer.userData.parts.legs.forEach((leg,i)=>{const footLift=(i===0?strideLift:Math.max(0,Math.cos(phase+Math.PI)))*.10*moveBlend;const target=(i===0?stride:opposite)*(.58+runBlend*.27)*moveBlend-footLift;leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,target,13,dt)});
+ activePlayer.userData.parts.legs.forEach((leg,i)=>{const footLift=(i===0?strideLift:Math.max(0,Math.cos(phase+Math.PI)))*.10*moveBlend;const target=(i===0?stride:opposite)*(.58+runBlend*.27)*moveBlend-footLift;leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,target,9.5,dt)});
  activePlayer.userData.parts.arms.forEach((arm,i)=>{
   const swing=(i===0?opposite:stride)*(.38+runBlend*.22)*moveBlend+Math.max(0,Math.sin(phase*2+i*Math.PI))*.035*moveBlend;
-  arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,swing,12,dt);
-  arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,(i===0?-.055:.055)*moveBlend,9,dt);
+  arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,swing,9,dt);
+  arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,(i===0?-.055:.055)*moveBlend,7.5,dt);
  });
 }
 if(shielded&&currentCharacter==='lari'){
  const elapsed=performance.now()-(lari.userData.animActionStarted||performance.now()),raise=THREE.MathUtils.clamp(elapsed/520,0,1);
  activePlayer.userData.parts.arms.forEach((arm,i)=>{arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,-.28-raise*.48,10,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?-.22:.22,10,dt)});
 }
-if(fast&&moving&&currentCharacter==='laurinho'&&!flyPose&&!airborne){activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.12,7,dt);activePlayer.userData.parts.arms.forEach((arm,i)=>{const pump=(i===0?opposite:stride);arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,pump*.46-.08,10,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?-.07:.07,9,dt)});}
+if(fast&&moving&&currentCharacter==='laurinho'&&!flyPose&&!airborne){activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.12,7,dt);activePlayer.userData.parts.arms.forEach((arm,i)=>{const pump=(i===0?opposite:stride);arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,pump*.46-.08,8.5,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,i===0?-.07:.07,9,dt)});}
 if(activePlayer.userData.animActionUntil>performance.now()&&!isSitting){
  const action=activePlayer.userData.animAction;
  if(action==='attack'){const elapsed=performance.now()-(activePlayer.userData.animActionStarted||performance.now()),p=THREE.MathUtils.clamp(elapsed/430,0,1),wind=THREE.MathUtils.clamp(p/.28,0,1),follow=THREE.MathUtils.clamp((p-.62)/.38,0,1),strike=Math.sin(Math.min(1,p/.72)*Math.PI),variant=activePlayer.userData.attackVariant||0,armIndex=variant===1?1:0;activePlayer.userData.parts.arms.forEach((arm,i)=>{const hit=i===armIndex;arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,hit?(.28*(1-wind)-1.22*strike+.16*follow):(.12+.18*strike),18,dt);arm.rotation.z=THREE.MathUtils.damp(arm.rotation.z,hit?(i===0?-.32:.32):(i===0?-.08:.08),16,dt)});activePlayer.userData.parts.legs.forEach((leg,i)=>{const recoil=(variant===2?.18:.09)*strike;leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,i===0?recoil:-recoil,12,dt)});activePlayer.rotation.x=THREE.MathUtils.damp(activePlayer.rotation.x,-.10*strike,13,dt);activePlayer.rotation.z=THREE.MathUtils.damp(activePlayer.rotation.z,(variant===2?.12:-.055)*strike,12,dt)}
