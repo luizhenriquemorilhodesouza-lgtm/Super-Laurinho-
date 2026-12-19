@@ -2027,7 +2027,7 @@ const bob=flyPose?Math.sin(t*2.4)*.035:(moving?Math.abs(Math.sin(phase*2))*(fast
 for(const [character,offset] of [[hero,0],[lari,2.1]]){
  const blink=Math.max(0,Math.cos(t*1.35+offset));
  const close=1-.9*Math.pow(blink,36);
- for(const eyeParts of (character.userData.parts.eyes||[]))for(const part of eyeParts){if(part.userData.openY===undefined)part.userData.openY=part.scale.y;part.scale.y=part.userData.openY*close;}
+ for(const eye of (character.userData.parts.eyes||[])){for(const part of [eye.white,eye.pupil,eye.glint]){if(!part)continue;if(part.userData.openY===undefined)part.userData.openY=part.scale.y;part.scale.y=part.userData.openY*close;}}
 }
 activePlayer.position.y+=bob;
 const squash=jumpLandPulse>0?1-jumpLandPulse*.10:1;
