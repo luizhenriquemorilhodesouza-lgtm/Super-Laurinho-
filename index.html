@@ -380,7 +380,7 @@ document.getElementById('modeExplore')?.addEventListener('click',()=>window.choo
   let settled=false;
   const fallback=()=>{if(settled)return;settled=true;script.remove();loadNext();};
   script.src=sources[index++];
-  script.onload=function(){if(settled)return;settled=true;try{bootGame()}catch(e){window.gameBooting=false;showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
+  script.onload=function(){if(settled)return;settled=true;try{if(typeof window.bootGame!=='function')throw new Error('A função de inicialização 3D não foi registrada');window.bootGame()}catch(e){window.gameBooting=false;showGameError('Erro ao iniciar o jogo: '+(e&&e.message?e.message:String(e)))}};
   script.onerror=fallback;
   script.onloadend=undefined;
   document.head.appendChild(script);
@@ -390,7 +390,7 @@ document.getElementById('modeExplore')?.addEventListener('click',()=>window.choo
 })();
 </script>
 <script>
-function bootGame(){
+window.bootGame=function bootGame(){
 if(window.gameInitialized||window.gameBooting)return;
 window.gameBooting=true;
 // Cada nova abertura do jogo inicia uma campanha limpa neste aparelho.
@@ -2104,7 +2104,7 @@ if(antiAwake&&antiFightStarted&&antiHealth>0&&antiVillain.visible){let dx=active
 renderer.render(scene,camera)}
 hero.position.set(0,0,0);say('Bem-vindo à cidade do Super Laurinho!');animate();window.gameInitialized=true;window.gameBooting=false;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.35:1.55,gfxScale[gfx.quality]||gfxScale.medium));renderer.setSize(innerWidth,innerHeight)});
-}
+};
 </script>
 
 </body></html>
